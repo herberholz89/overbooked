@@ -75,13 +75,13 @@ overbooked/
 **Interfaces:**
 - Produces: `npm test`, `npm run typecheck`, the `app/` route folder.
 
-- [ ] **Step 1:** Create the project, `git init`, first commit of the untouched template.
-- [ ] **Step 2:** Install test deps: `npx expo install jest-expo jest @testing-library/react-native -- --save-dev` (plus `@types/jest`).
-- [ ] **Step 3: Write the failing test** `renders the app name`: render `app/index.tsx`, `expect(screen.getByText("Overbooked")).toBeTruthy()`.
-- [ ] **Step 4:** Run `npm test`. Expected: FAIL (template screen has no "Overbooked").
-- [ ] **Step 5:** Strip the template down to `app/_layout.tsx` (plain `<Stack />`) and `app/index.tsx`; set `app.json` values above.
-- [ ] **Step 6:** Run `npm test && npm run typecheck`. Expected: PASS, no type errors. Run `npx expo start --web` and see "Overbooked" in the browser.
-- [ ] **Step 7:** Commit: `scaffold Expo Router app with jest`.
+- [x] **Step 1:** Create the project, `git init`, first commit of the untouched template.
+- [x] **Step 2:** Install test deps: `npx expo install jest-expo jest @testing-library/react-native -- --save-dev` (plus `@types/jest`).
+- [x] **Step 3: Write the failing test** `renders the app name`: render `app/index.tsx`, `expect(screen.getByText("Overbooked")).toBeTruthy()`.
+- [x] **Step 4:** Run `npm test`. Expected: FAIL (template screen has no "Overbooked").
+- [x] **Step 5:** Strip the template down to `app/_layout.tsx` (plain `<Stack />`) and `app/index.tsx`; set `app.json` values above.
+- [x] **Step 6:** Run `npm test && npm run typecheck`. Expected: PASS, no type errors. Run `npx expo start --web` and see "Overbooked" in the browser.
+- [x] **Step 7:** Commit: `scaffold Expo Router app with jest`.
 
 ---
 
@@ -95,7 +95,7 @@ overbooked/
 **Interfaces:**
 - Produces: `dist/` web export containing `manifest.json` and an `index.html` that links it.
 
-- [ ] **Step 1: Write the failing test** `manifest.test.ts` reads `public/manifest.json` and asserts:
+- [x] **Step 1: Write the failing test** `manifest.test.ts` reads `public/manifest.json` and asserts:
   ```ts
   expect(m.name).toBe("Overbooked");
   expect(m.short_name).toBe("Overbooked");
@@ -103,13 +103,13 @@ overbooked/
   expect(m.start_url).toBe("/");
   expect(m.icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));
   ```
-- [ ] **Step 2:** Run `npm test -- manifest`. Expected: FAIL (file missing).
-- [ ] **Step 3:** Create `public/manifest.json` (fields above plus `theme_color`/`background_color` `#1f3b3a`) and the icons.
-- [ ] **Step 4: Write the failing test** `exportedHtml.test.ts` (skips with a clear message if `dist/index.html` doesn't exist) asserts that `dist/index.html` contains `rel="manifest" href="/manifest.json"`, `rel="apple-touch-icon"`, `name="apple-mobile-web-app-title" content="Overbooked"`, `name="apple-mobile-web-app-capable" content="yes"`, and `viewport-fit=cover`.
-- [ ] **Step 5:** Run `npx expo export -p web && npm test -- exportedHtml`. Expected: FAIL.
-- [ ] **Step 6:** Write `app/+html.tsx` following Expo's `expo-router/html` root template, adding to `<head>`: the manifest link, `apple-touch-icon` → `/icons/apple-touch-icon.png`, the two `apple-mobile-web-app-*` meta tags above, `apple-mobile-web-app-status-bar-style` `black-translucent`, and viewport `width=device-width, initial-scale=1, viewport-fit=cover`.
-- [ ] **Step 7:** Re-run step 5's command. Expected: PASS.
-- [ ] **Step 8:** Add `dist/` to `.gitignore`. Commit: `add web manifest and iOS home-screen meta tags`.
+- [x] **Step 2:** Run `npm test -- manifest`. Expected: FAIL (file missing).
+- [x] **Step 3:** Create `public/manifest.json` (fields above plus `theme_color`/`background_color` `#1f3b3a`) and the icons.
+- [x] **Step 4: Write the failing test** `exportedHtml.test.ts` (skips with a clear message if `dist/index.html` doesn't exist) asserts that `dist/index.html` contains `rel="manifest" href="/manifest.json"`, `rel="apple-touch-icon"`, `name="apple-mobile-web-app-title" content="Overbooked"`, `name="apple-mobile-web-app-capable" content="yes"`, and `viewport-fit=cover`.
+- [x] **Step 5:** Run `npx expo export -p web && npm test -- exportedHtml`. Expected: FAIL.
+- [x] **Step 6:** Write `app/+html.tsx` following Expo's `expo-router/html` root template, adding to `<head>`: the manifest link, `apple-touch-icon` → `/icons/apple-touch-icon.png`, the two `apple-mobile-web-app-*` meta tags above, `apple-mobile-web-app-status-bar-style` `black-translucent`, and viewport `width=device-width, initial-scale=1, viewport-fit=cover`.
+- [x] **Step 7:** Re-run step 5's command. Expected: PASS.
+- [x] **Step 8:** Add `dist/` to `.gitignore`. Commit: `add web manifest and iOS home-screen meta tags`.
 
 ---
 
