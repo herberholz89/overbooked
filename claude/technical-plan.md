@@ -206,7 +206,7 @@ rooms (bundled JSON)
 - Removing a book can lower the XP total, but decorations already unlocked are never taken away.
 
 ## MVP milestones
-1. **Scaffold:** Expo web app, Firebase project, auth, deploy to Hosting, add to home screen on a real iPhone.
+1. **Scaffold:** Expo web app, Firebase project, auth, deploy to Hosting, add to home screen on a real iPhone. **Done 2026-12-15.**
 2. **Add books:** search and manual entry → "Add to shelf" as Finished (finish date, format, award XP) or Reading now; swap prompt; Set aside list; `status` and `customTitle` fields.
 3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only.
 4. **Rewards:** level/XP display, 3-book streak counter, reward track showing the next unlock, decoration tray.
@@ -240,6 +240,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-14: Books can have an optional custom name; the original title stays visible on the detail screen.
 - 2026-12-14: Auth changed to email + password (from email link / Google sign-in), because an iOS home-screen web app's storage is separate from Safari's. Hosting stays on Firebase Hosting; Cloudflare Pages is the fallback if bandwidth outgrows the free tier.
 - 2026-12-14: Visual direction: "evening study" — deep green-teal wall, oak bookcase, lamplight gold reserved for rewards; Young Serif for headings and spines, SF Pro (system) for UI.
+- 2026-12-15: Milestone 1 done. Email + password sign-in survives closing the installed app and restarting the iPhone, so the anonymous sign-in fallback is not needed.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

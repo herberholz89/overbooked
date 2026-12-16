@@ -243,15 +243,31 @@ overbooked/
 
 Record each result (pass/fail + iOS version) in a "Milestone 1 results" section at the bottom of this plan.
 
-- [ ] 1. In Safari, open the `.web.app` URL, then Share → **Add to Home Screen**. The icon is labeled **Overbooked**.
-- [ ] 2. Open it from the icon. No Safari address bar; home screen shows `Opened from home screen`.
-- [ ] 3. Sign up inside the installed app. The home screen shows `Signed in as <name>`.
-- [ ] 4. Swipe the app away in the app switcher, reopen it from the icon. **Still signed in.** *(The key risk.)*
-- [ ] 5. Restart the phone, reopen. Still signed in.
-- [ ] 6. Sign out, then "Forgot password?". The email link opens in Safari; set a new password there. Back in the installed app, sign in with the new password. Works.
-- [ ] 7. Run `npm run deploy` again. Close and reopen the installed app. The build time on the home screen changes. *(If it takes two launches, note it; that's acceptable.)*
-- [ ] 8. In the Firebase console, `users/{uid}` exists with `totalXp: 0`, `level: 1`, `unlocks: []`.
+- [x] 1. In Safari, open the `.web.app` URL, then Share → **Add to Home Screen**. The icon is labeled **Overbooked**.
+- [x] 2. Open it from the icon. No Safari address bar; home screen shows `Opened from home screen`.
+- [x] 3. Sign up inside the installed app. The home screen shows `Signed in as <name>`.
+- [x] 4. Swipe the app away in the app switcher, reopen it from the icon. **Still signed in.** *(The key risk.)*
+- [x] 5. Restart the phone, reopen. Still signed in.
+- [x] 6. Sign out, then "Forgot password?". The email link opens in Safari; set a new password there. Back in the installed app, sign in with the new password. Works.
+- [x] 7. Run `npm run deploy` again. Close and reopen the installed app. The build time on the home screen changes. *(If it takes two launches, note it; that's acceptable.)*
+- [x] 8. In the Firebase console, `users/{uid}` exists with `totalXp: 0`, `level: 1`, `unlocks: []`.
 
 **If step 4 or 5 fails:** stop and bring the result back before milestone 2. The fallback to discuss is anonymous sign-in plus an optional "link email" step, but only once the failure is understood.
 
 **When all pass:** mark milestone 1 done in `claude/technical-plan.md` (the Auth row and decision log were already updated on approval).
+
+---
+
+## Milestone 1 results
+Checked 2026-12-15 on a real iPhone against https://overbooked-1924c.web.app (iOS version not recorded).
+
+| Step | Check | Result |
+|---|---|---|
+| 1 | Add to Home Screen, icon labeled Overbooked | Pass |
+| 2 | Opens full-screen, "Opened from home screen" | Pass |
+| 3 | Sign up in the installed app, "Signed in as <name>" | Pass |
+| 4 | Swipe away and reopen: still signed in | Pass |
+| 5 | Restart the phone and reopen: still signed in | Pass |
+| 6 | Password reset via Safari, sign in with the new password | Pass |
+| 7 | Redeploy: build time changes on next launch | Pass |
+| 8 | `users/{uid}` has totalXp 0, level 1, unlocks [] | Pass |
