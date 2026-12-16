@@ -178,7 +178,7 @@ overbooked/
   - `useAuth(): { user: User | null; loading: boolean }`
   - `ensureUserProfile(db: Firestore, uid: string, displayName: string): Promise<void>` creates `users/{uid}` as `{ displayName, totalXp: 0, level: 1, unlocks: [] }` only if it doesn't exist (transaction). *(Starting at level 1 is my call.)*
 
-- [ ] **Step 1: Write the failing test** `authErrors.test.ts`. Use `it.each` over this exact copy:
+- [x] **Step 1: Write the failing test** `authErrors.test.ts`. Use `it.each` over this exact copy:
   | code | message |
   |---|---|
   | `auth/invalid-credential`, `auth/wrong-password`, `auth/user-not-found` | `That email and password don't match.` |
@@ -188,15 +188,15 @@ overbooked/
   | `auth/network-request-failed` | `Can't reach the internet right now. Try again when you're online.` |
   | `auth/too-many-requests` | `Too many tries. Wait a minute and try again.` |
   | anything else | `Something went wrong. Try again.` |
-- [ ] **Step 2:** Run `npm test -- authErrors`. Expected: FAIL. Implement `mapAuthError`. Run again. Expected: PASS.
-- [ ] **Step 3: Write the failing emulator tests** `userProfile.test.ts`: `creates the profile with starting values`, and `does not overwrite an existing profile` (seed `{ totalXp: 450, unlocks: ["plant-s"] }`, call `ensureUserProfile`, values unchanged).
-- [ ] **Step 4:** Run `npm run test:emulator`. Expected: FAIL. Implement `ensureUserProfile` and the four `authService` functions. Run again. Expected: PASS.
-- [ ] **Step 5: Write the failing component tests** (mock `authService` and `useAuth`):
+- [x] **Step 2:** Run `npm test -- authErrors`. Expected: FAIL. Implement `mapAuthError`. Run again. Expected: PASS.
+- [x] **Step 3: Write the failing emulator tests** `userProfile.test.ts`: `creates the profile with starting values`, and `does not overwrite an existing profile` (seed `{ totalXp: 450, unlocks: ["plant-s"] }`, call `ensureUserProfile`, values unchanged).
+- [x] **Step 4:** Run `npm run test:emulator`. Expected: FAIL. Implement `ensureUserProfile` and the four `authService` functions. Run again. Expected: PASS.
+- [x] **Step 5: Write the failing component tests** (mock `authService` and `useAuth`):
   - `signIn.test.tsx`: `shows the mapped message when sign-in fails` (rejects with `{ code: "auth/invalid-credential" }` → text `That email and password don't match.`); `disables the button while signing in`; `"Forgot password?" sends a reset for the typed email and confirms` with the text `Check your email for a reset link.`
   - `authGate.test.tsx`: signed out → `/sign-in` shown; signed in → home shown; `loading` → neither (blank splash view).
-- [ ] **Step 6:** Run `npm test`. Expected: FAIL. Implement the screens and the gate in `app/_layout.tsx` (Expo Router `<Redirect>` based on `useAuth`). Sign-up asks for name, email and password; sign-in has a link to sign-up. Run again. Expected: PASS.
-- [ ] **Step 7:** Manually, with `EXPO_PUBLIC_USE_EMULATORS=1 npx expo start --web` and `firebase emulators:start`: sign up, refresh the page (still signed in), sign out, sign in.
-- [ ] **Step 8:** Commit: `add email/password auth with profile creation`.
+- [x] **Step 6:** Run `npm test`. Expected: FAIL. Implement the screens and the gate in `app/_layout.tsx` (Expo Router `<Redirect>` based on `useAuth`). Sign-up asks for name, email and password; sign-in has a link to sign-up. Run again. Expected: PASS.
+- [x] **Step 7:** Manually, with `EXPO_PUBLIC_USE_EMULATORS=1 npx expo start --web` and `firebase emulators:start`: sign up, refresh the page (still signed in), sign out, sign in.
+- [x] **Step 8:** Commit: `add email/password auth with profile creation`.
 
 ---
 
