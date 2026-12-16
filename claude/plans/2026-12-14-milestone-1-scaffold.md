@@ -225,13 +225,13 @@ overbooked/
 **Interfaces:**
 - Produces: `npm run deploy` (exports and deploys hosting + Firestore rules).
 
-- [ ] **Step 1: Write the failing test** `hostingConfig.test.ts` reads `firebase.json` and asserts:
+- [x] **Step 1: Write the failing test** `hostingConfig.test.ts` reads `firebase.json` and asserts:
   - `hosting.public === "dist"`
   - a header rule matching `**/*.html` and one matching `/manifest.json`, each with `Cache-Control: no-cache`
   - a header rule for `/_expo/static/**` with `Cache-Control: public, max-age=31536000, immutable`
   - `firestore.rules === "firestore.rules"`
-- [ ] **Step 2:** Run `npm test -- hostingConfig`. Expected: FAIL. Edit `firebase.json`. Run again. Expected: PASS.
-- [ ] **Step 3:** Add scripts: `"predeploy": "EXPO_PUBLIC_BUILD_TIME=$(date -u +%FT%TZ) expo export -p web"`, `"deploy": "npm run predeploy && firebase deploy --only hosting,firestore:rules"`.
+- [x] **Step 2:** Run `npm test -- hostingConfig`. Expected: FAIL. Edit `firebase.json`. Run again. Expected: PASS.
+- [x] **Step 3:** Add scripts: `"predeploy": "EXPO_PUBLIC_BUILD_TIME=$(date -u +%FT%TZ) expo export -p web"`, `"deploy": "npm run predeploy && firebase deploy --only hosting,firestore:rules"`.
 - [ ] **Step 4:** Run `npm run deploy`. Expected: a Hosting URL ending in `.web.app`. Run `curl -sI https://<project>.web.app/ | grep -i cache-control`. Expected: `no-cache`.
 - [ ] **Step 5:** Commit: `deploy to Firebase Hosting`.
 

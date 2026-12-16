@@ -1,0 +1,64 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+type HeaderRule = { source?: string; regex?: string; headers: { key: string; value: string }[] };
+type FirebaseJson = {
+  hosting: { public: string; cleanUrls?: boolean; headers?: HeaderRule[] };
+  firestore: { rules: string };
+};
+
+const config: FirebaseJson = JSON.parse(readFileSync(join(__dirname, '../firebase.json'), 'utf8'));
+
+function cacheControl(source: string): string | undefined {
+  const rule = config.hosting.headers?.find((h) => h.source === source);
+  return rule?.headers.find((h) => h.key === 'Cache-Control')?.value;
+}
+
+test('serves the static web export', () => {
+  expect(config.hosting.public).toBe('dist');
+});
+
+test('HTML is revalidated on every launch so a deploy is picked up', () => {
+  expect(cacheControl('**/*.html')).toBe('no-cache');
+});
+
+test('page URLs without .html (/, /sign-in) are revalidated too', () => {
+  const rule = config.hosting.headers?.find((h) => h.regex !== undefined);
+  const pattern = new RegExp(rule?.regex ?? '$^');
+  expect(rule?.headers.find((h) => h.key === 'Cache-Control')?.value).toBe('no-cache');
+  expect(['/', '/sign-in', '/sign-up'].every((path) => pattern.test(path))).toBe(true);
+  expect(pattern.test('/_expo/static/js/web/entry-abc.js')).toBe(false);
+  expect(pattern.test('/icons/icon-192.png')).toBe(false);
+});
+
+test('routes like /sign-in serve their exported .html file', () => {
+  expect(config.hosting.cleanUrls).toBe(true);
+});
+
+test('the manifest is revalidated on every launch', () => {
+  expect(cacheControl('/manifest.json')).toBe('no-cache');
+});
+
+test('hashed bundles are cached for a year', () => {
+  expect(cacheControl('/_expo/static/**')).toBe('public, max-age=31536000, immutable');
+});
+
+test('deploys the Firestore rules file', () => {
+  expect(config.firestore.rules).toBe('firestore.rules');
+});
+
+describe('deploy scripts', () => {
+  const { scripts } = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8')) as {
+    scripts: Record<string, string>;
+  };
+
+  test('the web build stamps the build time and never points at the emulators', () => {
+    expect(scripts['build:web']).toMatch(/EXPO_PUBLIC_BUILD_TIME=\$\(date -u \+%FT%TZ\)/);
+    expect(scripts['build:web']).toContain('EXPO_PUBLIC_USE_EMULATORS=0');
+    expect(scripts['build:web']).toContain('expo export -p web');
+  });
+
+  test('deploy builds first, then ships hosting and rules', () => {
+    expect(scripts.deploy).toBe('npm run build:web && firebase deploy --only hosting,firestore:rules');
+  });
+});

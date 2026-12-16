@@ -47,7 +47,9 @@
     "lint": "expo lint",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "test:emulator": "firebase emulators:exec --only auth,firestore \"jest -c jest.emulator.config.js\""
+    "test:emulator": "firebase emulators:exec --only auth,firestore \"jest -c jest.emulator.config.js\"",
+    "build:web": "EXPO_PUBLIC_BUILD_TIME=$(date -u +%FT%TZ) EXPO_PUBLIC_USE_EMULATORS=0 expo export -p web",
+    "deploy": "npm run build:web && firebase deploy --only hosting,firestore:rules"
   },
   "private": true,
   "jest": {
