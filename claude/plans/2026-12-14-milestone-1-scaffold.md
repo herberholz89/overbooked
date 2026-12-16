@@ -126,16 +126,16 @@ overbooked/
   - `readFirebaseConfig(env: Record<string, string | undefined>): FirebaseOptions`. It reads `EXPO_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_APP_ID`, `_MESSAGING_SENDER_ID`, and throws `Error` whose message lists every missing key name.
   - `app: FirebaseApp`, `auth: Auth`, `db: Firestore` exported from `src/lib/firebase.ts`.
 
-- [ ] **Step 1: Write the failing tests:** `returns options when all keys are set` (checks the mapping to `apiKey`, `authDomain`, `projectId`, `appId`, `messagingSenderId`), and `lists every missing key` (with `_API_KEY` and `_APP_ID` missing, message contains both names).
-- [ ] **Step 2:** Run `npm test -- firebaseConfig`. Expected: FAIL.
-- [ ] **Step 3:** Implement `readFirebaseConfig`. Pass `process.env` with explicit `process.env.EXPO_PUBLIC_…` property reads, because Expo only inlines env vars accessed by full name.
-- [ ] **Step 4:** Run the tests. Expected: PASS.
-- [ ] **Step 5:** Implement `src/lib/firebase.ts`:
+- [x] **Step 1: Write the failing tests:** `returns options when all keys are set` (checks the mapping to `apiKey`, `authDomain`, `projectId`, `appId`, `messagingSenderId`), and `lists every missing key` (with `_API_KEY` and `_APP_ID` missing, message contains both names).
+- [x] **Step 2:** Run `npm test -- firebaseConfig`. Expected: FAIL.
+- [x] **Step 3:** Implement `readFirebaseConfig`. Pass `process.env` with explicit `process.env.EXPO_PUBLIC_…` property reads, because Expo only inlines env vars accessed by full name.
+- [x] **Step 4:** Run the tests. Expected: PASS.
+- [x] **Step 5:** Implement `src/lib/firebase.ts`:
   - `auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })` (explicit, so the installed app's sign-in survives relaunch)
   - `db = initializeFirestore(app, { localCache: persistentLocalCache() })`
   - When `EXPO_PUBLIC_USE_EMULATORS === "1"`, call `connectAuthEmulator(auth, "http://127.0.0.1:9099")` and `connectFirestoreEmulator(db, "127.0.0.1", 8080)`.
-- [ ] **Step 6:** Run `npm run typecheck` and `npx expo start --web`. Expected: no console errors on load.
-- [ ] **Step 7:** Commit (not `.env`): `add Firebase client setup`.
+- [x] **Step 6:** Run `npm run typecheck` and `npx expo start --web`. Expected: no console errors on load.
+- [x] **Step 7:** Commit (not `.env`): `add Firebase client setup`.
 
 ---
 
