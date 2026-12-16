@@ -148,17 +148,17 @@ overbooked/
 **Interfaces:**
 - Produces: rules allowing a signed-in user full read/write on `users/{uid}` and everything under it, only when `request.auth.uid == uid`, and denying everything else.
 
-- [ ] **Step 1: Write the failing tests** with `@firebase/rules-unit-testing` (`initializeTestEnvironment` using `firestore.rules`):
+- [x] **Step 1: Write the failing tests** with `@firebase/rules-unit-testing` (`initializeTestEnvironment` using `firestore.rules`):
   - `owner can write and read own profile`: alice sets and gets `users/alice` → `assertSucceeds`
   - `owner can write a nested book`: alice sets `users/alice/books/b1` → `assertSucceeds`
   - `other user cannot read`: bob gets `users/alice` and `users/alice/books/b1` → `assertFails`
   - `other user cannot write`: bob sets `users/alice/books/b2` → `assertFails`
   - `signed-out user is denied`: unauthenticated get `users/alice` → `assertFails`
   - `unknown top-level collection is denied`: alice sets `other/x` → `assertFails`
-- [ ] **Step 2:** Run `npm run test:emulator`. Expected: the owner tests FAIL (default rules deny everything).
-- [ ] **Step 3:** Write `firestore.rules`: a `match /users/{uid}` block with a nested `match /{document=**}`, both `allow read, write: if request.auth != null && request.auth.uid == uid;`
-- [ ] **Step 4:** Run `npm run test:emulator`. Expected: all PASS.
-- [ ] **Step 5:** Commit: `add Firestore rules with owner-only access`.
+- [x] **Step 2:** Run `npm run test:emulator`. Expected: the owner tests FAIL (default rules deny everything).
+- [x] **Step 3:** Write `firestore.rules`: a `match /users/{uid}` block with a nested `match /{document=**}`, both `allow read, write: if request.auth != null && request.auth.uid == uid;`
+- [x] **Step 4:** Run `npm run test:emulator`. Expected: all PASS.
+- [x] **Step 5:** Commit: `add Firestore rules with owner-only access`.
 
 ---
 
