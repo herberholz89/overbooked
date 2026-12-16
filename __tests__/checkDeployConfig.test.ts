@@ -25,3 +25,8 @@ test('reads the project ID from .env text, with the shell environment winning', 
   expect(readEnvProjectId(text, { EXPO_PUBLIC_FIREBASE_PROJECT_ID: 'from-shell' })).toBe('from-shell');
   expect(readEnvProjectId('', {})).toBeUndefined();
 });
+
+test('accepts quoted values in .env, as dotenv does', () => {
+  expect(readEnvProjectId('EXPO_PUBLIC_FIREBASE_PROJECT_ID="overbooked-1a2b"\n', {})).toBe('overbooked-1a2b');
+  expect(readEnvProjectId("EXPO_PUBLIC_FIREBASE_PROJECT_ID='overbooked-1a2b'\n", {})).toBe('overbooked-1a2b');
+});

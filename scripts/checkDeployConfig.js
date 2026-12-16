@@ -12,7 +12,7 @@ const KEY = 'EXPO_PUBLIC_FIREBASE_PROJECT_ID';
 function readEnvProjectId(envText, shellEnv) {
   if (shellEnv[KEY]) return shellEnv[KEY];
   const line = envText.split('\n').find((l) => l.trim().startsWith(`${KEY}=`));
-  const value = line?.slice(line.indexOf('=') + 1).trim();
+  const value = line?.slice(line.indexOf('=') + 1).trim().replace(/^(['"])(.*)\1$/, '$2');
   return value || undefined;
 }
 
