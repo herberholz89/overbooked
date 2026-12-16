@@ -1,7 +1,8 @@
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 
-import { auth } from '@/lib/firebase';
+import { ensureUserProfile } from '@/features/profile/userProfile';
+import { auth, db } from '@/lib/firebase';
 
 const refreshListeners = new Set<() => void>();
 
@@ -20,7 +21,18 @@ export function useAuth(): { user: User | null; loading: boolean } {
   });
   const [, setVersion] = useState(0);
 
-  useEffect(() => onAuthStateChanged(auth, (user) => setState({ user, loading: false })), []);
+  useEffect(() => {
+    let first = true;
+    return onAuthStateChanged(auth, (user) => {
+      // A session restored at launch: recreate the profile if an earlier sign-up never wrote it
+      // (e.g. the connection dropped). Later sign-ins are handled by signIn/signUp themselves.
+      if (first && user) {
+        ensureUserProfile(db, user.uid, user.displayName ?? user.email ?? '').catch(() => {});
+      }
+      first = false;
+      setState({ user, loading: false });
+    });
+  }, []);
 
   useEffect(() => {
     const listener = () => setVersion((v) => v + 1);
