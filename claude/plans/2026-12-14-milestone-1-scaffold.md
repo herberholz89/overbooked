@@ -234,8 +234,8 @@ overbooked/
   - `firestore.rules === "firestore.rules"`
 - [x] **Step 2:** Run `npm test -- hostingConfig`. Expected: FAIL. Edit `firebase.json`. Run again. Expected: PASS.
 - [x] **Step 3:** Add scripts: `"predeploy": "EXPO_PUBLIC_BUILD_TIME=$(date -u +%FT%TZ) expo export -p web"`, `"deploy": "npm run predeploy && firebase deploy --only hosting,firestore:rules"`.
-- [ ] **Step 4:** Run `npm run deploy`. Expected: a Hosting URL ending in `.web.app`. Run `curl -sI https://<project>.web.app/ | grep -i cache-control`. Expected: `no-cache`.
-- [ ] **Step 5:** Commit: `deploy to Firebase Hosting`.
+- [x] **Step 4:** Run `npm run deploy`. Expected: a Hosting URL ending in `.web.app`. Run `curl -sI https://<project>.web.app/ | grep -i cache-control`. Expected: `no-cache`.
+- [x] **Step 5:** Commit: `deploy to Firebase Hosting`.
 
 ---
 
