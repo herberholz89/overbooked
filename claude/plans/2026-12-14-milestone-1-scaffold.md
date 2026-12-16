@@ -117,6 +117,8 @@ overbooked/
 
 **Manual setup (once, in the Firebase console):** create project `overbooked` on Spark; add a Web app; enable **Authentication → Email/Password** (not the email-link option); create a **Firestore** database (production mode, nearest region). Install `firebase-tools` globally, run `firebase login` and `firebase init` (Firestore + Hosting + Emulators: Auth, Firestore; Hosting public dir `dist`, single-page rewrite **No**). The emulators need a Java JDK installed; firebase-tools reports the required version if yours is too old.
 
+**Switching from the emulators to the real project:** until the console steps are done, `.firebaserc` points at `demo-overbooked` and `.env` holds demo values with `EXPO_PUBLIC_USE_EMULATORS=1`, so everything runs against the local emulators. After creating the project: set `.firebaserc` `default` to its project ID, and copy the web app's config into `.env` (see `.env.example`). `npm run deploy` refuses to run while either file still names a `demo-` project or they disagree (`scripts/checkDeployConfig.js`); the web build always turns the emulators off.
+
 **Files:**
 - Create: `src/lib/firebaseConfig.ts`, `src/lib/firebase.ts`, `.env.example`, `.env` (gitignored)
 - Test: `__tests__/firebaseConfig.test.ts`

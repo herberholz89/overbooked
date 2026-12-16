@@ -58,7 +58,9 @@ describe('deploy scripts', () => {
     expect(scripts['build:web']).toContain('expo export -p web');
   });
 
-  test('deploy builds first, then ships hosting and rules', () => {
-    expect(scripts.deploy).toBe('npm run build:web && firebase deploy --only hosting,firestore:rules');
+  test('deploy checks the project config, builds, then ships hosting and rules', () => {
+    expect(scripts.deploy).toBe(
+      'node scripts/checkDeployConfig.js && npm run build:web && firebase deploy --only hosting,firestore:rules',
+    );
   });
 });
