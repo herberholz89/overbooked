@@ -210,9 +210,9 @@ overbooked/
 **Interfaces:**
 - Produces: `isStandalone(win?: { matchMedia?: (q: string) => { matches: boolean }; navigator?: { standalone?: boolean } }): boolean`. Returns `true` if `(display-mode: standalone)` matches or `navigator.standalone === true`, and `false` when `win` is undefined (native or server render).
 
-- [ ] **Step 1: Write the failing tests:** `displayMode.test.ts` covers media-query true, `navigator.standalone` true, both false, and `undefined` → false. `home.test.tsx` checks that the screen shows `Signed in as <displayName>`, a mode line (`Opened from home screen` / `Opened in browser`), the build time from `EXPO_PUBLIC_BUILD_TIME`, and that a `Sign out` button calls `signOutUser`.
-- [ ] **Step 2:** Run `npm test`. Expected: FAIL. Implement. Run again. Expected: PASS.
-- [ ] **Step 3:** Commit: `add signed-in check screen`.
+- [x] **Step 1: Write the failing tests:** `displayMode.test.ts` covers media-query true, `navigator.standalone` true, both false, and `undefined` → false. `home.test.tsx` checks that the screen shows `Signed in as <displayName>`, a mode line (`Opened from home screen` / `Opened in browser`), the build time from `EXPO_PUBLIC_BUILD_TIME`, and that a `Sign out` button calls `signOutUser`.
+- [x] **Step 2:** Run `npm test`. Expected: FAIL. Implement. Run again. Expected: PASS.
+- [x] **Step 3:** Commit: `add signed-in check screen`.
 
 ---
 
