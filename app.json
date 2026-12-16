@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "overbooked",
+    "name": "Overbooked",
     "slug": "overbooked",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -20,7 +20,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "output": "server",
+      "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

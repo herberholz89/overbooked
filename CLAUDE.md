@@ -16,3 +16,11 @@ This folder is already the `overbooked` git repo. Milestone 1, Task 1 says to ru
 
 ## Keeping docs current
 These files are the working copies. When a decision changes, update the technical plan and its decisions log in the same commit as the code.
+
+## Working with Expo (from the template's AGENTS.md)
+- Expo ships breaking changes every SDK. Check the `expo` major version in `package.json` and read the matching docs (`https://docs.expo.dev/versions/v<major>.0.0/`, index at https://docs.expo.dev/llms.txt) before writing code against an Expo or React Native API.
+- Add packages with `npx expo install <package>` (dev-only: `npx expo install <package> -- --save-dev`, then check it landed in `devDependencies`).
+- Routes live in `src/app/`; every file there is a screen. Keep non-route code in `src/` outside `app/`. Import from `@/…`.
+- `ios/` and `android/` are generated; never edit them by hand.
+- Tests: React Native Testing Library 14 has async APIs (`await render(...)`, `await fireEvent...`). TypeScript 6 needs test types listed in `tsconfig.json` `types`.
+- Before calling a task done: `npm test`, `npm run typecheck`, `npx expo lint`.
