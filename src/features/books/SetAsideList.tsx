@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { DateField } from '@/components/DateField';
@@ -37,14 +37,19 @@ function FinishForm({ onSave, onCancel }: { onSave: (date: string) => void; onCa
 export function SetAsideList({ books, readingBook }: { books: Book[]; readingBook: Book | null }) {
   const uid = useAuth().user?.uid;
   const [mode, setMode] = useState<Mode>(null);
+  // Books already acted on: a second tap before the list updates does nothing.
+  const handled = useRef(new Set<string>());
   const setAside = books.filter((b) => b.status === 'setAside');
   if (setAside.length === 0 || !uid) return null;
+  const userId = uid;
 
-  const done = (op: Promise<void>) => {
-    save(op);
+  const done = (bookId: string, op: () => Promise<void>) => {
+    if (handled.current.has(bookId)) return;
+    handled.current.add(bookId);
+    save(op());
     setMode(null);
   };
-  const resume = (book: Book, swap?: Swap) => done(pickBackUp(db, uid, book.id, swap));
+  const resume = (book: Book, swap?: Swap) => done(book.id, () => pickBackUp(db, uid, book.id, swap));
 
   function renderActions(book: Book) {
     if (mode?.bookId !== book.id) {
@@ -70,13 +75,13 @@ export function SetAsideList({ books, readingBook }: { books: Book[]; readingBoo
       );
     }
     if (mode.kind === 'finish') {
-      return <FinishForm onSave={(date) => done(finishBook(db, uid!, book.id, date))} onCancel={() => setMode(null)} />;
+      return <FinishForm onSave={(date) => done(book.id, () => finishBook(db, userId, book.id, date))} onCancel={() => setMode(null)} />;
     }
     return (
       <View>
         <Text>Remove {displayTitle(book)}? This can&apos;t be undone.</Text>
         <View style={styles.actions}>
-          <TextButton title="Remove" onPress={() => done(removeBook(db, uid!, book.id))} />
+          <TextButton title="Remove" onPress={() => done(book.id, () => removeBook(db, userId, book.id))} />
           <TextButton title="Keep it" onPress={() => setMode(null)} />
         </View>
       </View>

@@ -134,3 +134,11 @@ test('"Keep it" removes nothing', async () => {
   expect(removeBook).not.toHaveBeenCalled();
   expect(screen.queryByText("Remove Piranesi? This can't be undone.")).toBeNull();
 });
+
+test('a double tap on "Pick it back up" picks it up once', async () => {
+  await render(<SetAsideList books={[piranesi]} readingBook={null} />);
+  const button = screen.getByRole('button', { name: 'Pick it back up' });
+  await fireEvent.press(button);
+  await fireEvent.press(button);
+  expect(pickBackUp).toHaveBeenCalledTimes(1);
+});

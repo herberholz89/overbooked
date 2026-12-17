@@ -36,11 +36,12 @@ beforeEach(() => {
 
 afterEach(() => jest.useRealTimers());
 
-async function show(props: { candidate?: BookCandidate; readingBook?: Book | null } = {}) {
+async function show(props: { candidate?: BookCandidate; readingBook?: Book | null; booksLoading?: boolean } = {}) {
   await render(
     <AddToShelf
       candidate={props.candidate ?? candidate}
       readingBook={props.readingBook ?? null}
+      booksLoading={props.booksLoading ?? false}
       onDone={onDone}
       onCancel={onCancel}
     />,
@@ -165,4 +166,41 @@ test('"Pick a different book" cancels', async () => {
   await show();
   await press('Pick a different book');
   expect(onCancel).toHaveBeenCalled();
+});
+
+test('a double tap on "Add to shelf" adds the book once', async () => {
+  await show();
+  await press('Finished');
+  await press('Add to shelf');
+  await press('Add to shelf');
+  expect(addFinishedBook).toHaveBeenCalledTimes(1);
+});
+
+test('a double tap in the swap prompt starts the book once', async () => {
+  await show({ readingBook: dune });
+  await press('Reading now');
+  await press('Add to shelf');
+  const setAside = screen.getByRole('button', { name: 'Set it aside' });
+  await fireEvent.press(setAside);
+  await fireEvent.press(setAside);
+  expect(addReadingBook).toHaveBeenCalledTimes(1);
+});
+
+test('Reading now waits until the books have loaded', async () => {
+  await show({ booksLoading: true });
+  await press('Reading now');
+  await press('Add to shelf');
+  expect(screen.getByText('Still loading your books. Try again in a moment.')).toBeTruthy();
+  expect(addReadingBook).not.toHaveBeenCalled();
+});
+
+test('clearing Pages saves the book with no page count', async () => {
+  const withPages: BookCandidate = { ...candidate, pageCount: 605 };
+  await show({ candidate: withPages });
+  await press('Finished');
+  await fireEvent.changeText(screen.getByLabelText('Pages'), '');
+  await press('Add to shelf');
+  const [, , saved] = (addFinishedBook as jest.Mock).mock.calls[0];
+  expect(saved).toEqual(candidate);
+  expect(saved).not.toHaveProperty('pageCount');
 });

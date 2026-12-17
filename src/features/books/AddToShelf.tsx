@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { DateField } from '@/components/DateField';
@@ -13,6 +13,10 @@ import { SwapPrompt } from './SwapPrompt';
 import type { Book, BookCandidate, BookFormat, Swap } from './types';
 
 type Choice = 'finished' | 'reading';
+
+function withoutPages({ pageCount: _pageCount, ...rest }: BookCandidate): BookCandidate {
+  return rest;
+}
 
 const FORMATS: { value: BookFormat; label: string }[] = [
   { value: 'print', label: 'Print' },
@@ -37,11 +41,14 @@ function Option({ label, selected, onPress }: { label: string; selected: boolean
 export function AddToShelf({
   candidate,
   readingBook,
+  booksLoading,
   onDone,
   onCancel,
 }: {
   candidate: BookCandidate;
   readingBook: Book | null;
+  /** True until the reader's books have loaded, when readingBook can't be trusted yet. */
+  booksLoading: boolean;
   onDone: () => void;
   onCancel: () => void;
 }) {
@@ -53,6 +60,18 @@ export function AddToShelf({
   const [pages, setPages] = useState(candidate.pageCount ? String(candidate.pageCount) : '');
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  // A second tap can land before the screen closes; save only once.
+  const saved = useRef(false);
+
+  /** The book as it will be saved: no page count when the reader cleared the field. */
+  const toSave: BookCandidate = pages.trim() ? candidate : withoutPages(candidate);
+
+  function finish(op: () => Promise<void>) {
+    if (saved.current) return;
+    saved.current = true;
+    save(op());
+    onDone();
+  }
 
   /** Only passed when the reader typed a value that differs from the search result. */
   function readPages(): { ok: true; pageCount?: number } | { ok: false } {
@@ -67,8 +86,8 @@ export function AddToShelf({
     if (!uid) return;
     const parsed = readPages();
     if (!parsed.ok) return;
-    save(addReadingBook(db, uid, candidate, { format, ...(parsed.pageCount && { pageCount: parsed.pageCount }) }, swap));
-    onDone();
+    const opts = { format, ...(parsed.pageCount && { pageCount: parsed.pageCount }) };
+    finish(() => addReadingBook(db, uid, toSave, opts, swap));
   }
 
   function submit() {
@@ -86,8 +105,11 @@ export function AddToShelf({
         setError(dateError);
         return;
       }
-      save(addFinishedBook(db, uid, candidate, { format, finishedAt, ...pageOpt }));
-      onDone();
+      finish(() => addFinishedBook(db, uid, toSave, { format, finishedAt, ...pageOpt }));
+      return;
+    }
+    if (booksLoading) {
+      setError('Still loading your books. Try again in a moment.');
       return;
     }
     if (readingBook) {

@@ -28,7 +28,7 @@ function ResultRow({ book, onPress }: { book: BookCandidate; onPress: () => void
 
 export default function AddScreen() {
   const router = useRouter();
-  const { books, readingBook } = useBooks();
+  const { books, loading: booksLoading, readingBook } = useBooks();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState<SearchState>({ kind: 'idle' });
   const [manual, setManual] = useState(false);
@@ -55,6 +55,7 @@ export default function AddScreen() {
         <AddToShelf
           candidate={picked}
           readingBook={readingBook}
+          booksLoading={booksLoading}
           onDone={() => router.dismissTo('/')}
           onCancel={() => setPicked(null)}
         />
