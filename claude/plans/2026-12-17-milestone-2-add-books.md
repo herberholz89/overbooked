@@ -294,7 +294,7 @@ src/
   - `DateField({ label, value, onChange, max }: { label: string; value: string; onChange: (v: string) => void; max: string })`. Native/Jest: a `Field` for `YYYY-MM-DD`. Web: `<input type="date" aria-label={label} max={max}>`, so iOS shows its date wheel.
   - `AddToShelf({ candidate, readingBook, onDone, onCancel }: { candidate: BookCandidate; readingBook: Book | null; onDone: () => void; onCancel: () => void })`
 
-- [ ] **Step 1: Write the failing tests** `addToShelf.test.tsx` (mock the store and `useAuth`; `jest.useFakeTimers().setSystemTime(new Date(2026, 11, 17, 21, 0))`):
+- [x] **Step 1: Write the failing tests** `addToShelf.test.tsx` (mock the store and `useAuth`; `jest.useFakeTimers().setSystemTime(new Date(2026, 11, 17, 21, 0))`):
   - `Finished: defaults to today and print, and adds the book`: press **Finished**, then **Add to shelf** → `addFinishedBook(db, 'alice', candidate, { format: 'print', finishedAt: '2026-12-17' })`, then `onDone`.
   - `Finished: refuses a future date`: date `2026-12-18` → `That date hasn't happened yet.`, store not called.
   - `Format can be changed`: choose **Audiobook** → `format: 'audiobook'`.
@@ -306,11 +306,11 @@ src/
   - `Cancel changes nothing` → no store call, and the prompt closes back to the choice.
   - `does not wait for the server before going back`: store functions return a never-settling promise; `onDone` is still called.
   - `dateField.test.tsx`: the native field shows its value and calls `onChange` with typed text.
-- [ ] **Step 2:** Run `npm test -- addToShelf dateField`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Store calls are started, not awaited: `void op.catch((e) => console.error('Saving the book failed', e))`, then `onDone()`. Firestore shows the new book through `subscribeBooks` at once, offline too. The add screen's `onDone` navigates back to `/`. The prompt titles the current book with `displayTitle`.
-- [ ] **Step 4:** Run the tests. Expected: PASS. Then `npm test && npm run typecheck && npx expo lint`.
-- [ ] **Step 5:** Manual check against the emulators (`firebase emulators:start --only auth,firestore` with `.env` `EXPO_PUBLIC_USE_EMULATORS=1`, and `npx expo start --web`). Add a finished book, then a reading book, then a second reading book choosing "Set it aside". The home list updates each time, and in the emulator UI `users/{uid}` shows `totalXp: 100`, `level: 2`.
-- [ ] **Step 6:** Commit: `add the add-to-shelf confirmation and swap prompt`.
+- [x] **Step 2:** Run `npm test -- addToShelf dateField`. Expected: FAIL.
+- [x] **Step 3:** Implement. Store calls are started, not awaited: `void op.catch((e) => console.error('Saving the book failed', e))`, then `onDone()`. Firestore shows the new book through `subscribeBooks` at once, offline too. The add screen's `onDone` navigates back to `/`. The prompt titles the current book with `displayTitle`.
+- [x] **Step 4:** Run the tests. Expected: PASS. Then `npm test && npm run typecheck && npx expo lint`.
+- [x] **Step 5:** Manual check against the emulators (`firebase emulators:start --only auth,firestore` with `.env` `EXPO_PUBLIC_USE_EMULATORS=1`, and `npx expo start --web`). Add a finished book, then a reading book, then a second reading book choosing "Set it aside". The home list updates each time, and in the emulator UI `users/{uid}` shows `totalXp: 100`, `level: 2`.
+- [x] **Step 6:** Commit: `add the add-to-shelf confirmation and swap prompt`.
 
 ---
 

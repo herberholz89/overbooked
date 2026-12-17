@@ -1,9 +1,12 @@
+import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
+import { AddToShelf } from '@/features/books/AddToShelf';
 import { ManualEntryForm } from '@/features/books/ManualEntryForm';
 import type { BookCandidate } from '@/features/books/types';
+import { useBooks } from '@/features/books/useBooks';
 import { googleBooksApiKey, SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
 
 type SearchState =
@@ -23,6 +26,8 @@ function ResultRow({ book, onPress }: { book: BookCandidate; onPress: () => void
 }
 
 export default function AddScreen() {
+  const router = useRouter();
+  const { readingBook } = useBooks();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState<SearchState>({ kind: 'idle' });
   const [manual, setManual] = useState(false);
@@ -44,11 +49,15 @@ export default function AddScreen() {
   }
 
   if (picked) {
-    // Replaced by the add-to-shelf confirmation in Task 8.
     return (
-      <View style={formStyles.screen}>
-        <Text>Adding {picked.title}</Text>
-      </View>
+      <ScrollView>
+        <AddToShelf
+          candidate={picked}
+          readingBook={readingBook}
+          onDone={() => router.dismissTo('/')}
+          onCancel={() => setPicked(null)}
+        />
+      </ScrollView>
     );
   }
 
