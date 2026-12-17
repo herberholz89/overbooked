@@ -29,7 +29,7 @@ Rejected for now:
 | Auth | Firebase Auth | Email + password, entirely inside the app (home-screen web apps on iOS don't share storage with Safari, so email links and Google popups/redirects are unreliable) |
 | Database | Cloud Firestore (Spark/free plan) | Offline cache built in. Free tier does not pause idle projects |
 | Hosting | Firebase Hosting (free) | One `firebase deploy` |
-| Book data | Google Books API (key limited to the app's domain), Open Library as fallback | Save each book's details to Firestore so repeat lookups don't call the API |
+| Book data | Google Books API (key limited to the app's domain), Open Library as fallback; with no key, Open Library only | Save each book's details to Firestore so repeat lookups don't call the API |
 | Art | Static assets bundled with the app | Bookcase backgrounds, room backdrops, book spines (standing and lying), decorations (plants, lamps, seasonal items) |
 
 Why Firebase rather than Supabase: Supabase free projects pause after a week with little activity. A reader who goes a few weeks between books would find the app broken. Firebase's free tier doesn't pause. Revisit if relational queries are needed (stats, friends).
@@ -241,6 +241,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-14: Auth changed to email + password (from email link / Google sign-in), because an iOS home-screen web app's storage is separate from Safari's. Hosting stays on Firebase Hosting; Cloudflare Pages is the fallback if bandwidth outgrows the free tier.
 - 2026-12-14: Visual direction: "evening study" — deep green-teal wall, oak bookcase, lamplight gold reserved for rewards; Young Serif for headings and spines, SF Pro (system) for UI.
 - 2026-12-15: Milestone 1 done. Email + password sign-in survives closing the installed app and restarting the iPhone, so the anonymous sign-in fallback is not needed.
+- 2026-12-17: Search skips Google Books when no API key is set (Google refuses every keyless request) and asks Open Library directly. Adding a key switches Google back on as the first source.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

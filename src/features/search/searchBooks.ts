@@ -20,16 +20,19 @@ async function getJson(fetchFn: typeof fetch, url: string): Promise<unknown> {
 
 /**
  * Searches Google Books, falling back to Open Library when Google fails (quota, bad key,
- * no connection) or finds nothing. Throws SEARCH_UNAVAILABLE only when both fail.
+ * no connection) or finds nothing. Without a key Google refuses every request, so it's
+ * skipped and only Open Library is asked. Throws SEARCH_UNAVAILABLE only when both fail.
  */
 export async function searchBooks(query: string, deps: Deps): Promise<BookCandidate[]> {
   const q = query.trim();
   if (!q) return [];
-  try {
-    const results = parseGoogleBooks(await getJson(deps.fetch, googleBooksUrl(q, deps.googleApiKey)));
-    if (results.length > 0) return results;
-  } catch {
-    // Fall through to Open Library.
+  if (deps.googleApiKey) {
+    try {
+      const results = parseGoogleBooks(await getJson(deps.fetch, googleBooksUrl(q, deps.googleApiKey)));
+      if (results.length > 0) return results;
+    } catch {
+      // Fall through to Open Library.
+    }
   }
   try {
     return parseOpenLibrary(await getJson(deps.fetch, openLibraryUrl(q)));
