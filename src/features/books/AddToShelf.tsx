@@ -6,8 +6,10 @@ import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/fo
 import { useAuth } from '@/features/auth/useAuth';
 import { db } from '@/lib/firebase';
 
-import { checkFinishDate, displayTitle, localToday } from './bookRules';
+import { checkFinishDate, localToday } from './bookRules';
 import { addFinishedBook, addReadingBook } from './bookStore';
+import { save } from './save';
+import { SwapPrompt } from './SwapPrompt';
 import type { Book, BookCandidate, BookFormat, Swap } from './types';
 
 type Choice = 'finished' | 'reading';
@@ -31,10 +33,6 @@ function Option({ label, selected, onPress }: { label: string; selected: boolean
   );
 }
 
-/** Started, not awaited: Firestore shows the change at once (offline too) and syncs later. */
-function save(op: Promise<void>) {
-  void op.catch((e) => console.error('Saving the book failed', e));
-}
 
 export function AddToShelf({
   candidate,
@@ -102,14 +100,12 @@ export function AddToShelf({
   if (asking && readingBook) {
     return (
       <View style={styles.container}>
-        <Text style={styles.heading}>What about {displayTitle(readingBook)}?</Text>
-        <Text style={styles.small}>You can only be reading one book at a time.</Text>
-        <PrimaryButton
-          title="I finished it"
-          onPress={() => startReading({ bookId: readingBook.id, action: 'finish', finishedAt: today })}
+        <SwapPrompt
+          current={readingBook}
+          onFinish={(date) => startReading({ bookId: readingBook.id, action: 'finish', finishedAt: date })}
+          onSetAside={() => startReading({ bookId: readingBook.id, action: 'setAside' })}
+          onCancel={() => setAsking(false)}
         />
-        <PrimaryButton title="Set it aside" onPress={() => startReading({ bookId: readingBook.id, action: 'setAside' })} />
-        <TextButton title="Cancel" onPress={() => setAsking(false)} />
       </View>
     );
   }
@@ -146,7 +142,6 @@ export function AddToShelf({
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  heading: { fontSize: 22, fontWeight: '600' },
   label: { fontSize: 14, marginTop: 8 },
   small: { fontSize: 13, opacity: 0.7 },
   optionRow: { flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' },

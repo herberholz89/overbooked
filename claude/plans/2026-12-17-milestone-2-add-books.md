@@ -325,17 +325,17 @@ src/
 - Consumes: `useBooks`, `pickBackUp`, `finishBook`, `removeBook` (Task 5), `DateField` (Task 8), `displayTitle`, `checkFinishDate`, `localToday`.
 - Produces: `SetAsideList({ books, readingBook }: { books: Book[]; readingBook: Book | null })`. Until milestone 6 moves them to the book detail screen, the actions sit inline on each row.
 
-- [ ] **Step 1: Write the failing tests** `setAsideList.test.tsx` (mock the store; fake timers at 2026-12-17):
+- [x] **Step 1: Write the failing tests** `setAsideList.test.tsx` (mock the store; fake timers at 2026-12-17):
   - `lists only set-aside books, under "Set aside"`, by `displayTitle`.
   - `renders nothing when there are none`.
   - `Pick it back up with nothing reading` → `pickBackUp(db, uid, id, undefined)`.
   - `Pick it back up while another is reading asks first`: `What about Dune?` with the same three choices as Task 8. **Set it aside** → `pickBackUp(…, { bookId: dune.id, action: 'setAside' })`.
   - `Finished it asks for the date, defaulting to today` → `finishBook(db, uid, id, '2026-12-17')`; a future date is refused.
   - `Remove asks to confirm`: press **Remove** → `Remove Piranesi? This can't be undone.` with **Remove** and **Keep it**. Only the second **Remove** calls `removeBook`. (No `Alert.alert`: it does nothing on web.)
-- [ ] **Step 2:** Run `npm test -- setAsideList`. Expected: FAIL.
-- [ ] **Step 3:** Implement, reusing the swap prompt from Task 8. If `AddToShelf` holds it, extract it to `src/features/books/SwapPrompt.tsx` with props `{ current: Book; onFinish: (finishedAt: string) => void; onSetAside: () => void; onCancel: () => void }`. Use the same fire-and-forget pattern as Task 8.
-- [ ] **Step 4:** Run `npm test && npm run typecheck && npx expo lint`. Expected: PASS.
-- [ ] **Step 5:** Commit: `add the set aside list`.
+- [x] **Step 2:** Run `npm test -- setAsideList`. Expected: FAIL.
+- [x] **Step 3:** Implement, reusing the swap prompt from Task 8. If `AddToShelf` holds it, extract it to `src/features/books/SwapPrompt.tsx` with props `{ current: Book; onFinish: (finishedAt: string) => void; onSetAside: () => void; onCancel: () => void }`. Use the same fire-and-forget pattern as Task 8.
+- [x] **Step 4:** Run `npm test && npm run typecheck && npx expo lint`. Expected: PASS.
+- [x] **Step 5:** Commit: `add the set aside list`.
 
 ---
 

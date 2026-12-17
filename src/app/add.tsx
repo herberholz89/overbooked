@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
 import { AddToShelf } from '@/features/books/AddToShelf';
 import { ManualEntryForm } from '@/features/books/ManualEntryForm';
+import { SetAsideList } from '@/features/books/SetAsideList';
 import type { BookCandidate } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
 import { googleBooksApiKey, SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
@@ -27,7 +28,7 @@ function ResultRow({ book, onPress }: { book: BookCandidate; onPress: () => void
 
 export default function AddScreen() {
   const router = useRouter();
-  const { readingBook } = useBooks();
+  const { books, readingBook } = useBooks();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState<SearchState>({ kind: 'idle' });
   const [manual, setManual] = useState(false);
@@ -94,6 +95,8 @@ export default function AddScreen() {
       ) : (
         <TextButton title="Enter it by hand" onPress={() => setManual(true)} />
       )}
+
+      <SetAsideList books={books} readingBook={readingBook} />
     </ScrollView>
   );
 }
