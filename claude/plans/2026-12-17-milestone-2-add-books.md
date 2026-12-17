@@ -210,7 +210,7 @@ src/
   - New docs get `spine: spineFor(pageCount)`, `addedAt: new Date().toISOString()`, `status`, `format`; `pageCount` from `opts` overrides the candidate's. A `Swap` applies to the *current* book in the same batch: `finish` sets finished fields; `setAside` sets `status: 'setAside'`. No field is ever written as `undefined`: omit the key.
 - Produces (`useBooks.ts`): `useBooks(): { books: Book[]; loading: boolean; readingBook: Book | null }`. It subscribes for `useAuth().user`. When `totalXp(books)`/`levelFor` change (an effect keyed on both numbers), it calls `void syncProfileXp(…)` without waiting.
 
-- [ ] **Step 1: Write the failing emulator tests** `bookStore.test.ts` (same setup as `tests/emulator/userProfile.test.ts`; read results with `getDocs`/`getDoc`):
+- [x] **Step 1: Write the failing emulator tests** `bookStore.test.ts` (same setup as `tests/emulator/userProfile.test.ts`; read results with `getDocs`/`getDoc`):
   - `adds a finished book with spine, year and no undefined fields`: candidate without `isbn13`/`coverUrl`, 520 pages, finished `2025-12-31` → doc has `status: 'finished'`, `year: 2025`, `spine: 'thick'`, and `Object.values(doc)` contains no `undefined`.
   - `adds a reading book`: `status: 'reading'`, no `finishedAt`/`year`.
   - `finishing the current book while starting another leaves exactly one reading`: start A, then `addReadingBook(B, …, { bookId: A, action: 'finish', finishedAt: '2026-12-17' })` → A finished in 2026, B reading, one reading book in total.
@@ -218,15 +218,15 @@ src/
   - `picking a set-aside book back up can set the current one aside`: A reading, B set aside → `pickBackUp(B, { bookId: A, action: 'setAside' })` → B reading, A set aside.
   - `removes a book`.
   - `syncs XP and level to the profile without touching unlocks`: seed profile `{ displayName: 'A', totalXp: 0, level: 1, unlocks: ['plant-s'] }`, call `syncProfileXp` with 3 finished books in one year → profile `{ totalXp: 350, level: 3, unlocks: ['plant-s'], displayName: 'A' }`.
-- [ ] **Step 2:** Run `npm run test:emulator`. Expected: the new tests FAIL.
-- [ ] **Step 3:** Implement `bookStore.ts`.
-- [ ] **Step 4:** Run `npm run test:emulator`. Expected: PASS.
-- [ ] **Step 5: Write the failing hook test** `useBooks.test.tsx` (mock `@/lib/firebase`, `@/features/auth/useAuth` and `@/features/books/bookStore`; capture the `onBooks` callback):
+- [x] **Step 2:** Run `npm run test:emulator`. Expected: the new tests FAIL.
+- [x] **Step 3:** Implement `bookStore.ts`.
+- [x] **Step 4:** Run `npm run test:emulator`. Expected: PASS.
+- [x] **Step 5: Write the failing hook test** `useBooks.test.tsx` (mock `@/lib/firebase`, `@/features/auth/useAuth` and `@/features/books/bookStore`; capture the `onBooks` callback):
   - `loading until the first snapshot, then the books`.
   - `readingBook is the book with status reading, or null`.
   - `syncs profile XP when the total changes, not on every snapshot`: emit 3 finished books → `syncProfileXp` called once; emit the same books again → still once; emit a 4th → twice.
-- [ ] **Step 6:** Run `npm test -- useBooks`. Expected: FAIL. Implement `useBooks.ts`. Run again. Expected: PASS.
-- [ ] **Step 7:** Commit: `add book store and XP sync`.
+- [x] **Step 6:** Run `npm test -- useBooks`. Expected: FAIL. Implement `useBooks.ts`. Run again. Expected: PASS.
+- [x] **Step 7:** Commit: `add book store and XP sync`.
 
 ---
 

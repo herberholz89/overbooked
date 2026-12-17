@@ -1,0 +1,106 @@
+import {
+  collection,
+  doc,
+  onSnapshot,
+  setDoc,
+  writeBatch,
+  type Firestore,
+  type Unsubscribe,
+  type WriteBatch,
+} from 'firebase/firestore';
+
+import { spineFor, yearOf } from './bookRules';
+import type { Book, BookCandidate, BookFormat, Swap } from './types';
+import { levelFor, totalXp } from './xp';
+
+// Every change is one batch: all-or-nothing, and queued locally when offline.
+
+const booksCol = (db: Firestore, uid: string) => collection(db, 'users', uid, 'books');
+const bookRef = (db: Firestore, uid: string, bookId: string) => doc(db, 'users', uid, 'books', bookId);
+
+/** Firestore rejects undefined values, so optional fields are left out instead. */
+function withoutUndefined<T extends Record<string, unknown>>(data: T): Partial<T> {
+  return Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined)) as Partial<T>;
+}
+
+const finishedFields = (finishedAt: string) => ({ status: 'finished' as const, finishedAt, year: yearOf(finishedAt) });
+
+function newBookData(
+  candidate: BookCandidate,
+  opts: { format: BookFormat; pageCount?: number },
+  status: Book['status'],
+) {
+  const pageCount = opts.pageCount ?? candidate.pageCount;
+  return withoutUndefined({
+    ...candidate,
+    pageCount,
+    format: opts.format,
+    status,
+    spine: spineFor(pageCount),
+    addedAt: new Date().toISOString(),
+  });
+}
+
+function applySwap(batch: WriteBatch, db: Firestore, uid: string, swap?: Swap) {
+  if (!swap) return;
+  const ref = bookRef(db, uid, swap.bookId);
+  if (swap.action === 'finish') batch.update(ref, finishedFields(swap.finishedAt));
+  else batch.update(ref, { status: 'setAside' });
+}
+
+export function subscribeBooks(db: Firestore, uid: string, onBooks: (books: Book[]) => void): Unsubscribe {
+  return onSnapshot(booksCol(db, uid), (snap) => {
+    const books = snap.docs.map((d) => ({ ...d.data(), id: d.id }) as Book);
+    books.sort((a, b) => a.addedAt.localeCompare(b.addedAt));
+    onBooks(books);
+  });
+}
+
+export async function addFinishedBook(
+  db: Firestore,
+  uid: string,
+  candidate: BookCandidate,
+  opts: { format: BookFormat; finishedAt: string; pageCount?: number },
+): Promise<void> {
+  const batch = writeBatch(db);
+  batch.set(doc(booksCol(db, uid)), { ...newBookData(candidate, opts, 'finished'), ...finishedFields(opts.finishedAt) });
+  await batch.commit();
+}
+
+export async function addReadingBook(
+  db: Firestore,
+  uid: string,
+  candidate: BookCandidate,
+  opts: { format: BookFormat; pageCount?: number },
+  swap?: Swap,
+): Promise<void> {
+  const batch = writeBatch(db);
+  applySwap(batch, db, uid, swap);
+  batch.set(doc(booksCol(db, uid)), newBookData(candidate, opts, 'reading'));
+  await batch.commit();
+}
+
+export async function finishBook(db: Firestore, uid: string, bookId: string, finishedAt: string): Promise<void> {
+  const batch = writeBatch(db);
+  batch.update(bookRef(db, uid, bookId), finishedFields(finishedAt));
+  await batch.commit();
+}
+
+export async function pickBackUp(db: Firestore, uid: string, bookId: string, swap?: Swap): Promise<void> {
+  const batch = writeBatch(db);
+  applySwap(batch, db, uid, swap);
+  batch.update(bookRef(db, uid, bookId), { status: 'reading' });
+  await batch.commit();
+}
+
+export async function removeBook(db: Firestore, uid: string, bookId: string): Promise<void> {
+  const batch = writeBatch(db);
+  batch.delete(bookRef(db, uid, bookId));
+  await batch.commit();
+}
+
+/** Caches total XP and level on users/{uid}; leaves every other profile field alone. */
+export async function syncProfileXp(db: Firestore, uid: string, books: Book[]): Promise<void> {
+  const xp = totalXp(books);
+  await setDoc(doc(db, 'users', uid), { totalXp: xp, level: levelFor(xp) }, { merge: true });
+}
