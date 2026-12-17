@@ -138,17 +138,17 @@ src/
 - Consumes: `Book`, `finishedBooks` (Task 2).
 - Produces: `bookXp(book: Pick<Book, 'pageCount'>): number`, `streakBonus(finishedInYear: number): number`, `totalXp(books: Book[]): number`, `levelFor(xp: number): number`.
 
-- [ ] **Step 1: Write the failing tests** `xp.test.ts` (a `book(overrides)` factory in the test builds finished books):
+- [x] **Step 1: Write the failing tests** `xp.test.ts` (a `book(overrides)` factory in the test builds finished books):
   - `bookXp`: 320 pages → 100; 500 → 150; no page count → 100.
   - `streakBonus` with `it.each`: `0 → 0, 2 → 0, 3 → 50, 5 → 50, 6 → 100, 9 → 150`.
   - `totalXp`: **spec example**: 7 normal finished books in 2026 → `800`.
   - `totalXp`: streaks count per year: 2 books in 2025 + 2 in 2026 → `400` (no bonus).
   - `totalXp`: reading and set-aside books add nothing: 3 finished + 1 reading + 1 set aside, same year → `350`.
   - `levelFor` with `it.each`: `0 → 1, 99 → 1, 100 → 2, 299 → 2, 300 → 3, 599 → 3, 600 → 4`.
-- [ ] **Step 2:** Run `npm test -- xp`. Expected: FAIL.
-- [ ] **Step 3:** Implement. `totalXp` groups `finishedBooks(books)` by `year`.
-- [ ] **Step 4:** Run `npm test -- xp`. Expected: PASS.
-- [ ] **Step 5:** Commit: `add XP and level rules`.
+- [x] **Step 2:** Run `npm test -- xp`. Expected: FAIL.
+- [x] **Step 3:** Implement. `totalXp` groups `finishedBooks(books)` by `year`.
+- [x] **Step 4:** Run `npm test -- xp`. Expected: PASS.
+- [x] **Step 5:** Commit: `add XP and level rules`.
 
 ---
 
