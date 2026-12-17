@@ -341,7 +341,7 @@ src/
 
 ### Task 10: Deploy and phone check
 
-- [ ] **Step 1:** Run `npm run test:emulator`. Expected: PASS. Then run `npm run deploy`. Expected: a deploy to `overbooked-1924c` (the guard passes), and the Hosting URL printed.
+- [x] **Step 1:** Run `npm run test:emulator`. Expected: PASS. Then run `npm run deploy`. Expected: a deploy to `overbooked-1924c` (the guard passes), and the Hosting URL printed.
 - [ ] **Step 2 (manual, on the iPhone home-screen app):** record pass/fail and the iOS version in a "Milestone 2 results" section at the bottom of this plan:
   1. Search finds a book with a cover; add it as **Finished** with today's date. It's listed under `Finished in 2026`.
   2. Add a book by hand with no pages as **Finished** with a date last year. It's listed under `Finished in 2025`.
