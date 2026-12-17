@@ -114,17 +114,17 @@ src/
   - `yearOf(date: string): number`
   - `checkFinishDate(date: string, today: string): string | null`: `null` if OK; `That isn't a date. Use the format 2026-12-17.` for anything that isn't a real `YYYY-MM-DD` (including `2026-02-30`); `That date hasn't happened yet.` if `date > today`.
 
-- [ ] **Step 1: Write the failing tests** `bookRules.test.ts`:
+- [x] **Step 1: Write the failing tests** `bookRules.test.ts`:
   - `displayTitle`: `{ title: 'The Fellowship of the Ring', customTitle: 'Fellowship' }` → `Fellowship`; `customTitle: '   '` → original; no `customTitle` → original.
   - `spineFor` with `it.each`: `undefined → normal`, `0 → normal`, `199 → thin`, `200 → normal`, `499 → normal`, `500 → thick`.
   - `finishedBooks`: from one book each of `reading`, `setAside`, `finished` 2025 and `finished` 2026 → no year gives the two finished books; `2026` gives only that one.
   - `localToday`: `new Date(2026, 11, 31, 23, 30)` → `2026-12-31` (local fields, never `toISOString`); `new Date(2027, 0, 1, 0, 5)` → `2027-01-01`.
   - `checkFinishDate` with today `2026-12-17`: `2026-12-17 → null`, `2025-06-01 → null`, `2026-12-18 → "That date hasn't happened yet."`, `''`, `'17/12/2026'` and `'2026-02-30'` → the "isn't a date" message.
   - `yearOf('2025-12-31')` → `2025`.
-- [ ] **Step 2:** Run `npm test -- bookRules`. Expected: FAIL (module missing).
-- [ ] **Step 3:** Implement both files.
-- [ ] **Step 4:** Run `npm test -- bookRules`. Expected: PASS.
-- [ ] **Step 5:** Commit: `add book types and rules`.
+- [x] **Step 2:** Run `npm test -- bookRules`. Expected: FAIL (module missing).
+- [x] **Step 3:** Implement both files.
+- [x] **Step 4:** Run `npm test -- bookRules`. Expected: PASS.
+- [x] **Step 5:** Commit: `add book types and rules`.
 
 ---
 
