@@ -240,17 +240,17 @@ src/
 - Consumes: `useBooks` (Task 5), `displayTitle`, `finishedBooks` (Task 2), `signOutUser`, `useAuth`.
 - Produces: route `/` lists books; an **Add a book** button links to `/add`.
 
-- [ ] **Step 1: Write the failing tests** `home.test.tsx` (mock `useBooks`, `useAuth`, `authService`; render with `renderRouter({ index: HomeScreen, add: () => null })`):
+- [x] **Step 1: Write the failing tests** `home.test.tsx` (mock `useBooks`, `useAuth`, `authService`; render with `renderRouter({ index: HomeScreen, add: () => null })`):
   - `shows the reading-now book under "Reading now"`, by its `displayTitle` (give it a `customTitle` to prove it).
   - `groups finished books by year, newest year first`: books from 2025 and 2026 → headings `Finished in 2026` then `Finished in 2025`. Within a year, newest `finishedAt` first.
   - `never lists set-aside books`.
   - `shows an empty state with no books`: text `No books yet. Add one you've finished, or the one you're reading now.`
   - `"Add a book" goes to /add` → `expect(screen).toHavePathname('/add')`.
   - Keep: `Signed in as Alice`, the `Build …` line, and **Sign out** calling `signOutUser`. Drop the `Opened from …` line (its job was the milestone 1 phone check). Delete its tests; keep `displayMode.ts` and its tests for later use.
-- [ ] **Step 2:** Run `npm test -- home`. Expected: FAIL.
-- [ ] **Step 3:** Implement the list with a `ScrollView`. Each row: `displayTitle`, then authors joined with `, ` in smaller type. The footer holds the signed-in line, build line and Sign out.
-- [ ] **Step 4:** Run `npm test && npx expo start --web` once for typed routes, then `npm run typecheck && npx expo lint`. Expected: PASS.
-- [ ] **Step 5:** Commit: `list books on the home screen`.
+- [x] **Step 2:** Run `npm test -- home`. Expected: FAIL.
+- [x] **Step 3:** Implement the list with a `ScrollView`. Each row: `displayTitle`, then authors joined with `, ` in smaller type. The footer holds the signed-in line, build line and Sign out.
+- [x] **Step 4:** Run `npm test && npx expo start --web` once for typed routes, then `npm run typecheck && npx expo lint`. Expected: PASS.
+- [x] **Step 5:** Commit: `list books on the home screen`.
 
 ---
 
