@@ -58,6 +58,10 @@ describe('deploy scripts', () => {
     expect(scripts['build:web']).toContain('expo export -p web');
   });
 
+  test("the web build serves the app's not-found page as 404.html", () => {
+    expect(scripts['build:web']).toMatch(/&& cp dist\/\+not-found\.html dist\/404\.html$/);
+  });
+
   test('deploy checks the project config, builds, then ships hosting and rules', () => {
     expect(scripts.deploy).toBe(
       'node scripts/checkDeployConfig.js && npm run build:web && firebase deploy --only hosting,firestore:rules',

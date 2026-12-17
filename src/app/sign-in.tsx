@@ -14,9 +14,13 @@ export default function SignInScreen() {
   const [notice, setNotice] = useState<string | null>(null);
 
   async function handleSignIn() {
-    setBusy(true);
     setError(null);
     setNotice(null);
+    if (!email.trim() || !password) {
+      setError('Type your email and password.');
+      return;
+    }
+    setBusy(true);
     try {
       await signIn(email, password);
     } catch (e) {

@@ -44,3 +44,10 @@ test('"Forgot password?" sends a reset for the typed email and confirms', async 
   expect(await screen.findByText('Check your email for a reset link.')).toBeTruthy();
   expect(sendReset).toHaveBeenCalledWith('alice@example.com');
 });
+
+test('asks for both fields before calling Firebase', async () => {
+  await renderRouter({ 'sign-in': SignInScreen, 'sign-up': () => null }, { initialUrl: '/sign-in' });
+  await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
+  expect(screen.getByText('Type your email and password.')).toBeTruthy();
+  expect(signIn).not.toHaveBeenCalled();
+});

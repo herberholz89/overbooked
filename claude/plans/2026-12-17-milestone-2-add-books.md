@@ -69,15 +69,15 @@ src/
 - Modify: `src/features/auth/authErrors.ts`, `src/app/sign-in.tsx`, `src/app/sign-up.tsx`, `package.json`, `app.json`
 - Test: `__tests__/authErrors.test.ts`, `__tests__/signIn.test.tsx`, `__tests__/hostingConfig.test.ts`, `__tests__/appConfig.test.ts`
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `authErrors.test.ts`: add rows `['auth/missing-password', 'Type your password.']` and `['auth/missing-email', 'Type your email address.']`.
   - `signIn.test.tsx`: `asks for both fields before calling Firebase`: press **Sign in** with both fields empty → text `Type your email and password.`, and `signIn` not called.
   - `hostingConfig.test.ts`: `the web build serves the app's not-found page as 404.html`: `scripts['build:web']` ends with `&& cp dist/+not-found.html dist/404.html`.
   - `appConfig.test.ts`: reads `app.json`. The splash plugin's `backgroundColor` and `android.adaptiveIcon.backgroundColor` are `#1f3b3a`.
-- [ ] **Step 2:** Run `npm test`. Expected: the new tests FAIL.
-- [ ] **Step 3:** Add the two codes to `mapAuthError`. In sign-in, if either field is blank after trimming, show `Type your email and password.` and return. Sign-up does the same with `Type your email and password.` after its name check. Append the `cp` to `build:web`. Set both colors in `app.json`.
-- [ ] **Step 4:** Run `npm test && npm run typecheck && npx expo lint`. Expected: PASS.
-- [ ] **Step 5:** Commit: `tidy milestone 1 leftovers`.
+- [x] **Step 2:** Run `npm test`. Expected: the new tests FAIL.
+- [x] **Step 3:** Add the two codes to `mapAuthError`. In sign-in, if either field is blank after trimming, show `Type your email and password.` and return. Sign-up does the same with `Type your email and password.` after its name check. Append the `cp` to `build:web`. Set both colors in `app.json`.
+- [x] **Step 4:** Run `npm test && npm run typecheck && npx expo lint`. Expected: PASS.
+- [x] **Step 5:** Commit: `tidy milestone 1 leftovers`.
 
 ---
 
