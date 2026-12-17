@@ -171,23 +171,23 @@ src/
   - `searchBooks(query: string, deps: { fetch: typeof fetch; googleApiKey?: string }): Promise<BookCandidate[]>`: blank query → `[]` without fetching. Google first; on a network error, a non-2xx status or zero results, use Open Library. If Open Library also fails, throw `new Error(SEARCH_UNAVAILABLE)`, where `export const SEARCH_UNAVAILABLE = "Search isn't working right now. Try again, or add the book by hand."`
   - `googleBooksApiKey(): string | undefined` in `searchBooks.ts`: reads `process.env.EXPO_PUBLIC_GOOGLE_BOOKS_API_KEY` by full name; empty → `undefined`.
 
-- [ ] **Step 1: Write the failing parser tests** (fixtures inline, trimmed to the fields used):
+- [x] **Step 1: Write the failing parser tests** (fixtures inline, trimmed to the fields used):
   - Google: `{ title: 'Dune', subtitle: 'Deluxe Edition', authors: ['Frank Herbert'], pageCount: 896, industryIdentifiers: [{type:'ISBN_10',…},{type:'ISBN_13', identifier:'9780593099322'}], imageLinks: { thumbnail: 'http://books.google.com/…' } }` → `{ title: 'Dune: Deluxe Edition', authors: ['Frank Herbert'], pageCount: 896, isbn13: '9780593099322', coverUrl: 'https://books.google.com/…', source: 'google', sourceId: <id> }`.
   - Google, sparse item (only `title`) → `authors: []`, no `pageCount`, `isbn13` or `coverUrl` keys. `pageCount: 0` → no `pageCount`.
   - Google: a body with no `items` (no matches) → `[]`; an item without a title is skipped.
   - Open Library: the `Dune` doc (`cover_i: 11481354`, `number_of_pages_median: 605`, `isbn: ['0425080021', '9781427202369']`, `key: '/works/OL893414W'`) → `isbn13: '9781427202369'`, `coverUrl: 'https://covers.openlibrary.org/b/id/11481354-M.jpg'`, `pageCount: 605`, `source: 'openlibrary'`.
   - URLs: `googleBooksUrl('dune herbert', 'k')` contains `q=dune%20herbert` and `&key=k`; without a key, no `key=`.
-- [ ] **Step 2: Write the failing `searchBooks` tests** with a `jest.fn()` fetch that returns `{ ok, status, json }` per URL:
+- [x] **Step 2: Write the failing `searchBooks` tests** with a `jest.fn()` fetch that returns `{ ok, status, json }` per URL:
   - `uses Google results when Google answers`: Open Library is never fetched.
   - `falls back to Open Library when Google is over quota (429)`.
   - `falls back when Google finds nothing`.
   - `falls back when Google can't be reached` (fetch rejects).
   - `says search is unavailable when both fail` → rejects with `SEARCH_UNAVAILABLE`.
   - `a blank query searches nothing` → `[]`, fetch not called.
-- [ ] **Step 3:** Run `npm test -- googleBooks openLibrary searchBooks`. Expected: FAIL.
-- [ ] **Step 4:** Implement the three modules.
-- [ ] **Step 5:** Run the same command. Expected: PASS.
-- [ ] **Step 6:** Commit: `add book search with Open Library fallback`.
+- [x] **Step 3:** Run `npm test -- googleBooks openLibrary searchBooks`. Expected: FAIL.
+- [x] **Step 4:** Implement the three modules.
+- [x] **Step 5:** Run the same command. Expected: PASS.
+- [x] **Step 6:** Commit: `add book search with Open Library fallback`.
 
 ---
 
