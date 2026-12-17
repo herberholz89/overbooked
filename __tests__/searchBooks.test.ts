@@ -6,8 +6,8 @@ const olHit = { docs: [{ key: '/works/OL1', title: 'Dune' }] };
 type Reply = { ok: boolean; status: number; json: unknown } | Error;
 
 function fakeFetch(google: Reply, openLibrary: Reply) {
-  return jest.fn(async (url: string) => {
-    const reply = url.includes('googleapis') ? google : openLibrary;
+  return jest.fn(async (input: RequestInfo | URL) => {
+    const reply = String(input).includes('googleapis') ? google : openLibrary;
     if (reply instanceof Error) throw reply;
     return { ok: reply.ok, status: reply.status, json: async () => reply.json } as Response;
   });
