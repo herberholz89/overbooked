@@ -1,10 +1,99 @@
-import { Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-// Replaced in Task 7 with search, manual entry and the add-to-shelf confirmation.
-export default function AddScreen() {
+import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
+import { ManualEntryForm } from '@/features/books/ManualEntryForm';
+import type { BookCandidate } from '@/features/books/types';
+import { googleBooksApiKey, SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
+
+type SearchState =
+  | { kind: 'idle' }
+  | { kind: 'searching' }
+  | { kind: 'results'; results: BookCandidate[] }
+  | { kind: 'error' };
+
+function ResultRow({ book, onPress }: { book: BookCandidate; onPress: () => void }) {
   return (
-    <View>
-      <Text>Add a book</Text>
-    </View>
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.result}>
+      <Text style={styles.resultTitle}>{book.title}</Text>
+      {book.authors.length > 0 && <Text style={styles.small}>{book.authors.join(', ')}</Text>}
+      {book.pageCount !== undefined && <Text style={styles.small}>{book.pageCount} pages</Text>}
+    </Pressable>
   );
 }
+
+export default function AddScreen() {
+  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState<SearchState>({ kind: 'idle' });
+  const [manual, setManual] = useState(false);
+  const [picked, setPicked] = useState<BookCandidate | null>(null);
+  const latestSearch = useRef(0);
+
+  async function runSearch() {
+    const id = ++latestSearch.current;
+    setSearch({ kind: 'searching' });
+    try {
+      const results = await searchBooks(query, {
+        fetch: globalThis.fetch.bind(globalThis),
+        googleApiKey: googleBooksApiKey(),
+      });
+      if (id === latestSearch.current) setSearch({ kind: 'results', results });
+    } catch {
+      if (id === latestSearch.current) setSearch({ kind: 'error' });
+    }
+  }
+
+  if (picked) {
+    // Replaced by the add-to-shelf confirmation in Task 8.
+    return (
+      <View style={formStyles.screen}>
+        <Text>Adding {picked.title}</Text>
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={formStyles.title}>Add a book</Text>
+      <Field
+        label="Search by title or author"
+        value={query}
+        onChangeText={setQuery}
+        returnKeyType="search"
+        onSubmitEditing={() => void runSearch()}
+      />
+      <PrimaryButton
+        title={search.kind === 'searching' ? 'Searching…' : 'Search'}
+        onPress={() => void runSearch()}
+        disabled={search.kind === 'searching'}
+      />
+
+      {search.kind === 'error' && <Text style={formStyles.error}>{SEARCH_UNAVAILABLE}</Text>}
+      {search.kind === 'results' && search.results.length === 0 && (
+        <Text style={formStyles.notice}>No matches. Try fewer words, or enter it by hand.</Text>
+      )}
+      {search.kind === 'results' &&
+        search.results.map((book, i) => (
+          <ResultRow key={`${book.source}-${book.sourceId ?? i}`} book={book} onPress={() => setPicked(book)} />
+        ))}
+
+      {manual ? (
+        <View style={styles.section}>
+          <Text style={styles.heading}>Enter it by hand</Text>
+          <ManualEntryForm onSubmit={setPicked} />
+        </View>
+      ) : (
+        <TextButton title="Enter it by hand" onPress={() => setManual(true)} />
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  section: { marginTop: 16 },
+  heading: { fontSize: 18, fontWeight: '600' },
+  result: { paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: '#999' },
+  resultTitle: { fontSize: 16 },
+  small: { fontSize: 13, opacity: 0.7 },
+});

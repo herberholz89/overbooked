@@ -266,7 +266,7 @@ src/
   - `ManualEntryForm({ onSubmit }: { onSubmit: (c: BookCandidate) => void })`: fields **Title** (required), **Author** (optional; split on commas, trimmed, empties dropped), **Pages** (optional whole number > 0). It produces `source: 'manual'`. Messages: `Add a title.` and `Pages should be a whole number, like 320.`
   - The add screen keeps `picked: BookCandidate | null` in state. While `picked` is set it renders `<AddToShelf>` (Task 8) in place of the search UI. Until Task 8 lands, render a placeholder `<Text>Adding {title}</Text>`, and have Task 8's test replace it.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `manualEntry.test.tsx`: `builds a candidate from the fields` (`Title: Piranesi`, `Author: Susanna Clarke`, `Pages: 272` → `{ title: 'Piranesi', authors: ['Susanna Clarke'], pageCount: 272, source: 'manual' }`); `title is required`; `pages must be a whole number` (`3.5`, `-2`, `abc`); `blank pages are fine` (no `pageCount` key).
   - `addScreen.test.tsx` (mock `searchBooks`; `useBooks` returns no books):
     - `searches when the reader submits`: type `dune`, press **Search** → `searchBooks` called with `'dune'`; results show title and authors.
@@ -274,10 +274,10 @@ src/
     - `shows a plain message when search is unavailable`: rejects with `SEARCH_UNAVAILABLE` → that text shows, and **Enter it by hand** is still there.
     - `says so when nothing matches`: `[]` → `No matches. Try fewer words, or enter it by hand.`
     - `picking a result opens the confirmation`, and `Enter it by hand` shows `ManualEntryForm`.
-- [ ] **Step 2:** Run `npm test -- addScreen manualEntry`. Expected: FAIL.
-- [ ] **Step 3:** Implement. Search runs on the button and on the keyboard's submit. Show `Searching…` while waiting, and ignore results from an older search if a newer one started.
-- [ ] **Step 4:** Run the tests. Expected: PASS. Then run `npm run typecheck && npx expo lint`.
-- [ ] **Step 5:** Commit: `add search and manual entry screen`.
+- [x] **Step 2:** Run `npm test -- addScreen manualEntry`. Expected: FAIL.
+- [x] **Step 3:** Implement. Search runs on the button and on the keyboard's submit. Show `Searching…` while waiting, and ignore results from an older search if a newer one started.
+- [x] **Step 4:** Run the tests. Expected: PASS. Then run `npm run typecheck && npx expo lint`.
+- [x] **Step 5:** Commit: `add search and manual entry screen`.
 
 ---
 
