@@ -342,7 +342,7 @@ src/
 ### Task 10: Deploy and phone check
 
 - [x] **Step 1:** Run `npm run test:emulator`. Expected: PASS. Then run `npm run deploy`. Expected: a deploy to `overbooked-1924c` (the guard passes), and the Hosting URL printed.
-- [ ] **Step 2 (manual, on the iPhone home-screen app):** record pass/fail and the iOS version in a "Milestone 2 results" section at the bottom of this plan:
+- [x] **Step 2 (manual, on the iPhone home-screen app):** record pass/fail and the iOS version in a "Milestone 2 results" section at the bottom of this plan:
   1. Search finds a book with a cover; add it as **Finished** with today's date. It's listed under `Finished in 2026`.
   2. Add a book by hand with no pages as **Finished** with a date last year. It's listed under `Finished in 2025`.
   3. Add a book as **Reading now**. It shows under "Reading now".
@@ -351,4 +351,25 @@ src/
   6. With airplane mode on, add a book by hand. It shows at once. Turn airplane mode off and reopen the app: it's still there, and it's in Firestore.
   7. The date picker is the iOS wheel, and it won't pick a future date.
   8. In the Firebase console, `users/{uid}` has `totalXp` and `level` matching the finished books (100 each, 150 for 500+ pages, +50 per 3 in a year).
-- [ ] **Step 3:** Mark milestone 2 done in `claude/technical-plan.md` and add a decisions-log line for the level curve (level L starts at `50·L·(L−1)` XP). Commit: `record milestone 2 results`.
+- [x] **Step 3:** Mark milestone 2 done in `claude/technical-plan.md` and add a decisions-log line for the level curve (level L starts at `50·L·(L−1)` XP). Commit: `record milestone 2 results`.
+
+---
+
+## Milestone 2 results
+Checked 2026-12-17 on an iPhone 17 against https://overbooked-1924c.web.app, build 2026-12-18T00:37:59Z (iOS version not recorded).
+
+| Step | Check | Result |
+|---|---|---|
+| 1 | Search finds a book with a cover; added as Finished today, listed under Finished in 2026 | Pass |
+| 2 | Book added by hand, no pages, finished last year, listed under Finished in 2025 | Pass |
+| 3 | Book added as Reading now shows under Reading now | Pass |
+| 4 | Second Reading now book, Set it aside: new one reading, old one only in the Set aside list | Pass |
+| 5 | Pick it back up, I finished it: both books right | Pass |
+| 6 | Airplane mode: book added by hand shows at once, still there and in Firestore after reconnecting | Pass |
+| 7 | Date picker is the iOS wheel and won't pick a future date | Pass |
+| 8 | `users/{uid}` totalXp and level match the finished books | Pass |
+
+Fixed during the phone check:
+- The screens had no header, so the add screen had no way back. They now use the stack header with a back button.
+- The page drew under the status bar while iOS 26 reported a top safe-area inset of 0, so titles sat under the clock. The status bar style is now `default`, with 12pt of extra space above the header on web to clear the blur iOS adds under the status bar. Changing the style needed the app removed and re-added to the Home Screen.
+- Firebase Hosting ignored `**/node_modules/**`, which left out the images Expo exports to `dist/assets/node_modules/` (including the back arrow). The rule is gone.
