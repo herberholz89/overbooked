@@ -29,7 +29,7 @@ Rejected for now:
 | Auth | Firebase Auth | Email + password, entirely inside the app (home-screen web apps on iOS don't share storage with Safari, so email links and Google popups/redirects are unreliable) |
 | Database | Cloud Firestore (Spark/free plan) | Offline cache built in. Free tier does not pause idle projects |
 | Hosting | Firebase Hosting (free) | One `firebase deploy` |
-| Book data | Google Books API (key limited to the app's domain), Open Library as fallback | Save each book's details to Firestore so repeat lookups don't call the API |
+| Book data | Google Books API (key limited to the app's domain), Open Library as fallback; with no key, Open Library only | Save each book's details to Firestore so repeat lookups don't call the API |
 | Art | Static assets bundled with the app | Bookcase backgrounds, room backdrops, book spines (standing and lying), decorations (plants, lamps, seasonal items) |
 
 Why Firebase rather than Supabase: Supabase free projects pause after a week with little activity. A reader who goes a few weeks between books would find the app broken. Firebase's free tier doesn't pause. Revisit if relational queries are needed (stats, friends).
@@ -207,7 +207,7 @@ rooms (bundled JSON)
 
 ## MVP milestones
 1. **Scaffold:** Expo web app, Firebase project, auth, deploy to Hosting, add to home screen on a real iPhone. **Done 2026-12-15.**
-2. **Add books:** search and manual entry → "Add to shelf" as Finished (finish date, format, award XP) or Reading now; swap prompt; Set aside list; `status` and `customTitle` fields.
+2. **Add books:** search and manual entry → "Add to shelf" as Finished (finish date, format, award XP) or Reading now; swap prompt; Set aside list; `status` and `customTitle` fields. **Done 2026-12-17.**
 3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only.
 4. **Rewards:** level/XP display, 3-book streak counter, reward track showing the next unlock, decoration tray.
 5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout.
@@ -241,6 +241,10 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-14: Auth changed to email + password (from email link / Google sign-in), because an iOS home-screen web app's storage is separate from Safari's. Hosting stays on Firebase Hosting; Cloudflare Pages is the fallback if bandwidth outgrows the free tier.
 - 2026-12-14: Visual direction: "evening study" — deep green-teal wall, oak bookcase, lamplight gold reserved for rewards; Young Serif for headings and spines, SF Pro (system) for UI.
 - 2026-12-15: Milestone 1 done. Email + password sign-in survives closing the installed app and restarting the iPhone, so the anonymous sign-in fallback is not needed.
+- 2026-12-17: Search skips Google Books when no API key is set (Google refuses every keyless request) and asks Open Library directly. Adding a key switches Google back on as the first source.
+- 2026-12-17: Milestone 2 done. Level curve: going from level n to n+1 costs 100·n XP, so level L starts at 50·L·(L−1) XP (0 → 1, 100 → 2, 300 → 3, 600 → 4).
+- 2026-12-17: Screens show the stack header (title, back button). The status bar style is `default`, not `black-translucent`: on iOS 26 the installed app drew under the status bar but reported a top safe-area inset of 0, so the header sat under the clock.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.
+- Status bar behind the room wall — decide while building the milestone 3 shelf screen. The designs ("Overbooked app screens" in Claude Design) draw the wall behind the clock, with about 56pt of top padding. The app currently uses status bar style `default` (see the 2026-12-17 decision), so iOS keeps that area light and the page starts below it, which would leave a light strip above the dark wall. Going back to `black-translucent` lets the wall show behind the clock, but iOS 26 then reports a top safe-area inset of 0, so the screens would need a fixed top padding instead of `env(safe-area-inset-top)` (check it on the phone, including after removing and re-adding the app to the Home Screen).

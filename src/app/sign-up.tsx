@@ -19,6 +19,10 @@ export default function SignUpScreen() {
       setError('Add your name so we know what to call you.');
       return;
     }
+    if (!email.trim() || !password) {
+      setError('Type your email and password.');
+      return;
+    }
     setBusy(true);
     try {
       await signUp(email, password, name.trim());

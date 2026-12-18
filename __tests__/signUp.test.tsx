@@ -34,3 +34,11 @@ test('asks for a name before creating the account', async () => {
   expect(screen.getByText('Add your name so we know what to call you.')).toBeTruthy();
   expect(signUp).not.toHaveBeenCalled();
 });
+
+test('asks for email and password before creating the account', async () => {
+  await renderRouter({ 'sign-up': SignUpScreen, 'sign-in': () => null }, { initialUrl: '/sign-up' });
+  await fireEvent.changeText(screen.getByLabelText('Name'), 'Alice');
+  await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
+  expect(screen.getByText('Type your email and password.')).toBeTruthy();
+  expect(signUp).not.toHaveBeenCalled();
+});

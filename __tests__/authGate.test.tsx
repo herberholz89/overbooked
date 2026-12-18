@@ -11,6 +11,7 @@ const mockUseAuth = useAuth as jest.Mock;
 const routes = {
   _layout: RootLayout,
   index: () => <Text>Home screen</Text>,
+  add: () => <Text>Add screen</Text>,
   'sign-in': () => <Text>Sign-in screen</Text>,
   'sign-up': () => <Text>Sign-up screen</Text>,
 };
@@ -43,4 +44,11 @@ test('loading → neither, just a blank splash', async () => {
   expect(screen.queryByText('Home screen')).toBeNull();
   expect(screen.queryByText('Sign-in screen')).toBeNull();
   expect(screen.getByTestId('auth-splash')).toBeTruthy();
+});
+
+test('signed out at /add → sent to sign-in', async () => {
+  mockUseAuth.mockReturnValue({ user: null, loading: false });
+  await renderRouter(routes, { initialUrl: '/add' });
+  expect(screen.getByText('Sign-in screen')).toBeTruthy();
+  expect(screen.queryByText('Add screen')).toBeNull();
 });

@@ -9,6 +9,8 @@ test.each([
   ['auth/invalid-email', "That doesn't look like an email address."],
   ['auth/network-request-failed', "Can't reach the internet right now. Try again when you're online."],
   ['auth/too-many-requests', 'Too many tries. Wait a minute and try again.'],
+  ['auth/missing-password', 'Type your password.'],
+  ['auth/missing-email', 'Type your email address.'],
   ['auth/internal-error', 'Something went wrong. Try again.'],
   ['', 'Something went wrong. Try again.'],
 ])('%s → %s', (code, message) => {
