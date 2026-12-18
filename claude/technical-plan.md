@@ -246,3 +246,4 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.
+- Status bar behind the room wall — decide while building the milestone 3 shelf screen. The designs ("Overbooked app screens" in Claude Design) draw the wall behind the clock, with about 56pt of top padding. The app currently uses status bar style `default` (see the 2026-12-17 decision), so iOS keeps that area light and the page starts below it, which would leave a light strip above the dark wall. Going back to `black-translucent` lets the wall show behind the clock, but iOS 26 then reports a top safe-area inset of 0, so the screens would need a fixed top padding instead of `env(safe-area-inset-top)` (check it on the phone, including after removing and re-adding the app to the Home Screen).
