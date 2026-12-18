@@ -8,6 +8,7 @@ Read the technical plan before planning or changing anything:
 @claude/technical-plan.md
 
 Read these when they apply:
+- `claude/plans/2026-12-17-milestone-3-shelf.md`: milestone 3 (in progress).
 - `claude/plans/2026-12-17-milestone-2-add-books.md`: milestone 2 (done), with its iPhone results.
 - `claude/plans/2026-12-14-milestone-1-scaffold.md`: milestone 1 (done), with its iPhone results.
 - `claude/specs/2026-12-14-currently-reading-and-custom-names-design.md`: design for the reading-now book, set-aside books and custom names (milestones 2, 3, 5 and 6).

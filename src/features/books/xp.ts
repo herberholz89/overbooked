@@ -27,9 +27,13 @@ export function totalXp(books: Book[]): number {
   return bookTotal + streakTotal;
 }
 
-/** Going from level n to n+1 costs 100·n XP, so level L starts at 50·L·(L−1) XP. */
+/** XP needed to reach a level: going from level n−1 to n costs 100·n, so level L starts at 50·L·(L+1) − 100. */
+function levelStart(level: number): number {
+  return 50 * level * (level + 1) - 100;
+}
+
 export function levelFor(xp: number): number {
   let level = 1;
-  while (50 * (level + 1) * level <= xp) level += 1;
+  while (levelStart(level + 1) <= xp) level += 1;
   return level;
 }
