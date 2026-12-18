@@ -156,7 +156,7 @@ test('syncs XP and level to the profile without touching unlocks', async () => {
   expect((await getDoc(doc(db, 'users/alice'))).data()).toEqual({
     displayName: 'A',
     totalXp: 350,
-    level: 3,
+    level: 2,
     unlocks: ['plant-s'],
   });
 });

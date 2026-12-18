@@ -107,6 +107,10 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 - A stack with a decoration on top is "capped": to add a book, move the decoration off first (or, if the decoration still fits after the new book, it rises with the stack automatically).
 - Decorations can still stand on the shelf floor as before.
 
+### Decoration copies (decided 2026-12-17)
+- An unlocked decoration can be placed **any number of times**: on several shelves (any year) and more than once on the same shelf.
+- The decoration tray never runs out; dragging from it always creates a new copy. Removing a copy from a shelf just deletes that copy.
+
 ### Arranging
 - Dragging an item shows a highlighted target. Dropping snaps it to the nearest unit boundary with enough free room; if there isn't room, it springs back. Dropping a standing book onto a standing book of the same thickness swaps the two.
 - Moving a stack: drag its bottom book (with a long press) to move the whole stack, toppers included.
@@ -116,7 +120,7 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 
 ## Yearly shelves (decided)
 - One shelf per calendar year. A new year starts with an empty bookcase.
-- **Past years stay fully editable**: add a missed book, remove one, rearrange, decorate.
+- **Past years stay fully editable**: add a missed book, remove one, rearrange, decorate (with any decoration unlocked so far).
 - The book's `finishedAt` date decides which year's shelf it goes on, and it defaults to today. If you enter a date in a previous year (e.g. something missed in December, added in January), it goes on that year's shelf.
 - A year switcher at the top of the shelf screen (e.g. `‹ 2026 · 2027 ›`).
 - Editing the finished date to a different year moves the book to that year's shelf, standing in its first free gap.
@@ -133,7 +137,7 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 users/{uid}
   displayName
   totalXp, level                         // cached; recalculated from books whenever books change
-  unlocks: [decorationId]                // lifetime, never reset
+  unlocks: [decorationId]                // lifetime, never reset; each unlock can be placed unlimited times
 
 users/{uid}/books/{bookId}
   title, authors[], isbn13?, coverUrl?, pageCount?
@@ -163,6 +167,7 @@ users/{uid}/shelves/{year}
       bookIds: [bookId, ...],
       topper?: { decorationId, variant?, mirrored? } }
     // a decoration on the shelf floor
+    // any number of copies of the same decorationId
     { id, kind: "decoration", decorationId, row, offset, variant?, mirrored? }
     // the book being read, standing face out
     { id, kind: "faceout", bookId, row, offset }              // width 5, height = standing height
@@ -187,7 +192,7 @@ rooms (bundled JSON)
 - Finished a book: 100 XP
 - Long book (pageCount ≥ **500**): 150 XP instead
 - Missing page count: 100 XP
-- Same for every format and orientation.
+- Same for every format and orientation, and for every year's shelf: books added for a past year earn full XP (no backfill reduction).
 
 **Streak bonus: every 3rd book of the year:**
 - Every 3rd finished book on a year's shelf (3rd, 6th, 9th…) earns a flat **+50 XP** bonus, with a small "3-book streak!" celebration. The amount stays the same every time; revisit later if needed.
@@ -200,16 +205,24 @@ rooms (bundled JSON)
 - Example year with 7 normal books: 700 + 2 × 50 = 800 XP.
 - Notes earn no XP.
 
-**Levels and unlocks:**
-- Gentle curve, e.g. level n needs 100·n XP. Each level unlocks one decoration (some levels unlock a bookcase instead).
-- Progress bar under the shelf: XP toward the next unlock, shown as "~1 book to go."
+**Levels and unlocks (curve decided 2026-12-17):**
+- Each level costs more than the last: going from level n−1 to level n takes **100 · n XP**. Level 2 takes 200, level 3 another 300, level 4 another 400, and so on.
+- Total XP needed to reach level L = 50 · L · (L + 1) − 100 (level 1 at 0 XP):
+  | Level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 15 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | Total XP | 200 | 500 | 900 | 1,400 | 2,000 | 2,700 | 3,500 | 4,400 | 5,400 | 7,700 | 11,900 |
+- Rough feel: about 2 books per level early on, about 10 books per level around level 10. Example: 800 XP = level 3.
+- Backfilling a whole past year gives a handful of starter unlocks, not everything (e.g. 12 books → level 5; 50 books → level 10).
+- Each level unlocks one decoration (some levels unlock a bookcase, and in Phase 2 a room, instead).
+- Level comes from totalXp through one pure function (`levelFor` in `src/features/books/xp.ts`), so the curve can be retuned later without touching saved data.
+- Progress bar under the shelf: XP toward the next level, shown as "~N books to go."
 - Removing a book can lower the XP total, but decorations already unlocked are never taken away.
 
 ## MVP milestones
 1. **Scaffold:** Expo web app, Firebase project, auth, deploy to Hosting, add to home screen on a real iPhone. **Done 2026-12-15.**
 2. **Add books:** search and manual entry → "Add to shelf" as Finished (finish date, format, award XP) or Reading now; swap prompt; Set aside list; `status` and `customTitle` fields. **Done 2026-12-17.**
 3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only.
-4. **Rewards:** level/XP display, 3-book streak counter, reward track showing the next unlock, decoration tray.
+4. **Rewards:** level/XP display (escalating curve), 3-book streak counter, reward track showing the next unlock, decoration tray with unlimited copies.
 5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout.
 6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover.
 7. **Polish:** icons, splash screen, offline behavior, empty states.
@@ -244,6 +257,9 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-17: Search skips Google Books when no API key is set (Google refuses every keyless request) and asks Open Library directly. Adding a key switches Google back on as the first source.
 - 2026-12-17: Milestone 2 done. Level curve: going from level n to n+1 costs 100·n XP, so level L starts at 50·L·(L−1) XP (0 → 1, 100 → 2, 300 → 3, 600 → 4).
 - 2026-12-17: Screens show the stack header (title, back button). The status bar style is `default`, not `black-translucent`: on iOS 26 the installed app drew under the status bar but reported a top safe-area inset of 0, so the header sat under the clock.
+- 2026-12-17: Level curve changed: going from level n−1 to n costs 100·n XP, so level 2 is at 200 XP and level 3 at 500 (total for level L = 50·L·(L+1) − 100). Replaces the milestone-2 curve (level L at 50·L·(L−1): 100 → 2, 300 → 3). `levelFor` and its tests updated to match.
+- 2026-12-17: Unlocked decorations can be placed unlimited times, on any year's shelf.
+- 2026-12-17: No reduced XP for backfilled books; the escalating curve limits big backfills. Can revisit later without losing unlocks.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.
