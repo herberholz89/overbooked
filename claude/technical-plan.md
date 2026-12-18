@@ -242,6 +242,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-14: Visual direction: "evening study" — deep green-teal wall, oak bookcase, lamplight gold reserved for rewards; Young Serif for headings and spines, SF Pro (system) for UI.
 - 2026-12-15: Milestone 1 done. Email + password sign-in survives closing the installed app and restarting the iPhone, so the anonymous sign-in fallback is not needed.
 - 2026-12-17: Search skips Google Books when no API key is set (Google refuses every keyless request) and asks Open Library directly. Adding a key switches Google back on as the first source.
+- 2026-12-17: Screens show the stack header (title, back button). The status bar style is `default`, not `black-translucent`: on iOS 26 the installed app drew under the status bar but reported a top safe-area inset of 0, so the header sat under the clock.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

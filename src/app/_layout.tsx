@@ -13,8 +13,7 @@ export default function RootLayout() {
 
   const signedIn = user !== null;
   return (
-    // The header pads itself for the iPhone status bar (the page draws under it) and gives
-    // pushed screens a back button.
+    // The header gives pushed screens a back button.
     <Stack>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="index" options={{ title: 'Overbooked' }} />

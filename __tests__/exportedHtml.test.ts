@@ -17,6 +17,7 @@ if (!exported) {
     ['sets the home-screen title', 'name="apple-mobile-web-app-title" content="Overbooked"'],
     ['opens full-screen', 'name="apple-mobile-web-app-capable" content="yes"'],
     ['covers the notch area', 'viewport-fit=cover'],
+    ['keeps the page below the status bar', 'name="apple-mobile-web-app-status-bar-style" content="default"'],
   ])('%s', (_label, snippet) => {
     expect(html).toContain(snippet);
   });
