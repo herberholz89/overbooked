@@ -3,7 +3,7 @@ import { join } from 'path';
 
 type HeaderRule = { source?: string; regex?: string; headers: { key: string; value: string }[] };
 type FirebaseJson = {
-  hosting: { public: string; cleanUrls?: boolean; headers?: HeaderRule[] };
+  hosting: { public: string; ignore?: string[]; cleanUrls?: boolean; headers?: HeaderRule[] };
   firestore: { rules: string };
 };
 
@@ -67,4 +67,10 @@ describe('deploy scripts', () => {
       'node scripts/checkDeployConfig.js && npm run build:web && firebase deploy --only hosting,firestore:rules',
     );
   });
+});
+
+// Expo exports package assets (like the header's back arrow) to dist/assets/node_modules/…,
+// so a node_modules ignore rule silently leaves them off the site.
+test('uploads assets Expo exports under assets/node_modules', () => {
+  expect(config.hosting.ignore ?? []).not.toContain('**/node_modules/**');
 });
