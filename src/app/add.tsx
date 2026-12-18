@@ -65,7 +65,6 @@ export default function AddScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={formStyles.title}>Add a book</Text>
       <Field
         label="Search by title or author"
         value={query}

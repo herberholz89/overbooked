@@ -23,6 +23,10 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="theme-color" content="#1f3b3a" />
         <ScrollViewStyleReset />
+        {/* With black-translucent, the installed iOS app shifts the page up under the status bar
+            without growing it, leaving a status-bar-high strip of page background at the bottom.
+            Match it to the screen background (React Navigation's light theme) so it doesn't show. */}
+        <style dangerouslySetInnerHTML={{ __html: 'html, body { background-color: #f2f2f2; }' }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>

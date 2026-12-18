@@ -40,7 +40,6 @@ export default function HomeScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Overbooked</Text>
       <PrimaryButton title="Add a book" onPress={() => router.push('/add')} />
 
       {readingBook && (
@@ -74,7 +73,6 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  title: { fontSize: 28, fontWeight: '600', marginBottom: 8 },
   section: { marginTop: 16, gap: 8 },
   heading: { fontSize: 18, fontWeight: '600' },
   row: { paddingVertical: 4 },
