@@ -22,4 +22,11 @@ if (!exported) {
   ])('%s', (_label, snippet) => {
     expect(html).toContain(snippet);
   });
+
+  // In the installed iPhone app 100% is 62pt short of the screen, and so is 100dvh after the keyboard.
+  it('is as tall as the screen', () => {
+    const reset = html.indexOf('#root,body,html{height:100%}');
+    expect(html.indexOf('@media (display-mode: standalone) { html, body, #root { height: 100lvh; } }')).toBeGreaterThan(reset);
+    expect(reset).toBeGreaterThan(-1);
+  });
 });

@@ -28,8 +28,11 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="theme-color" content="#1f3b3a" />
         <ScrollViewStyleReset />
-        {/* Any page background iOS shows around the app (e.g. when scrolling past the end) is the wall. */}
+        {/* iOS tints the area behind the clock with the page background, so it's the wall on every screen. */}
         <style dangerouslySetInnerHTML={{ __html: `html, body { background-color: ${roomFor().tokens.wall}; }` }} />
+        {/* In the installed iPhone app, the 100% height set above stops 62pt short of the screen. So does
+            100dvh, once the keyboard has pushed the page up. */}
+        <style dangerouslySetInnerHTML={{ __html: '@media (display-mode: standalone) { html, body, #root { height: 100lvh; } }' }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>
