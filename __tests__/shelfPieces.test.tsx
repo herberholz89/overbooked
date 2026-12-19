@@ -1,0 +1,94 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+
+import type { Book } from '@/features/books/types';
+import { FaceOutBook } from '@/features/shelf/FaceOutBook';
+import { Spine } from '@/features/shelf/Spine';
+import { roomFor } from '@/theme/rooms';
+
+const { tokens } = roomFor();
+
+const book = (overrides: Partial<Book> = {}): Book => ({
+  id: 'a',
+  title: 'Piranesi',
+  authors: ['Susanna Clarke'],
+  source: 'manual',
+  format: 'print',
+  status: 'finished',
+  spine: 'normal',
+  addedAt: '2026-03-01T00:00:00.000Z',
+  ...overrides,
+});
+
+test.each([
+  ['thin', 12],
+  ['normal', 24],
+  ['thick', 36],
+] as const)('a %s spine is %ipt wide at 12pt a unit', async (spine, width) => {
+  await render(<Spine book={book({ spine })} unit={12} tokens={tokens} />);
+  const style = StyleSheet.flatten(screen.getByLabelText('Piranesi, by Susanna Clarke').props.style);
+  expect(style).toEqual(expect.objectContaining({ width, height: 108 }));
+});
+
+test("a spine shows the reader's own name for the book", async () => {
+  await render(<Spine book={book({ customTitle: 'The House' })} unit={12} tokens={tokens} />);
+  expect(screen.getByText('The House')).toBeTruthy();
+  expect(screen.queryByText('Piranesi')).toBeNull();
+  expect(screen.getByLabelText('The House, by Susanna Clarke')).toBeTruthy();
+});
+
+test('a book with no authors is labelled by title alone', async () => {
+  await render(<Spine book={book({ authors: [] })} unit={12} tokens={tokens} />);
+  expect(screen.getByLabelText('Piranesi')).toBeTruthy();
+});
+
+test('long titles stay on one line', async () => {
+  const title = 'x'.repeat(120);
+  await render(<Spine book={book({ title })} unit={12} tokens={tokens} />);
+  expect(screen.getByText(title).props.numberOfLines).toBe(1);
+});
+
+test('a spine too narrow to read shows no title', async () => {
+  await render(<Spine book={book({ spine: 'thin' })} unit={12} tokens={tokens} />);
+  expect(screen.queryByText('Piranesi')).toBeNull();
+});
+
+test.each([
+  ['audiobook', 1, 0],
+  ['ebook', 0, 1],
+  ['print', 0, 0],
+] as const)('format mark for %s', async (format, audiobook, ebook) => {
+  await render(<Spine book={book({ format })} unit={12} tokens={tokens} />);
+  expect(screen.queryAllByTestId('format-mark-audiobook')).toHaveLength(audiobook);
+  expect(screen.queryAllByTestId('format-mark-ebook')).toHaveLength(ebook);
+});
+
+const coverUrl = 'https://covers.openlibrary.org/b/id/1-M.jpg';
+
+test('the face-out book shows its cover', async () => {
+  await render(<FaceOutBook book={book({ coverUrl })} unit={12} tokens={tokens} />);
+  const style = StyleSheet.flatten(screen.getByLabelText('Reading now: Piranesi, by Susanna Clarke').props.style);
+  expect(style).toEqual(expect.objectContaining({ width: 60, height: 108 }));
+  expect(JSON.stringify(screen.getByTestId('cover-image').props.source)).toContain(coverUrl);
+  expect(screen.queryByText('Piranesi')).toBeNull();
+});
+
+test('falls back to the generated cover when the image fails', async () => {
+  await render(<FaceOutBook book={book({ coverUrl })} unit={12} tokens={tokens} />);
+  await fireEvent(screen.getByTestId('cover-image'), 'error', { nativeEvent: { error: 'gone' } });
+  expect(screen.getByText('Piranesi')).toBeTruthy();
+  expect(screen.queryByTestId('cover-image')).toBeNull();
+});
+
+test('a new book gets to try its own cover after another one failed', async () => {
+  const { rerender } = await render(<FaceOutBook book={book({ coverUrl })} unit={12} tokens={tokens} />);
+  await fireEvent(screen.getByTestId('cover-image'), 'error', { nativeEvent: { error: 'gone' } });
+  await rerender(<FaceOutBook book={book({ id: 'b', coverUrl: 'https://example.test/b.jpg' })} unit={12} tokens={tokens} />);
+  expect(screen.getByTestId('cover-image')).toBeTruthy();
+});
+
+test('with no cover it shows the generated cover', async () => {
+  await render(<FaceOutBook book={book()} unit={12} tokens={tokens} />);
+  expect(screen.getByText('Piranesi')).toBeTruthy();
+  expect(screen.getByText('Susanna Clarke')).toBeTruthy();
+});

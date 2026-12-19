@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { renderRouter, screen } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
@@ -6,7 +7,12 @@ import { useAuth } from '@/features/auth/useAuth';
 
 jest.mock('@/features/auth/useAuth', () => ({ useAuth: jest.fn() }));
 
+jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn() }));
+
 const mockUseAuth = useAuth as jest.Mock;
+const mockUseFonts = useFonts as jest.Mock;
+
+beforeEach(() => mockUseFonts.mockReturnValue([true, null]));
 
 const routes = {
   _layout: RootLayout,
@@ -51,4 +57,19 @@ test('signed out at /add → sent to sign-in', async () => {
   await renderRouter(routes, { initialUrl: '/add' });
   expect(screen.getByText('Sign-in screen')).toBeTruthy();
   expect(screen.queryByText('Add screen')).toBeNull();
+});
+
+test('waits for the fonts', async () => {
+  mockUseAuth.mockReturnValue({ user: { uid: 'alice' }, loading: false });
+  mockUseFonts.mockReturnValue([false, null]);
+  await renderRouter(routes, { initialUrl: '/' });
+  expect(screen.getByTestId('auth-splash')).toBeTruthy();
+  expect(screen.queryByText('Home screen')).toBeNull();
+});
+
+test('carries on with system fonts when loading them fails', async () => {
+  mockUseAuth.mockReturnValue({ user: { uid: 'alice' }, loading: false });
+  mockUseFonts.mockReturnValue([false, new Error('offline')]);
+  await renderRouter(routes, { initialUrl: '/' });
+  expect(screen.getByText('Home screen')).toBeTruthy();
 });

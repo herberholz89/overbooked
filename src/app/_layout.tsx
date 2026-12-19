@@ -1,8 +1,11 @@
+import { YoungSerif_400Regular } from '@expo-google-fonts/young-serif/400Regular';
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Platform, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/useAuth';
+import { SERIF } from '@/theme/fonts';
 
 // On the installed iPhone web app the page starts just below the status bar, where iOS
 // softly blurs content; extra space above the header keeps its title clear of the blur.
@@ -16,8 +19,10 @@ const screenOptions = (Platform.OS === 'web' ? { headerStatusBarHeight: WEB_STAT
 // Auth gate: signed-out readers only reach sign-in/sign-up; signed-in readers only the app.
 export default function RootLayout() {
   const { user, loading } = useAuth();
+  const [fontsLoaded, fontError] = useFonts({ [SERIF]: YoungSerif_400Regular });
 
-  if (loading) {
+  // If the font can't load, the app carries on with system fonts.
+  if (loading || (!fontsLoaded && !fontError)) {
     return <View testID="auth-splash" style={{ flex: 1 }} />;
   }
 
