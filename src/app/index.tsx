@@ -27,8 +27,9 @@ export default function HomeScreen() {
 
   const currentYear = yearOf(localToday(new Date()));
   const years = shelfYears(books, currentYear);
-  const [pickedYear, setPickedYear] = useState(currentYear);
-  const year = years.includes(pickedYear) ? pickedYear : currentYear;
+  // null follows this year, so an app left open over New Year moves to the new shelf.
+  const [pickedYear, setPickedYear] = useState<number | null>(null);
+  const year = pickedYear !== null && years.includes(pickedYear) ? pickedYear : currentYear;
 
   const { loading, items, overflow, rows, room, booksById } = useShelf(year, booksState);
   const { tokens } = room;
@@ -38,7 +39,7 @@ export default function HomeScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: tokens.wall }} contentContainerStyle={styles.container}>
-      <YearSwitcher years={years} year={year} onChange={setPickedYear} tokens={tokens} />
+      <YearSwitcher years={years} year={year} onChange={(y) => setPickedYear(y === currentYear ? null : y)} tokens={tokens} />
       <BookcaseView
         rows={rows}
         items={items}
@@ -46,6 +47,8 @@ export default function HomeScreen() {
         tokens={tokens}
         width={Math.min(windowWidth - 2 * PADDING, MAX_WIDTH)}
       />
+
+      {loading && <Text style={[styles.message, { color: tokens.textMuted }]}>Loading your shelf…</Text>}
 
       {!loading && books.length === 0 && (
         <Text style={[styles.message, { color: tokens.text }]}>

@@ -13,7 +13,7 @@ export type BooksState = {
   books: Book[];
   loading: boolean;
   readingBook: Book | null;
-  /** The server has confirmed the full list, so it's safe to save things worked out from it. */
+  /** The server has confirmed this list, so it's safe to save things worked out from it. False again while offline. */
   synced: boolean;
 };
 
@@ -25,12 +25,7 @@ export function useBooks(): BooksState {
   useEffect(() => {
     if (!uid) return;
     return subscribeBooks(db, uid, (books, fromCache) =>
-      setState((prev) => ({
-        uid,
-        books,
-        loading: false,
-        synced: !fromCache || (prev.uid === uid && prev.synced),
-      })),
+      setState({ uid, books, loading: false, synced: !fromCache }),
     );
   }, [uid]);
 

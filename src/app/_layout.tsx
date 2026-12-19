@@ -23,6 +23,7 @@ const shelfHeader = {
   headerTintColor: tokens.text,
   headerTitleStyle: { fontFamily: SERIF },
   headerShadowVisible: false,
+  contentStyle: { backgroundColor: tokens.wall },
 };
 
 // Auth gate: signed-out readers only reach sign-in/sign-up; signed-in readers only the app.

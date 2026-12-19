@@ -1,4 +1,5 @@
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { useReducer } from 'react';
 import { StyleSheet } from 'react-native';
 
 import HomeScreen from '@/app/index';
@@ -100,6 +101,27 @@ test('opens on this year and switches years', async () => {
   await fireEvent.press(button('Previous year'));
   expect(useShelf).toHaveBeenLastCalledWith(2025, expect.anything());
   expect(screen.getByText('2025')).toBeTruthy();
+});
+
+test('moves to the new year when left open over New Year', async () => {
+  withShelf([book('a')]);
+  const state = (useBooks as jest.Mock)();
+  let booksChanged = () => {};
+  (useBooks as jest.Mock).mockImplementation(function useBooksLive() {
+    const [, rerender] = useReducer((n: number) => n + 1, 0);
+    booksChanged = rerender;
+    return { ...state };
+  });
+  await renderHome();
+  jest.setSystemTime(new Date(2027, 0, 1, 9, 0));
+  await act(() => booksChanged());
+  expect(useShelf).toHaveBeenLastCalledWith(2027, expect.anything());
+});
+
+test('says so while the shelf is loading', async () => {
+  withShelf([], { loading: true });
+  await renderHome();
+  expect(screen.getByText('Loading your shelf…')).toBeTruthy();
 });
 
 test('offers another shelf row when books do not fit', async () => {

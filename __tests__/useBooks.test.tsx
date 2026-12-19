@@ -67,7 +67,8 @@ test('syncs profile XP when the total changes, not on every snapshot', async () 
   expect(syncProfileXp).toHaveBeenCalledTimes(2);
 });
 
-test('synced is false until a snapshot comes from the server, then stays true', async () => {
+// Coming back online, the shelf can be confirmed before the books; a stale list must not count as synced.
+test('synced only while the latest snapshot is from the server', async () => {
   const { result } = await renderHook(() => useBooks());
   expect(result.current.synced).toBe(false);
   const books = [book()];
@@ -76,5 +77,5 @@ test('synced is false until a snapshot comes from the server, then stays true', 
   await act(() => emit(books, false));
   expect(result.current.synced).toBe(true);
   await act(() => emit(books, true));
-  expect(result.current.synced).toBe(true);
+  expect(result.current.synced).toBe(false);
 });
