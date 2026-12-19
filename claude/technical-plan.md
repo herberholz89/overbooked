@@ -228,7 +228,7 @@ rooms (bundled JSON)
 ## MVP milestones
 1. **Scaffold:** Expo web app, Firebase project, auth, deploy to Hosting, add to home screen on a real iPhone. **Done 2026-12-15.**
 2. **Add books:** search and manual entry → "Add to shelf" as Finished (finish date, format, award XP) or Reading now; swap prompt; Set aside list; `status` and `customTitle` fields. **Done 2026-12-17.**
-3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only.
+3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only. **Done 2026-12-18.**
 4. **Rewards:** level/XP display (escalating curve), 3-book streak counter, reward track showing the next unlock, decoration tray with unlimited copies. Also the footer (Shelf, Add a book, Decor, Profile), a simple Profile screen, and the shelf fitted to one screen (see Navigation and screen layout).
 5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. Before adding new item kinds, ship a version that won't save a shelf containing kinds it doesn't know (an older copy of the app left open would delete them), and hold the save when the shelf names a book that isn't loaded yet.
 6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover.
@@ -275,6 +275,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-18: Covers show in the search results and on the "Adding …" screen. A book without one previews a generated cover there.
 - 2026-12-18: The page background is the wall color on every screen, because iOS tints the area behind the clock with it (seen on an iPhone 17, iOS 27.2.1; a fixed bar there didn't help, and the simulator doesn't show the tint). The installed app is `100lvh` tall: `100%` stops 62pt short of the screen, which left a wall-colored band under light screens, and `100dvh` falls short too once the keyboard has pushed the page up.
 - 2026-12-18: Page zoom is off everywhere (`touch-action: pan-x pan-y` on every element), not only on the shelf: an accidental pinch zoomed the whole installed app. Setting it on `html` alone didn't work on iOS, where scrolling areas don't pick it up.
+- 2026-12-18: Milestone 3 done.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

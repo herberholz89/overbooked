@@ -315,8 +315,8 @@ src/
 
 ### Task 8: Deploy, phone check and docs
 
-- [ ] **Step 1:** Run `npm run test:emulator`. Expected: PASS. Then `npm run deploy`. Expected: a deploy to `overbooked-1924c` and the Hosting URL printed.
-- [ ] **Step 2 (manual, on the iPhone home-screen app):** record pass/fail and the iOS version in a "Milestone 3 results" section at the bottom of this plan:
+- [x] **Step 1:** Run `npm run test:emulator`. Expected: PASS. Then `npm run deploy`. Expected: a deploy to `overbooked-1924c` and the Hosting URL printed.
+- [x] **Step 2 (manual, on the iPhone home-screen app):** record pass/fail and the iOS version in a "Milestone 3 results" section at the bottom of this plan:
   1. The milestone 2 books appear on their years' shelves in finish-date order, with no gaps between them.
   2. Spines are visibly thin / normal / thick, titles read bottom to top in Young Serif, and the audiobook and ebook marks show.
   3. The reading book stands face out with its cover; a book with no cover shows the generated cover.
@@ -326,8 +326,37 @@ src/
   7. Airplane mode: add a book; it appears on the shelf at once. Reconnect and reopen: same layout, and `users/{uid}/shelves/{year}` in the Firebase console matches.
   8. Close and reopen the app twice: nothing moves.
   9. The shelf fits the screen width with no sideways scrolling and no page zoom.
-- [ ] **Step 3: Status bar (open decision).** Look at the light status-bar strip above the dark header with the current `default` style. Show the owner and let them pick:
+- [x] **Step 3: Status bar (open decision).** Look at the light status-bar strip above the dark header with the current `default` style. Show the owner and let them pick:
   - **Keep `default`** (the light strip stays): nothing to change.
   - **Wall behind the clock:** set `apple-mobile-web-app-status-bar-style` to `black-translucent` in `src/app/+html.tsx` (and its `exportedHtml` test), replace the 12pt `WEB_STATUS_BAR_GAP` with a fixed top padding that clears the clock (start at 56pt), redeploy, remove and re-add the app to the Home Screen, and check every screen's header sits below the clock.
   Record the choice under the results.
-- [ ] **Step 4:** Update `claude/technical-plan.md`: mark milestone 3 done; add `extraRows?` to `users/{uid}/shelves/{year}` in the data model; move the status bar item from Open decisions into the decisions log; add decisions-log lines for: reconciled layout saved only when synced, overflow + **Add a shelf row** (`extraRows`), `oak-classic` 4 × 30 units, spine color from book id. Commit: `record milestone 3 results`.
+- [x] **Step 4:** Update `claude/technical-plan.md`: mark milestone 3 done; add `extraRows?` to `users/{uid}/shelves/{year}` in the data model; move the status bar item from Open decisions into the decisions log; add decisions-log lines for: reconciled layout saved only when synced, overflow + **Add a shelf row** (`extraRows`), `oak-classic` 4 × 30 units, spine color from book id. Commit: `record milestone 3 results`.
+
+---
+
+## Milestone 3 results
+Checked 2026-12-18. **Phone:** iPhone 17, iOS 27.2.1, against https://overbooked-1924c.web.app (last build 2026-12-19T02:50:54Z). **Simulator:** iPhone 17, iOS 27.3, installed to its Home Screen from the dev server, with test books in the emulators.
+
+| Step | Check | Result | Where |
+|---|---|---|---|
+| 1 | Books in finish-date order, no gaps | Pass | Simulator |
+| 2 | Thin / normal / thick spines, titles bottom to top, audiobook and ebook marks | Pass; thin spines are too narrow for a title and show none | Simulator |
+| 3 | Reading book face out with its cover, or a generated one | Pass | Simulator; real cover also on the phone |
+| 4 | `‹ ›` flips between years, next disabled on this year | Pass | Simulator |
+| 5 | Book finished last year goes at the end of last year's shelf | Pass | Simulator |
+| 6 | New reading book, **I finished it**: old one spine out, new one face out | Pass | Simulator |
+| 7 | Book added offline shows at once, same layout after reconnecting and reopening | Pass | Phone in airplane mode; saved shelf compared in the simulator, with the database paused |
+| 8 | Close and reopen twice: nothing moves | Pass | Simulator |
+| 9 | Fits the width, no sideways scrolling, no page zoom | Pass after a fix: pinching zoomed the page | Simulator |
+
+Status bar: the owner picked **wall behind the clock**. The green top on the add-book screen was confirmed on the phone.
+
+Fixed during the check:
+- The page stopped 62pt short of the screen in the installed app, and the area behind the clock turned blurry white on light screens. The page background is now the wall color everywhere and the app is `100lvh` tall.
+- Page zoom is off on every element; setting it on `html` alone didn't reach the scrolling areas.
+- The finish date showed in the browser's serif font.
+- Search results and the "Adding …" screen now show covers, and the app title is gone from the shelf.
+
+Left for later:
+- Before milestone 5: don't save a shelf with item kinds the app doesn't know, or one that names a book that isn't loaded yet (in the technical plan under milestone 5).
+- There's no earliest finish date, so a mistyped year like 0202 gives the year switcher about 1,800 empty years.
