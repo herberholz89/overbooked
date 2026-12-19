@@ -1,6 +1,6 @@
 import { useFonts } from 'expo-font';
 import { renderRouter, screen } from 'expo-router/testing-library';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import RootLayout from '@/app/_layout';
 import { useAuth } from '@/features/auth/useAuth';
@@ -72,4 +72,25 @@ test('carries on with system fonts when loading them fails', async () => {
   mockUseFonts.mockReturnValue([false, new Error('offline')]);
   await renderRouter(routes, { initialUrl: '/' });
   expect(screen.getByText('Home screen')).toBeTruthy();
+});
+
+describe('in the installed iPhone app, where iOS draws a white clock over the page', () => {
+  const nav = globalThis.navigator as { standalone?: boolean };
+  beforeEach(() => {
+    nav.standalone = true;
+  });
+  afterEach(() => {
+    delete nav.standalone;
+  });
+
+  test.each([
+    ['signed in', { uid: 'alice' }, 'Home screen'],
+    ['signed out', null, 'Sign-in screen'],
+  ])('%s: the screen starts below the clock, with the dark wall behind it', async (_who, user, text) => {
+    mockUseAuth.mockReturnValue({ user, loading: false });
+    await renderRouter(routes, { initialUrl: '/' });
+    expect(screen.getByText(text)).toBeTruthy();
+    const style = StyleSheet.flatten(screen.getByTestId('app-frame').props.style);
+    expect(style).toEqual(expect.objectContaining({ paddingTop: 62, backgroundColor: '#1f3b3a' }));
+  });
 });
