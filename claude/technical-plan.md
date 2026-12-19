@@ -172,6 +172,7 @@ users/{uid}/shelves/{year}
     // the book being read, standing face out
     { id, kind: "faceout", bookId, row, offset }              // width 5, height = standing height
   ]
+  extraRows?                             // rows added when the bookcase filled up; copies of its last row
   updatedAt
 
 decorations (bundled JSON in the app, not in Firestore)
@@ -223,7 +224,7 @@ rooms (bundled JSON)
 2. **Add books:** search and manual entry → "Add to shelf" as Finished (finish date, format, award XP) or Reading now; swap prompt; Set aside list; `status` and `customTitle` fields. **Done 2026-12-17.**
 3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only.
 4. **Rewards:** level/XP display (escalating curve), 3-book streak counter, reward track showing the next unlock, decoration tray with unlimited copies.
-5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout.
+5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. Before adding new item kinds, ship a version that won't save a shelf containing kinds it doesn't know (an older copy of the app left open would delete them), and hold the save when the shelf names a book that isn't loaded yet.
 6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover.
 7. **Polish:** icons, splash screen, offline behavior, empty states.
 
@@ -260,6 +261,9 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-17: Level curve changed: going from level n−1 to n costs 100·n XP, so level 2 is at 200 XP and level 3 at 500 (total for level L = 50·L·(L+1) − 100). Replaces the milestone-2 curve (level L at 50·L·(L−1): 100 → 2, 300 → 3). `levelFor` and its tests updated to match.
 - 2026-12-17: Unlocked decorations can be placed unlimited times, on any year's shelf.
 - 2026-12-17: No reduced XP for backfilled books; the escalating curve limits big backfills. Can revisit later without losing unlocks.
+- 2026-12-18: The shelf layout is worked out from the books plus saved positions (`reconcileShelf`), not written when a book is added. It's drawn at once, offline too, and saved only while both the books and the shelf are confirmed by the server, so a stale copy can't overwrite a saved layout.
+- 2026-12-18: When a bookcase is full, the shelf says how many books don't fit and offers **Add a shelf row** (`extraRows` on the shelf doc).
+- 2026-12-18: First bookcase is `oak-classic`: 4 rows, 30 units wide, clearance 12, drawn with plain shapes until there's art. Spine color comes from the book's id, so renaming a book doesn't recolor it.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

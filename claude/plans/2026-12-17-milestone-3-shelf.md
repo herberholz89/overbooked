@@ -103,14 +103,14 @@ src/
   - `canPlace(placed: Placed[], rows: RowSpec[], candidate: Placed): boolean`: the row exists, `offset >= 0`, `offset + width <= row.width`, `height <= row.clearance`, and the span `[offset, offset + width)` overlaps nothing else in that row.
   - `firstFreeGap(placed: Placed[], rows: RowSpec[], width: number, height: number): { row: number; offset: number } | null`
 
-- [ ] **Step 1: Write the failing tests** `grid.test.ts` (rows `[{ width: 10, clearance: 12 }, { width: 10, clearance: 12 }]`):
+- [x] **Step 1: Write the failing tests** `grid.test.ts` (rows `[{ width: 10, clearance: 12 }, { width: 10, clearance: 12 }]`):
   - `thicknessOf` with `it.each`: `thin → 1, normal → 2, thick → 3`.
   - `canPlace`: fits in an empty row; refused past the row's end (`offset 9, width 2`); refused at a negative offset; refused in a row that doesn't exist (`row 2`); refused when taller than the clearance (`height 13`); refused when overlapping by one unit; allowed exactly touching a neighbor (`[0,2)` then `[2,4)`).
   - `firstFreeGap`: empty case → `{ row: 0, offset: 0 }`; after items at `[0,2)` and `[4,6)` in row 0, width 2 → `{ row: 0, offset: 2 }`; width 3 → `{ row: 0, offset: 6 }`; row 0 full to 9 units, width 2 → `{ row: 1, offset: 0 }`; everything full → `null`.
-- [ ] **Step 2:** Run `npm test -- grid`. Expected: FAIL (module missing).
-- [ ] **Step 3:** Implement both files.
-- [ ] **Step 4:** Run `npm test -- grid`. Expected: PASS.
-- [ ] **Step 5:** Commit: `add shelf grid rules`.
+- [x] **Step 2:** Run `npm test -- grid`. Expected: FAIL (module missing).
+- [x] **Step 3:** Implement both files.
+- [x] **Step 4:** Run `npm test -- grid`. Expected: PASS.
+- [x] **Step 5:** Commit: `add shelf grid rules`.
 
 ---
 
@@ -140,14 +140,14 @@ src/
 - Produces (`bookcases.ts`): `DEFAULT_CASE_ID = 'oak-classic'`; `BOOKCASES: Record<string, Bookcase>` with `oak-classic` = 4 × `{ width: 30, clearance: 12 }`; `rowsFor(caseId: string | undefined, extraRows = 0): RowSpec[]`: the case's rows (unknown id → `oak-classic`) plus `extraRows` copies of its last row.
 - Produces (`spineColor.ts`): `spineColor(bookId: string, palette: string[]): string`: a string hash (e.g. FNV-1a) of the id, mod the palette length.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `rooms.test.ts`: `every room's reward is REWARD_GOLD`; `every token is a hex color` (`/^#[0-9a-f]{6}$/i`, including each `spineColors` entry); `roomFor('nope')` and `roomFor()` return `evening-study`.
   - `bookcases.test.ts`: `rowsFor('oak-classic')` has 4 rows of `{ width: 30, clearance: 12 }`; `rowsFor('oak-classic', 2)` has 6; `rowsFor('nope')` equals `rowsFor('oak-classic')`.
   - `spineColor.test.ts`: same id → same color; result is always in the palette; ids `book-1`…`book-40` use at least 5 of the 8 colors.
-- [ ] **Step 2:** Run `npm test -- rooms bookcases spineColor`. Expected: FAIL.
-- [ ] **Step 3:** Implement the three files.
-- [ ] **Step 4:** Run the same command. Expected: PASS.
-- [ ] **Step 5:** Commit: `add room tokens, the oak bookcase and spine colors`.
+- [x] **Step 2:** Run `npm test -- rooms bookcases spineColor`. Expected: FAIL.
+- [x] **Step 3:** Implement the three files.
+- [x] **Step 4:** Run the same command. Expected: PASS.
+- [x] **Step 5:** Commit: `add room tokens, the oak bookcase and spine colors`.
 
 ---
 
@@ -169,7 +169,7 @@ src/
   4. A book with no gap goes in `overflow` (same order).
   5. Output order: kept items in their saved order, then new ones in placement order.
 
-- [ ] **Step 1: Write the failing tests** `reconcile.test.ts` (a `book(overrides)` factory like `__tests__/useBooks.test.tsx`; rows `rowsFor('oak-classic')` unless stated):
+- [x] **Step 1: Write the failing tests** `reconcile.test.ts` (a `book(overrides)` factory like `__tests__/useBooks.test.tsx`; rows `rowsFor('oak-classic')` unless stated):
   - `places new books in finish-date order from the left`: three normal books finished 03-01, 01-15, 02-10 → offsets `0, 2, 4` in that date order (01-15 first).
   - `keeps saved positions`: a saved item at `{ row: 2, offset: 7 }` for a finished book stays exactly there.
   - `drops items whose book is no longer on this shelf`: saved items for a removed book, a set-aside book and a book now finished in another year are gone.
@@ -182,10 +182,10 @@ src/
   - `lists books that don't fit as overflow`: rows `[{ width: 4, clearance: 12 }]`, three normal books → two placed, the third in `overflow`; with `rowsFor('oak-classic', 1)`-style extra room, all fit.
   - `skips a row that's too low for a standing book`: rows `[{ width: 30, clearance: 8 }, { width: 30, clearance: 12 }]` → first book in row 1.
   - `shelfYears.test.ts`: finished books in 2024 and 2026, current 2026 → `[2024, 2025, 2026]`; no books → `[2026]`; only reading/set-aside books → `[2026]`.
-- [ ] **Step 2:** Run `npm test -- reconcile shelfYears`. Expected: FAIL.
-- [ ] **Step 3:** Implement both modules.
-- [ ] **Step 4:** Run the same command. Expected: PASS.
-- [ ] **Step 5:** Commit: `reconcile a year's shelf with its books`.
+- [x] **Step 2:** Run `npm test -- reconcile shelfYears`. Expected: FAIL.
+- [x] **Step 3:** Implement both modules.
+- [x] **Step 4:** Run the same command. Expected: PASS.
+- [x] **Step 5:** Commit: `reconcile a year's shelf with its books`.
 
 ---
 
@@ -203,19 +203,19 @@ src/
   - `saveShelfItems(db, uid, year: number, items: ShelfItem[], look: { caseId: string; roomId: string }): Promise<void>`: `setDoc(…, { year, ...look, items, updatedAt: serverTimestamp() }, { merge: true })`. The caller passes the shelf's current `caseId`/`roomId`, or `DEFAULT_CASE_ID`/`DEFAULT_ROOM_ID` when there's no doc yet.
   - `addShelfRow(db, uid, year: number): Promise<void>`: `setDoc(…, { extraRows: increment(1) }, { merge: true })`.
 - Changes (`bookStore.ts`): `subscribeBooks(db, uid, onBooks: (books: Book[], fromCache: boolean) => void)` with `{ includeMetadataChanges: true }`, passing `snap.metadata.fromCache`.
-- Changes (`useBooks.ts`): returns `{ books, loading, readingBook, synced }`; `synced` is true once a snapshot for the current reader arrived with `fromCache === false`, and stays true for that reader.
+- Changes (`useBooks.ts`): returns `{ books, loading, readingBook, synced }`; `synced` is true while the latest snapshot for the current reader has `fromCache === false`. *(Changed after review: it first stayed true, which could save a layout from a stale book list after reconnecting.)*
 
-- [ ] **Step 1: Write the failing emulator tests** `shelfStore.test.ts` (same setup as `tests/emulator/bookStore.test.ts`):
+- [x] **Step 1: Write the failing emulator tests** `shelfStore.test.ts` (same setup as `tests/emulator/bookStore.test.ts`):
   - `saves items with the default case and room`: `saveShelfItems(…, 2026, [item], { caseId: 'oak-classic', roomId: 'evening-study' })` → doc has `year: 2026`, `caseId: 'oak-classic'`, `roomId: 'evening-study'`, the item, and an `updatedAt` timestamp; no `undefined` values.
   - `subscribeShelf reports null for a year with no shelf`, then the shelf after a save.
   - `addShelfRow adds one row each time and keeps the items`: two calls → `extraRows: 2`, items unchanged.
   - `another reader can't read or write this shelf` (rules: `assertFails` for user `bob`).
-- [ ] **Step 2:** Run `npm run test:emulator`. Expected: the new tests FAIL.
-- [ ] **Step 3:** Implement `shelfStore.ts` and the `subscribeBooks` change.
-- [ ] **Step 4:** Run `npm run test:emulator`. Expected: PASS.
-- [ ] **Step 5: Update and extend** `useBooks.test.tsx`: `emit(books, fromCache)`; existing tests emit with `false`. New: `synced is false until a snapshot comes from the server`: emit with `true` → `loading: false, synced: false`; emit again with `false` → `synced: true`.
-- [ ] **Step 6:** Run `npm test -- useBooks`, implement, run again. Expected: PASS. Then `npm test && npm run typecheck`.
-- [ ] **Step 7:** Commit: `add the shelf store and track when books are synced`.
+- [x] **Step 2:** Run `npm run test:emulator`. Expected: the new tests FAIL.
+- [x] **Step 3:** Implement `shelfStore.ts` and the `subscribeBooks` change.
+- [x] **Step 4:** Run `npm run test:emulator`. Expected: PASS.
+- [x] **Step 5: Update and extend** `useBooks.test.tsx`: `emit(books, fromCache)`; existing tests emit with `false`. New: `synced is false until a snapshot comes from the server`: emit with `true` → `loading: false, synced: false`; emit again with `false` → `synced: true`.
+- [x] **Step 6:** Run `npm test -- useBooks`, implement, run again. Expected: PASS. Then `npm test && npm run typecheck`.
+- [x] **Step 7:** Commit: `add the shelf store and track when books are synced`.
 
 ---
 
@@ -227,12 +227,12 @@ src/
 
 **Interfaces:**
 - Consumes: `useBooks` (Task 4), `subscribeShelf`/`saveShelfItems` (Task 4), `reconcileShelf` (Task 3), `rowsFor` (Task 2), `roomFor` (Task 2), `finishedBooks`, `localToday`, `yearOf`, `save`, `db`, `useAuth`.
-- Produces: `useShelf(year: number): { loading: boolean; items: ShelfItem[]; overflow: Book[]; rows: RowSpec[]; room: Room; booksById: Map<string, Book> }`.
+- Produces: `useShelf(year: number, booksState: BooksState): { loading: boolean; items: ShelfItem[]; overflow: Book[]; rows: RowSpec[]; room: Room; booksById: Map<string, Book> }`.
   - `loading` until both the books and this year's shelf have reported once (from cache is fine).
   - `items`/`overflow` from `reconcileShelf` with `finished = finishedBooks(books, year)` and `reading = year === yearOf(localToday(new Date())) ? readingBook : null`; `rows = rowsFor(shelf?.caseId, shelf?.extraRows)`; `room = roomFor(shelf?.roomId)`.
   - Saves with `save(saveShelfItems(…))` only when: both snapshots are from the server (`useBooks().synced` and the shelf's latest `fromCache === false`), the reconciled items differ from the saved ones (compare `JSON.stringify`), and either a shelf doc exists or there's at least one item. Resubscribes when `year` changes and ignores a previous year's shelf until the new one reports.
 
-- [ ] **Step 1: Write the failing tests** `useShelf.test.tsx` (mock `useBooks`, `useAuth`, `@/lib/firebase` and `shelfStore`; capture `onShelf`; fake timers at `new Date(2026, 11, 17, 21, 0)`):
+- [x] **Step 1: Write the failing tests** `useShelf.test.tsx` (mock `useBooks`, `useAuth`, `@/lib/firebase` and `shelfStore`; capture `onShelf`; fake timers at `new Date(2026, 11, 17, 21, 0)`):
   - `loading until the shelf reports`.
   - `places books without waiting for the server`: shelf `null` from cache, one finished 2026 book → one `book` item at `{ row: 0, offset: 0 }`, and `saveShelfItems` not called.
   - `does not save while either snapshot is from the cache`: books `synced: false` + shelf from server → no save; books synced + shelf from cache → no save.
@@ -240,10 +240,10 @@ src/
   - `does not create a shelf doc for an empty year`: synced, shelf `null`, no books for 2025 → no save.
   - `places the reading book on this year only`: `useShelf(2026)` has a `faceout`; `useShelf(2025)` with a saved faceout for it does not, and saves the items without it.
   - `uses extra rows from the shelf doc`: `extraRows: 1` → `rows.length === 5`.
-- [ ] **Step 2:** Run `npm test -- useShelf`. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run `npm test -- useShelf`. Expected: PASS.
-- [ ] **Step 5:** Commit: `add useShelf`.
+- [x] **Step 2:** Run `npm test -- useShelf`. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run `npm test -- useShelf`. Expected: PASS.
+- [x] **Step 5:** Commit: `add useShelf`.
 
 ---
 
@@ -264,8 +264,8 @@ src/
   - `FaceOutBook({ book, unit, tokens })`: `FACEOUT_WIDTH * unit` × `STANDING_HEIGHT * unit`. With `coverUrl`, an `expo-image` `Image` (`contentFit="cover"`); on its `onError`, or with no `coverUrl`, `GeneratedCover`. Same `accessibilityLabel` as a spine, prefixed `Reading now: `.
   - `_layout.tsx`: `useFonts({ YoungSerif_400Regular })`; keep showing the `auth-splash` View while fonts load, unless loading failed (then carry on with system fonts).
 
-- [ ] **Step 1:** Run `npx expo install @expo-google-fonts/young-serif`. Expected: it lands in `dependencies`.
-- [ ] **Step 2: Write the failing tests** `shelfPieces.test.tsx` (tokens from `roomFor()`):
+- [x] **Step 1:** Run `npx expo install @expo-google-fonts/young-serif`. Expected: it lands in `dependencies`.
+- [x] **Step 2: Write the failing tests** `shelfPieces.test.tsx` (tokens from `roomFor()`):
   - `a spine is as wide as its thickness`: `unit 12` → thin 12, normal 24, thick 36 wide; 108 tall.
   - `a spine shows the displayed title`: a `customTitle` shows instead of `title`; label `Piranesi, by Susanna Clarke`.
   - `long titles stay on one line`: a 120-character title renders with `numberOfLines` 1.
@@ -274,10 +274,10 @@ src/
   - `falls back to the generated cover when the image fails`: fire the image's `error` event → the title text shows.
   - `with no cover it shows the generated cover`.
   - `authGate.test.tsx`: `waits for the fonts`: with `useFonts` mocked to `[false, null]` the splash shows; with `[false, new Error()]` the app renders.
-- [ ] **Step 3:** Run `npm test -- shelfPieces authGate`. Expected: FAIL.
-- [ ] **Step 4:** Implement.
-- [ ] **Step 5:** Run `npm test && npm run typecheck && npx expo lint`. Expected: PASS.
-- [ ] **Step 6:** Commit: `draw spines and face-out covers`.
+- [x] **Step 3:** Run `npm test -- shelfPieces authGate`. Expected: FAIL.
+- [x] **Step 4:** Implement.
+- [x] **Step 5:** Run `npm test && npm run typecheck && npx expo lint`. Expected: PASS.
+- [x] **Step 6:** Commit: `draw spines and face-out covers`.
 
 ---
 
@@ -296,7 +296,7 @@ src/
   - Home (`/`): background `room.tokens.wall` (the `room` from `useShelf`); `YearSwitcher` (starts on this year); `BookcaseView`; under it, when `overflow.length > 0`, `No room for {n} more book(s) on this shelf.` and a button **Add a shelf row** → `save(addShelfRow(db, uid, year))`; **Add a book** button; the footer (signed in, build, sign out) in `textMuted`. Empty state, only when this year's shelf has no items and the reader has no books at all: `Your shelf is empty. Add a book you've finished, or the one you're reading now.`
   - `_layout.tsx`: the `index` screen's header uses `headerStyle: { backgroundColor: tokens.wall }`, `headerTintColor: tokens.text`, `headerTitleStyle: { fontFamily: SERIF }`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `yearSwitcher.test.tsx`: shows `2026`; **Previous year** calls `onChange(2025)`; **Next year** is disabled on the last year; **Previous year** is disabled on the first.
   - `home.test.tsx` (mock `useShelf`, `useBooks`, `useAuth`, `authService`, `shelfStore`; `renderRouter({ index: HomeScreen, add: () => null })`; fake timers at 2026-12-17):
     - `draws each item on the shelf`: one `book` and one `faceout` item → labels `Piranesi, by Susanna Clarke` and `Reading now: Dune, by Frank Herbert`.
@@ -305,11 +305,11 @@ src/
     - `never shows set-aside books`: a set-aside book in `useBooks` but not in items → its title isn't on screen.
     - `shows the empty state for a new reader`.
     - `"Add a book" goes to /add`; keep `Signed in as Alice`, the `Build …` line and **Sign out**.
-- [ ] **Step 2:** Run `npm test -- home yearSwitcher`. Expected: FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** Run `npm test && npm run typecheck && npx expo lint`. Expected: PASS.
-- [ ] **Step 5:** Manual check against the emulators (`firebase emulators:start --only auth,firestore`, `.env` `EXPO_PUBLIC_USE_EMULATORS=1`, `npx expo start --web`, narrow the window to 390pt): add a thin, a normal and a thick book finished this year, one finished last year, and one reading. This year shows three spines of different widths and a face-out cover; last year shows one spine; the emulator UI has `users/{uid}/shelves/2026` and `/2025` with matching items. Set the reading book aside: its faceout disappears and the doc updates.
-- [ ] **Step 6:** Commit: `show the shelf on the home screen`.
+- [x] **Step 2:** Run `npm test -- home yearSwitcher`. Expected: FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** Run `npm test && npm run typecheck && npx expo lint`. Expected: PASS.
+- [x] **Step 5:** Manual check against the emulators (`firebase emulators:start --only auth,firestore`, `.env` `EXPO_PUBLIC_USE_EMULATORS=1`, `npx expo start --web`, narrow the window to 390pt): add a thin, a normal and a thick book finished this year, one finished last year, and one reading. This year shows three spines of different widths and a face-out cover; last year shows one spine; the emulator UI has `users/{uid}/shelves/2026` and `/2025` with matching items. Set the reading book aside: its faceout disappears and the doc updates.
+- [x] **Step 6:** Commit: `show the shelf on the home screen`.
 
 ---
 
