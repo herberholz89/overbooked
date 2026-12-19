@@ -26,3 +26,4 @@ These files are the working copies. When a decision changes, update the technica
 - `ios/` and `android/` are generated; never edit them by hand.
 - Tests: React Native Testing Library 14 has async APIs (`await render(...)`, `await fireEvent...`). TypeScript 6 needs test types listed in `tsconfig.json` `types`.
 - Before calling a task done: `npm test`, `npm run typecheck`, `npx expo lint`.
+- Changes that could look different on an iPhone (clock area, screen edges, keyboard, screen sizes) also get checked in the iOS Simulator before deploying, installed to its Home Screen from `http://localhost:8081` with the emulators running. A desktop browser doesn't show iOS's blur or the short page. Note the simulator's iOS version: iOS 27.3 did not show the light blur behind the clock that the phone did.
