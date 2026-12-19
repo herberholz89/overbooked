@@ -274,6 +274,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-18: Added a footer (Shelf, Add a book, Decor, Profile), to be built in milestone 4. The shelf must fit one screen without scrolling. Sign out and the build line move to Profile, which can hold stats later. The app title is gone from the shelf.
 - 2026-12-18: Covers show in the search results and on the "Adding …" screen. A book without one previews a generated cover there.
 - 2026-12-18: The page background is the wall color on every screen, because iOS tints the area behind the clock with it (seen on an iPhone 17, iOS 27.2.1; a fixed bar there didn't help, and the simulator doesn't show the tint). The installed app is `100lvh` tall: `100%` stops 62pt short of the screen, which left a wall-colored band under light screens, and `100dvh` falls short too once the keyboard has pushed the page up.
+- 2026-12-18: Page zoom is off everywhere (`touch-action: pan-x pan-y` on every element), not only on the shelf: an accidental pinch zoomed the whole installed app. Setting it on `html` alone didn't work on iOS, where scrolling areas don't pick it up.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

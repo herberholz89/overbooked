@@ -1,5 +1,7 @@
 import { StyleSheet, Text } from 'react-native';
 
+import { SYSTEM_WEB } from '@/theme/fonts';
+
 import type { DateFieldProps } from './DateField';
 
 /** Web: a real date input, so iOS Safari shows its date wheel. */
@@ -18,7 +20,7 @@ export function DateField({ label, value, onChange, max }: DateFieldProps) {
           borderRadius: 8,
           padding: 12,
           fontSize: 16,
-          fontFamily: 'inherit',
+          fontFamily: SYSTEM_WEB,
           background: 'transparent',
           color: 'inherit',
         }}

@@ -33,6 +33,9 @@ export default function Root({ children }: PropsWithChildren) {
         {/* In the installed iPhone app, the 100% height set above stops 62pt short of the screen. So does
             100dvh, once the keyboard has pushed the page up. */}
         <style dangerouslySetInnerHTML={{ __html: '@media (display-mode: standalone) { html, body, #root { height: 100lvh; } }' }} />
+        {/* No pinch or double-tap zoom. Set on every element because on iOS a scrolling area doesn't
+            pick it up from the page around it. */}
+        <style dangerouslySetInnerHTML={{ __html: '* { touch-action: pan-x pan-y; }' }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>

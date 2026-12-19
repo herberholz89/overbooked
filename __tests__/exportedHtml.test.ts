@@ -19,6 +19,7 @@ if (!exported) {
     ['covers the notch area', 'viewport-fit=cover'],
     ['draws the page behind the clock', 'name="apple-mobile-web-app-status-bar-style" content="black-translucent"'],
     ['shows the dark wall around the app', 'background-color: #1f3b3a'],
+    ['scrolls but never zooms', '* { touch-action: pan-x pan-y; }'],
   ])('%s', (_label, snippet) => {
     expect(html).toContain(snippet);
   });
