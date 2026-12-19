@@ -13,10 +13,15 @@ export function PrimaryButton({
   title,
   onPress,
   disabled,
+  background,
+  color,
 }: {
   title: string;
   onPress: () => void;
   disabled?: boolean;
+  /** Colors for a button on a room's wall. */
+  background?: string;
+  color?: string;
 }) {
   return (
     <Pressable
@@ -24,17 +29,17 @@ export function PrimaryButton({
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.button, disabled && styles.buttonDisabled]}
+      style={[styles.button, background ? { backgroundColor: background } : null, disabled && styles.buttonDisabled]}
     >
-      <Text style={styles.buttonText}>{title}</Text>
+      <Text style={[styles.buttonText, color ? { color } : null]}>{title}</Text>
     </Pressable>
   );
 }
 
-export function TextButton({ title, onPress }: { title: string; onPress: () => void }) {
+export function TextButton({ title, onPress, color }: { title: string; onPress: () => void; color?: string }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.textButton}>
-      <Text style={styles.link}>{title}</Text>
+      <Text style={[styles.link, color ? { color } : null]}>{title}</Text>
     </Pressable>
   );
 }

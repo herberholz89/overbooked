@@ -48,6 +48,13 @@ test('long titles stay on one line', async () => {
   expect(screen.getByText(title).props.numberOfLines).toBe(1);
 });
 
+// On web, one-line text can't grow past its parent, so the parent must be as long as the spine is tall.
+test('the title has the full height of the spine to run along', async () => {
+  await render(<Spine book={book()} unit={12} tokens={tokens} />);
+  const line = StyleSheet.flatten(screen.getByText('Piranesi').parent!.props.style);
+  expect(line).toEqual(expect.objectContaining({ width: 96, transform: [{ rotate: '-90deg' }] }));
+});
+
 test('a spine too narrow to read shows no title', async () => {
   await render(<Spine book={book({ spine: 'thin' })} unit={12} tokens={tokens} />);
   expect(screen.queryByText('Piranesi')).toBeNull();

@@ -6,6 +6,7 @@ import { Platform, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/useAuth';
 import { SERIF } from '@/theme/fonts';
+import { roomFor } from '@/theme/rooms';
 
 // On the installed iPhone web app the page starts just below the status bar, where iOS
 // softly blurs content; extra space above the header keeps its title clear of the blur.
@@ -15,6 +16,14 @@ const WEB_STATUS_BAR_GAP = 12;
 const screenOptions = (Platform.OS === 'web' ? { headerStatusBarHeight: WEB_STATUS_BAR_GAP } : {}) as ComponentProps<
   typeof Stack
 >['screenOptions'];
+
+const { tokens } = roomFor();
+const shelfHeader = {
+  headerStyle: { backgroundColor: tokens.wall },
+  headerTintColor: tokens.text,
+  headerTitleStyle: { fontFamily: SERIF },
+  headerShadowVisible: false,
+};
 
 // Auth gate: signed-out readers only reach sign-in/sign-up; signed-in readers only the app.
 export default function RootLayout() {
@@ -31,7 +40,7 @@ export default function RootLayout() {
     // The header gives pushed screens a back button.
     <Stack screenOptions={screenOptions}>
       <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="index" options={{ title: 'Overbooked' }} />
+        <Stack.Screen name="index" options={{ title: 'Overbooked', ...shelfHeader }} />
         <Stack.Screen name="add" options={{ title: 'Add a book', headerBackTitle: 'Back' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>

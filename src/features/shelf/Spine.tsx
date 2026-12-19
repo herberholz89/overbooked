@@ -34,20 +34,22 @@ export function Spine({ book, unit, tokens }: { book: Book; unit: number; tokens
     >
       {width >= MIN_TITLE_WIDTH && (
         <View style={[styles.titleArea, { height: titleLength }]}>
-          <Text
-            numberOfLines={1}
-            style={[
-              styles.title,
-              {
-                width: titleLength,
-                color: tokens.spineText,
-                fontSize: Math.min(width * 0.5, 14),
-                lineHeight: Math.min(width * 0.75, 20),
-              },
-            ]}
-          >
-            {displayTitle(book)}
-          </Text>
+          {/* The turned box, not the text, sets the length: on web, text can't outgrow its parent. */}
+          <View style={[styles.titleLine, { width: titleLength }]}>
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.title,
+                {
+                  color: tokens.spineText,
+                  fontSize: Math.min(width * 0.5, 12),
+                  lineHeight: Math.min(width * 0.75, 18),
+                },
+              ]}
+            >
+              {displayTitle(book)}
+            </Text>
+          </View>
         </View>
       )}
       <View style={styles.mark}>
@@ -67,6 +69,7 @@ const styles = StyleSheet.create({
     borderRightWidth: StyleSheet.hairlineWidth,
   },
   titleArea: { width: '100%', alignItems: 'center', justifyContent: 'center' },
-  title: { flexShrink: 0, fontFamily: SERIF, textAlign: 'center', transform: [{ rotate: '-90deg' }] },
+  titleLine: { flexShrink: 0, transform: [{ rotate: '-90deg' }] },
+  title: { fontFamily: SERIF, textAlign: 'center' },
   mark: { position: 'absolute', bottom: PADDING },
 });
