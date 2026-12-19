@@ -1,12 +1,19 @@
-import { renderRouter, screen } from 'expo-router/testing-library';
-import { Text } from 'react-native';
+import { useFonts } from 'expo-font';
+import { router } from 'expo-router';
+import { act, renderRouter, screen } from 'expo-router/testing-library';
+import { StyleSheet, Text } from 'react-native';
 
 import RootLayout from '@/app/_layout';
 import { useAuth } from '@/features/auth/useAuth';
 
 jest.mock('@/features/auth/useAuth', () => ({ useAuth: jest.fn() }));
 
+jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn() }));
+
 const mockUseAuth = useAuth as jest.Mock;
+const mockUseFonts = useFonts as jest.Mock;
+
+beforeEach(() => mockUseFonts.mockReturnValue([true, null]));
 
 const routes = {
   _layout: RootLayout,
@@ -51,4 +58,49 @@ test('signed out at /add → sent to sign-in', async () => {
   await renderRouter(routes, { initialUrl: '/add' });
   expect(screen.getByText('Sign-in screen')).toBeTruthy();
   expect(screen.queryByText('Add screen')).toBeNull();
+});
+
+test('waits for the fonts', async () => {
+  mockUseAuth.mockReturnValue({ user: { uid: 'alice' }, loading: false });
+  mockUseFonts.mockReturnValue([false, null]);
+  await renderRouter(routes, { initialUrl: '/' });
+  expect(screen.getByTestId('auth-splash')).toBeTruthy();
+  expect(screen.queryByText('Home screen')).toBeNull();
+});
+
+test('carries on with system fonts when loading them fails', async () => {
+  mockUseAuth.mockReturnValue({ user: { uid: 'alice' }, loading: false });
+  mockUseFonts.mockReturnValue([false, new Error('offline')]);
+  await renderRouter(routes, { initialUrl: '/' });
+  expect(screen.getByText('Home screen')).toBeTruthy();
+});
+
+test('the shelf has no title bar; the add screen keeps its own, with the back button', async () => {
+  mockUseAuth.mockReturnValue({ user: { uid: 'alice' }, loading: false });
+  await renderRouter(routes, { initialUrl: '/' });
+  const bars = () => screen.root!.queryAll((n) => n.props.title !== undefined).map((n) => [n.props.title, !!n.props.hidden]);
+  expect(bars()).toEqual([['Overbooked', true]]);
+  await act(() => router.push('/add'));
+  expect(bars()).toContainEqual(['Add a book', false]);
+});
+
+describe('in the installed iPhone app, where iOS draws a white clock over the page', () => {
+  const nav = globalThis.navigator as { standalone?: boolean };
+  beforeEach(() => {
+    nav.standalone = true;
+  });
+  afterEach(() => {
+    delete nav.standalone;
+  });
+
+  test.each([
+    ['signed in', { uid: 'alice' }, 'Home screen'],
+    ['signed out', null, 'Sign-in screen'],
+  ])('%s: the screen starts below the clock, with the dark wall behind it', async (_who, user, text) => {
+    mockUseAuth.mockReturnValue({ user, loading: false });
+    await renderRouter(routes, { initialUrl: '/' });
+    expect(screen.getByText(text)).toBeTruthy();
+    const style = StyleSheet.flatten(screen.getByTestId('app-frame').props.style);
+    expect(style).toEqual(expect.objectContaining({ paddingTop: 62, backgroundColor: '#1f3b3a' }));
+  });
 });

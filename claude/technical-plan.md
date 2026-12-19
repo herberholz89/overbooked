@@ -118,6 +118,14 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 - When the bookcase is full, show "add a shelf row" (later, an unlockable larger bookcase).
 - Finished books stand spine out; the one book being read stands face out (see "Currently reading" above). A face-out book can be dragged but not laid flat, stacked or swapped.
 
+## Navigation and screen layout (decided 2026-12-18)
+- A **footer** on the main screens: **Shelf**, **Add a book**, **Decor**, **Profile**. Built with milestone 4, when Decor has something to show; it replaces the Add a book button on the shelf.
+- **The shelf fits one screen, no scrolling:** year switcher, bookcase, streak and XP, and footer together. The bookcase's unit size comes from the height left over as well as the width, so it shrinks on shorter phones. A shelf with added rows (`extraRows`) may scroll inside the bookcase area rather than shrink until spines are unreadable.
+- **No app title on the shelf.** The add screen keeps its title and back button until the footer replaces them.
+- **Profile** holds who's signed in, Sign out and the build line, which move off the shelf. Later it's the home for all-time stats (e.g. most books read in a year) and the way into Year in books. Stats are only there to look at: no goals, targets or reminders.
+- **Back goes one step (decided 2026-12-18, built with milestone 4).** The "Adding …" confirmation is its own page, so the header's back arrow (and the iPhone's swipe back) returns to the search results with the search and scroll position kept, or to the hand-entry form with what was typed. The "Pick a different book" link goes away. "What about *[current book]*?" also goes back one step, to the confirmation, and keeps its **Cancel** link. The search screen is a footer screen, so it has no back arrow.
+- **Switching footer screens keeps your place** in adding a book: tapping Shelf partway and then Add a book returns to the same page. After a book is added, the app shows the shelf, and Add a book starts fresh.
+
 ## Yearly shelves (decided)
 - One shelf per calendar year. A new year starts with an empty bookcase.
 - **Past years stay fully editable**: add a missed book, remove one, rearrange, decorate (with any decoration unlocked so far).
@@ -172,6 +180,7 @@ users/{uid}/shelves/{year}
     // the book being read, standing face out
     { id, kind: "faceout", bookId, row, offset }              // width 5, height = standing height
   ]
+  extraRows?                             // rows added when the bookcase filled up; copies of its last row
   updatedAt
 
 decorations (bundled JSON in the app, not in Firestore)
@@ -221,15 +230,15 @@ rooms (bundled JSON)
 ## MVP milestones
 1. **Scaffold:** Expo web app, Firebase project, auth, deploy to Hosting, add to home screen on a real iPhone. **Done 2026-12-15.**
 2. **Add books:** search and manual entry → "Add to shelf" as Finished (finish date, format, award XP) or Reading now; swap prompt; Set aside list; `status` and `customTitle` fields. **Done 2026-12-17.**
-3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only.
-4. **Rewards:** level/XP display (escalating curve), 3-book streak counter, reward track showing the next unlock, decoration tray with unlimited copies.
-5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout.
+3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only. **Done 2026-12-18.**
+4. **Rewards:** level/XP display (escalating curve), 3-book streak counter, reward track showing the next unlock, decoration tray with unlimited copies. Also the footer (Shelf, Add a book, Decor, Profile), a simple Profile screen, the shelf fitted to one screen, and the add-a-book back arrow going one step at a time (see Navigation and screen layout).
+5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. Before adding new item kinds, ship a version that won't save a shelf containing kinds it doesn't know (an older copy of the app left open would delete them), and hold the save when the shelf names a book that isn't loaded yet.
 6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover.
 7. **Polish:** icons, splash screen, offline behavior, empty states.
 
 ## Phase 2 (after the MVP feels good)
 8. **Notes:** quotes, thoughts and reviews on the book detail screen.
-9. **Year in books:** summary screen for any year.
+9. **Year in books:** summary screen for any year, plus all-time stats on the Profile screen.
 10. **Rooms:** more rooms on the reward track (e.g. every 5th level) alongside bookcases; room picker in the Decor tray; choose a room per year's shelf.
 
 ## Later (only if it keeps being fun)
@@ -260,7 +269,16 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-17: Level curve changed: going from level n−1 to n costs 100·n XP, so level 2 is at 200 XP and level 3 at 500 (total for level L = 50·L·(L+1) − 100). Replaces the milestone-2 curve (level L at 50·L·(L−1): 100 → 2, 300 → 3). `levelFor` and its tests updated to match.
 - 2026-12-17: Unlocked decorations can be placed unlimited times, on any year's shelf.
 - 2026-12-17: No reduced XP for backfilled books; the escalating curve limits big backfills. Can revisit later without losing unlocks.
+- 2026-12-18: The shelf layout is worked out from the books plus saved positions (`reconcileShelf`), not written when a book is added. It's drawn at once, offline too, and saved only while both the books and the shelf are confirmed by the server, so a stale copy can't overwrite a saved layout.
+- 2026-12-18: When a bookcase is full, the shelf says how many books don't fit and offers **Add a shelf row** (`extraRows` on the shelf doc).
+- 2026-12-18: First bookcase is `oak-classic`: 4 rows, 30 units wide, clearance 12, drawn with plain shapes until there's art. Spine color comes from the book's id, so renaming a book doesn't recolor it.
+- 2026-12-18: The room wall runs behind the clock (`black-translucent`, replacing `default`). iOS draws a white clock there, so every screen, light ones included, gets a 62pt wall-colored strip at the top. The height is fixed (`statusBarHeight`, installed iPhone app only) because iOS 26 reports a top inset of 0. iOS reads the setting when the app is added to the Home Screen, so a change needs the app removed and re-added.
+- 2026-12-18: Added a footer (Shelf, Add a book, Decor, Profile), to be built in milestone 4. The shelf must fit one screen without scrolling. Sign out and the build line move to Profile, which can hold stats later. The app title is gone from the shelf.
+- 2026-12-18: Covers show in the search results and on the "Adding …" screen. A book without one previews a generated cover there.
+- 2026-12-18: The page background is the wall color on every screen, because iOS tints the area behind the clock with it (seen on an iPhone 17, iOS 27.2.1; a fixed bar there didn't help, and the simulator doesn't show the tint). The installed app is `100lvh` tall: `100%` stops 62pt short of the screen, which left a wall-colored band under light screens, and `100dvh` falls short too once the keyboard has pushed the page up.
+- 2026-12-18: Page zoom is off everywhere (`touch-action: pan-x pan-y` on every element), not only on the shelf: an accidental pinch zoomed the whole installed app. Setting it on `html` alone didn't work on iOS, where scrolling areas don't pick it up.
+- 2026-12-18: Milestone 3 done.
+- 2026-12-18: Back from the "Adding …" page will return to the search results instead of the shelf, replacing the "Pick a different book" link, and switching footer screens keeps your place in adding a book. Both planned for milestone 4, with the footer.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.
-- Status bar behind the room wall — decide while building the milestone 3 shelf screen. The designs ("Overbooked app screens" in Claude Design) draw the wall behind the clock, with about 56pt of top padding. The app currently uses status bar style `default` (see the 2026-12-17 decision), so iOS keeps that area light and the page starts below it, which would leave a light strip above the dark wall. Going back to `black-translucent` lets the wall show behind the clock, but iOS 26 then reports a top safe-area inset of 0, so the screens would need a fixed top padding instead of `env(safe-area-inset-top)` (check it on the phone, including after removing and re-adding the app to the Home Screen).

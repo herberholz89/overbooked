@@ -48,11 +48,16 @@ function applySwap(batch: WriteBatch, db: Firestore, uid: string, swap?: Swap) {
   else batch.update(ref, { status: 'setAside' });
 }
 
-export function subscribeBooks(db: Firestore, uid: string, onBooks: (books: Book[]) => void): Unsubscribe {
-  return onSnapshot(booksCol(db, uid), (snap) => {
+/** The reader's books, live. Also reports when the server confirms a cached copy. */
+export function subscribeBooks(
+  db: Firestore,
+  uid: string,
+  onBooks: (books: Book[], fromCache: boolean) => void,
+): Unsubscribe {
+  return onSnapshot(booksCol(db, uid), { includeMetadataChanges: true }, (snap) => {
     const books = snap.docs.map((d) => ({ ...d.data(), id: d.id }) as Book);
     books.sort((a, b) => a.addedAt.localeCompare(b.addedAt));
-    onBooks(books);
+    onBooks(books, snap.metadata.fromCache);
   });
 }
 

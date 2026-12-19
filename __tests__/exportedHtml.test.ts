@@ -17,8 +17,17 @@ if (!exported) {
     ['sets the home-screen title', 'name="apple-mobile-web-app-title" content="Overbooked"'],
     ['opens full-screen', 'name="apple-mobile-web-app-capable" content="yes"'],
     ['covers the notch area', 'viewport-fit=cover'],
-    ['keeps the page below the status bar', 'name="apple-mobile-web-app-status-bar-style" content="default"'],
+    ['draws the page behind the clock', 'name="apple-mobile-web-app-status-bar-style" content="black-translucent"'],
+    ['shows the dark wall around the app', 'background-color: #1f3b3a'],
+    ['scrolls but never zooms', '* { touch-action: pan-x pan-y; }'],
   ])('%s', (_label, snippet) => {
     expect(html).toContain(snippet);
+  });
+
+  // In the installed iPhone app 100% is 62pt short of the screen, and so is 100dvh after the keyboard.
+  it('is as tall as the screen', () => {
+    const reset = html.indexOf('#root,body,html{height:100%}');
+    expect(html.indexOf('@media (display-mode: standalone) { html, body, #root { height: 100lvh; } }')).toBeGreaterThan(reset);
+    expect(reset).toBeGreaterThan(-1);
   });
 });

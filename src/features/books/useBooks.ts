@@ -7,20 +7,30 @@ import { subscribeBooks, syncProfileXp } from './bookStore';
 import type { Book } from './types';
 import { levelFor, totalXp } from './xp';
 
-type State = { uid: string | null; books: Book[]; loading: boolean };
+type State = { uid: string | null; books: Book[]; loading: boolean; synced: boolean };
+
+export type BooksState = {
+  books: Book[];
+  loading: boolean;
+  readingBook: Book | null;
+  /** The server has confirmed this list, so it's safe to save things worked out from it. False again while offline. */
+  synced: boolean;
+};
 
 /** The signed-in reader's books, live. Also keeps the profile's cached XP and level in step. */
-export function useBooks(): { books: Book[]; loading: boolean; readingBook: Book | null } {
+export function useBooks(): BooksState {
   const uid = useAuth().user?.uid ?? null;
-  const [state, setState] = useState<State>({ uid, books: [], loading: true });
+  const [state, setState] = useState<State>({ uid, books: [], loading: true, synced: false });
 
   useEffect(() => {
     if (!uid) return;
-    return subscribeBooks(db, uid, (books) => setState({ uid, books, loading: false }));
+    return subscribeBooks(db, uid, (books, fromCache) =>
+      setState({ uid, books, loading: false, synced: !fromCache }),
+    );
   }, [uid]);
 
   // Ignore books left over from a previous reader until the new subscription reports.
-  const current = state.uid === uid ? state : { uid, books: [], loading: true };
+  const current = state.uid === uid ? state : { uid, books: [], loading: true, synced: false };
   const books = uid ? current.books : [];
   const loading = uid ? current.loading : false;
 
@@ -37,5 +47,10 @@ export function useBooks(): { books: Book[]; loading: boolean; readingBook: Book
     syncProfileXp(db, uid, latestBooks.current).catch((e) => console.error('Saving XP failed', e));
   }, [uid, loading, xp, level]);
 
-  return { books, loading, readingBook: books.find((b) => b.status === 'reading') ?? null };
+  return {
+    books,
+    loading,
+    readingBook: books.find((b) => b.status === 'reading') ?? null,
+    synced: uid !== null && current.synced,
+  };
 }

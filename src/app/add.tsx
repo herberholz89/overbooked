@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { BookCover } from '@/components/BookCover';
 import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
 import { AddToShelf } from '@/features/books/AddToShelf';
 import { ManualEntryForm } from '@/features/books/ManualEntryForm';
@@ -9,6 +10,7 @@ import { SetAsideList } from '@/features/books/SetAsideList';
 import type { BookCandidate } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
 import { googleBooksApiKey, SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
+import { roomFor } from '@/theme/rooms';
 
 type SearchState =
   | { kind: 'idle' }
@@ -16,12 +18,23 @@ type SearchState =
   | { kind: 'results'; results: BookCandidate[] }
   | { kind: 'error' };
 
+const THUMBNAIL = { width: 48, height: 72 };
+const { tokens } = roomFor();
+
 function ResultRow({ book, onPress }: { book: BookCandidate; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.result}>
-      <Text style={styles.resultTitle}>{book.title}</Text>
-      {book.authors.length > 0 && <Text style={styles.small}>{book.authors.join(', ')}</Text>}
-      {book.pageCount !== undefined && <Text style={styles.small}>{book.pageCount} pages</Text>}
+      <BookCover
+        {...THUMBNAIL}
+        url={book.coverUrl}
+        background={tokens.wallShade}
+        fallback={<View testID="blank-cover" style={{ ...THUMBNAIL, backgroundColor: tokens.wall }} />}
+      />
+      <View style={styles.resultText}>
+        <Text style={styles.resultTitle}>{book.title}</Text>
+        {book.authors.length > 0 && <Text style={styles.small}>{book.authors.join(', ')}</Text>}
+        {book.pageCount !== undefined && <Text style={styles.small}>{book.pageCount} pages</Text>}
+      </View>
     </Pressable>
   );
 }
@@ -105,7 +118,15 @@ const styles = StyleSheet.create({
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
   section: { marginTop: 16 },
   heading: { fontSize: 18, fontWeight: '600' },
-  result: { paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: '#999' },
+  result: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: '#999',
+  },
+  resultText: { flex: 1, gap: 2 },
   resultTitle: { fontSize: 16 },
   small: { fontSize: 13, opacity: 0.7 },
 });

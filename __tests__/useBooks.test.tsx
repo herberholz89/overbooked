@@ -8,12 +8,12 @@ jest.mock('@/lib/firebase', () => ({ db: { fake: 'db' } }));
 jest.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: { uid: 'alice' }, loading: false }) }));
 jest.mock('@/features/books/bookStore', () => ({ subscribeBooks: jest.fn(), syncProfileXp: jest.fn() }));
 
-let emit: (books: Book[]) => void = () => {};
+let emit: (books: Book[], fromCache?: boolean) => void = () => {};
 
 beforeEach(() => {
   jest.clearAllMocks();
-  (subscribeBooks as jest.Mock).mockImplementation((_db, _uid, onBooks: (books: Book[]) => void) => {
-    emit = onBooks;
+  (subscribeBooks as jest.Mock).mockImplementation((_db, _uid, onBooks: (books: Book[], fromCache: boolean) => void) => {
+    emit = (books, fromCache = false) => onBooks(books, fromCache);
     return () => {};
   });
   (syncProfileXp as jest.Mock).mockResolvedValue(undefined);
@@ -65,4 +65,17 @@ test('syncs profile XP when the total changes, not on every snapshot', async () 
   expect(syncProfileXp).toHaveBeenCalledTimes(1);
   await act(() => emit([...three, book()]));
   expect(syncProfileXp).toHaveBeenCalledTimes(2);
+});
+
+// Coming back online, the shelf can be confirmed before the books; a stale list must not count as synced.
+test('synced only while the latest snapshot is from the server', async () => {
+  const { result } = await renderHook(() => useBooks());
+  expect(result.current.synced).toBe(false);
+  const books = [book()];
+  await act(() => emit(books, true));
+  expect(result.current).toEqual(expect.objectContaining({ loading: false, synced: false }));
+  await act(() => emit(books, false));
+  expect(result.current.synced).toBe(true);
+  await act(() => emit(books, true));
+  expect(result.current.synced).toBe(false);
 });

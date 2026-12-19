@@ -8,7 +8,7 @@ Read the technical plan before planning or changing anything:
 @claude/technical-plan.md
 
 Read these when they apply:
-- `claude/plans/2026-12-17-milestone-3-shelf.md`: milestone 3 (in progress).
+- `claude/plans/2026-12-17-milestone-3-shelf.md`: milestone 3 (done), with its iPhone and simulator results.
 - `claude/plans/2026-12-17-milestone-2-add-books.md`: milestone 2 (done), with its iPhone results.
 - `claude/plans/2026-12-14-milestone-1-scaffold.md`: milestone 1 (done), with its iPhone results.
 - `claude/specs/2026-12-14-currently-reading-and-custom-names-design.md`: design for the reading-now book, set-aside books and custom names (milestones 2, 3, 5 and 6).
@@ -26,3 +26,4 @@ These files are the working copies. When a decision changes, update the technica
 - `ios/` and `android/` are generated; never edit them by hand.
 - Tests: React Native Testing Library 14 has async APIs (`await render(...)`, `await fireEvent...`). TypeScript 6 needs test types listed in `tsconfig.json` `types`.
 - Before calling a task done: `npm test`, `npm run typecheck`, `npx expo lint`.
+- Changes that could look different on an iPhone (clock area, screen edges, keyboard, screen sizes) also get checked in the iOS Simulator before deploying, installed to its Home Screen from `http://localhost:8081` with the emulators running. A desktop browser doesn't show iOS's blur or the short page. The simulator doesn't show everything: iOS 27.3 there never tinted the area behind the clock with the page background, as the phone does.

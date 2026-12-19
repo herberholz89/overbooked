@@ -1,84 +1,96 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { signOutUser } from '@/features/auth/authService';
 import { PrimaryButton, TextButton } from '@/features/auth/formParts';
 import { useAuth } from '@/features/auth/useAuth';
-import { displayTitle, finishedBooks } from '@/features/books/bookRules';
-import type { Book } from '@/features/books/types';
+import { localToday, yearOf } from '@/features/books/bookRules';
+import { save } from '@/features/books/save';
 import { useBooks } from '@/features/books/useBooks';
+import { BookcaseView } from '@/features/shelf/BookcaseView';
+import { addShelfRow } from '@/features/shelf/shelfStore';
+import { useShelf } from '@/features/shelf/useShelf';
+import { YearSwitcher } from '@/features/shelf/YearSwitcher';
+import { shelfYears } from '@/features/shelf/years';
+import { db } from '@/lib/firebase';
 
-function BookRow({ book }: { book: Book }) {
-  return (
-    <View style={styles.row}>
-      <Text style={styles.bookTitle}>{displayTitle(book)}</Text>
-      {book.authors.length > 0 && <Text style={styles.authors}>{book.authors.join(', ')}</Text>}
-    </View>
-  );
-}
+const PADDING = 12;
+const MAX_WIDTH = 560;
 
-/** Finished books grouped by year, newest year first; newest finish date first within a year. */
-function byYear(books: Book[]): [number, Book[]][] {
-  const groups = new Map<number, Book[]>();
-  for (const b of finishedBooks(books)) {
-    if (b.year === undefined) continue;
-    groups.set(b.year, [...(groups.get(b.year) ?? []), b]);
-  }
-  return [...groups.entries()]
-    .sort(([a], [b]) => b - a)
-    .map(([year, list]) => [year, [...list].sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''))]);
-}
-
-// Milestone 2 home: a plain list until the shelf arrives in milestone 3.
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const { books, loading, readingBook } = useBooks();
-  const years = byYear(books);
-  const empty = !loading && !readingBook && years.length === 0;
+  const { width: windowWidth } = useWindowDimensions();
+  const booksState = useBooks();
+  const { books } = booksState;
+
+  const currentYear = yearOf(localToday(new Date()));
+  const years = shelfYears(books, currentYear);
+  // null follows this year, so an app left open over New Year moves to the new shelf.
+  const [pickedYear, setPickedYear] = useState<number | null>(null);
+  const year = pickedYear !== null && years.includes(pickedYear) ? pickedYear : currentYear;
+
+  const { loading, items, overflow, rows, room, booksById } = useShelf(year, booksState);
+  const { tokens } = room;
+  const muted = [styles.small, { color: tokens.textMuted }];
+  const onWall = { background: tokens.text, color: tokens.wall };
   const buildTime = process.env.EXPO_PUBLIC_BUILD_TIME ?? 'dev';
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <PrimaryButton title="Add a book" onPress={() => router.push('/add')} />
+    <ScrollView style={{ backgroundColor: tokens.wall }} contentContainerStyle={styles.container}>
+      <YearSwitcher years={years} year={year} onChange={(y) => setPickedYear(y === currentYear ? null : y)} tokens={tokens} />
+      <BookcaseView
+        rows={rows}
+        items={items}
+        booksById={booksById}
+        tokens={tokens}
+        width={Math.min(windowWidth - 2 * PADDING, MAX_WIDTH)}
+      />
 
-      {readingBook && (
-        <View style={styles.section}>
-          <Text style={styles.heading}>Reading now</Text>
-          <BookRow book={readingBook} />
+      {loading && <Text style={[styles.message, { color: tokens.textMuted }]}>Loading your shelf…</Text>}
+
+      {!loading && books.length === 0 && (
+        <Text style={[styles.message, { color: tokens.text }]}>
+          Your shelf is empty. Add a book you&apos;ve finished, or the one you&apos;re reading now.
+        </Text>
+      )}
+
+      {overflow.length > 0 && (
+        <View>
+          <Text style={[styles.message, { color: tokens.text }]}>
+            {`No room for ${overflow.length} more ${overflow.length === 1 ? 'book' : 'books'} on this shelf.`}
+          </Text>
+          <PrimaryButton
+            title="Add a shelf row"
+            onPress={() => user && save(addShelfRow(db, user.uid, year))}
+            {...onWall}
+          />
         </View>
       )}
 
-      {years.map(([year, list]) => (
-        <View key={year} style={styles.section}>
-          <Text style={styles.heading}>Finished in {year}</Text>
-          {list.map((b) => (
-            <BookRow key={b.id} book={b} />
-          ))}
-        </View>
-      ))}
-
-      {empty && (
-        <Text style={styles.empty}>No books yet. Add one you&apos;ve finished, or the one you&apos;re reading now.</Text>
-      )}
+      <PrimaryButton title="Add a book" onPress={() => router.push('/add')} {...onWall} />
 
       <View style={styles.footer}>
-        <Text style={styles.small}>Signed in as {user?.displayName ?? user?.email ?? 'unknown'}</Text>
-        <Text style={styles.small}>Build {buildTime}</Text>
-        <TextButton title="Sign out" onPress={() => void signOutUser()} />
+        <Text style={muted}>Signed in as {user?.displayName ?? user?.email ?? 'unknown'}</Text>
+        <Text style={muted}>Build {buildTime}</Text>
+        <TextButton title="Sign out" onPress={() => void signOutUser()} color={tokens.textMuted} />
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
-  section: { marginTop: 16, gap: 8 },
-  heading: { fontSize: 18, fontWeight: '600' },
-  row: { paddingVertical: 4 },
-  bookTitle: { fontSize: 16 },
-  authors: { fontSize: 13, opacity: 0.7 },
-  empty: { marginTop: 24, opacity: 0.8 },
-  footer: { marginTop: 32, gap: 4 },
-  small: { fontSize: 12, opacity: 0.7 },
+  container: {
+    flexGrow: 1,
+    padding: PADDING,
+    paddingBottom: 40,
+    gap: 8,
+    maxWidth: MAX_WIDTH + 2 * PADDING,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  message: { marginTop: 12, fontSize: 16, textAlign: 'center' },
+  footer: { marginTop: 24, gap: 4 },
+  small: { fontSize: 12 },
 });

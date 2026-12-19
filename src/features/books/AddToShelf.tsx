@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { BookCover } from '@/components/BookCover';
 import { DateField } from '@/components/DateField';
 import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
 import { useAuth } from '@/features/auth/useAuth';
+import { GeneratedCover } from '@/features/shelf/GeneratedCover';
 import { db } from '@/lib/firebase';
+import { roomFor } from '@/theme/rooms';
 
 import { checkFinishDate, localToday } from './bookRules';
 import { addFinishedBook, addReadingBook } from './bookStore';
@@ -37,6 +40,9 @@ function Option({ label, selected, onPress }: { label: string; selected: boolean
   );
 }
 
+
+const COVER = { width: 120, height: 180 };
+const { tokens } = roomFor();
 
 export function AddToShelf({
   candidate,
@@ -134,6 +140,15 @@ export function AddToShelf({
 
   return (
     <View style={styles.container}>
+      {/* Hidden from screen readers: the heading below already says it. */}
+      <View aria-hidden style={styles.cover}>
+        <BookCover
+          {...COVER}
+          url={candidate.coverUrl}
+          background={tokens.wallShade}
+          fallback={<GeneratedCover book={candidate} {...COVER} color={tokens.wall} textColor={tokens.spineText} />}
+        />
+      </View>
       <Text style={formStyles.title}>Adding {candidate.title}</Text>
       {candidate.authors.length > 0 && <Text style={styles.small}>{candidate.authors.join(', ')}</Text>}
 
@@ -164,6 +179,7 @@ export function AddToShelf({
 
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  cover: { alignItems: 'center', marginBottom: 8 },
   label: { fontSize: 14, marginTop: 8 },
   small: { fontSize: 13, opacity: 0.7 },
   optionRow: { flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' },

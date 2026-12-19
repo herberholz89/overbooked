@@ -66,3 +66,29 @@ test('"Enter it by hand" shows the manual form', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Enter it by hand' }));
   expect(screen.getByLabelText('Title')).toBeTruthy();
 });
+
+const coverUrl = 'https://books.google.com/dune.jpg';
+// The picked book's cover is hidden from screen readers, as the heading names the book.
+const coverSources = () =>
+  screen.queryAllByTestId('cover-image', { includeHiddenElements: true }).map((i) => JSON.stringify(i.props.source));
+
+test('results show their covers, with a blank one when there is none or it fails', async () => {
+  mockSearch.mockResolvedValue([
+    { ...dune, coverUrl },
+    { ...dune, title: 'Dune Messiah', sourceId: 'g2' },
+  ]);
+  await searchFor('dune');
+  await screen.findByText('Dune Messiah');
+  expect(coverSources()).toEqual([expect.stringContaining(coverUrl)]);
+  expect(screen.getAllByTestId('blank-cover')).toHaveLength(1);
+  await fireEvent(screen.getByTestId('cover-image'), 'error', { nativeEvent: { error: 'gone' } });
+  expect(screen.getAllByTestId('blank-cover')).toHaveLength(2);
+});
+
+test('the picked book shows its cover before it is added', async () => {
+  mockSearch.mockResolvedValue([{ ...dune, coverUrl }]);
+  await searchFor('dune');
+  await fireEvent.press(await screen.findByText('Dune'));
+  expect(screen.getByText('Adding Dune')).toBeTruthy();
+  expect(coverSources()).toEqual([expect.stringContaining(coverUrl)]);
+});

@@ -1,0 +1,132 @@
+import { act, renderHook } from '@testing-library/react-native';
+
+import type { Book } from '@/features/books/types';
+import type { BooksState } from '@/features/books/useBooks';
+import { saveShelfItems, subscribeShelf } from '@/features/shelf/shelfStore';
+import type { Shelf, ShelfItem } from '@/features/shelf/types';
+import { useShelf } from '@/features/shelf/useShelf';
+
+jest.mock('@/lib/firebase', () => ({ db: { fake: 'db' } }));
+jest.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: { uid: 'alice' }, loading: false }) }));
+jest.mock('@/features/shelf/shelfStore', () => ({ subscribeShelf: jest.fn(), saveShelfItems: jest.fn() }));
+
+const look = { caseId: 'oak-classic', roomId: 'evening-study' };
+const db = { fake: 'db' };
+
+const book = (id: string, overrides: Partial<Book> = {}): Book => ({
+  id,
+  title: id,
+  authors: [],
+  source: 'manual',
+  format: 'print',
+  status: 'finished',
+  spine: 'normal',
+  finishedAt: '2026-03-01',
+  year: 2026,
+  addedAt: '2026-03-01T00:00:00.000Z',
+  ...overrides,
+});
+const readingBook = book('r', { status: 'reading', finishedAt: undefined, year: undefined });
+const booksState = (books: Book[], overrides: Partial<BooksState> = {}): BooksState => ({
+  books,
+  loading: false,
+  readingBook: books.find((b) => b.status === 'reading') ?? null,
+  synced: true,
+  ...overrides,
+});
+const item = (bookId: string, offset: number): ShelfItem => ({
+  id: `book-${bookId}`,
+  kind: 'book',
+  bookId,
+  row: 0,
+  offset,
+});
+const shelf = (items: ShelfItem[], overrides: Partial<Shelf> = {}): Shelf => ({ year: 2026, ...look, items, ...overrides });
+
+let emit: Record<number, (shelf: Shelf | null, fromCache: boolean) => void>;
+
+beforeEach(() => {
+  jest.useFakeTimers().setSystemTime(new Date(2026, 11, 17, 21, 0));
+  jest.clearAllMocks();
+  emit = {};
+  (subscribeShelf as jest.Mock).mockImplementation((_db, _uid, year, onShelf) => {
+    emit[year] = onShelf;
+    return () => {};
+  });
+  (saveShelfItems as jest.Mock).mockResolvedValue(undefined);
+});
+afterEach(() => jest.useRealTimers());
+
+const render = (year: number, state: BooksState) =>
+  renderHook((props: { year: number; state: BooksState }) => useShelf(props.year, props.state), {
+    initialProps: { year, state },
+  });
+
+test('loading until both the books and the shelf report', async () => {
+  const { result, rerender } = await render(2026, booksState([], { loading: true }));
+  expect(result.current.loading).toBe(true);
+  await act(() => emit[2026](null, true));
+  expect(result.current.loading).toBe(true);
+  await rerender({ year: 2026, state: booksState([]) });
+  expect(result.current.loading).toBe(false);
+});
+
+test('places books without waiting for the server', async () => {
+  const { result } = await render(2026, booksState([book('a')], { synced: false }));
+  await act(() => emit[2026](null, true));
+  expect(result.current.items).toEqual([item('a', 0)]);
+  expect(result.current.booksById.get('a')?.title).toBe('a');
+  expect(saveShelfItems).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['books', false, false],
+  ['shelf', true, true],
+])('does not save while the %s snapshot is from the cache', async (_which, synced, shelfFromCache) => {
+  await render(2026, booksState([book('a')], { synced }));
+  await act(() => emit[2026](null, shelfFromCache));
+  expect(saveShelfItems).not.toHaveBeenCalled();
+});
+
+test('saves once both are synced and the layout changed', async () => {
+  await render(2026, booksState([book('a')]));
+  await act(() => emit[2026](null, false));
+  expect(saveShelfItems).toHaveBeenCalledTimes(1);
+  expect(saveShelfItems).toHaveBeenCalledWith(db, 'alice', 2026, [item('a', 0)], look);
+  await act(() => emit[2026](shelf([item('a', 0)]), false));
+  expect(saveShelfItems).toHaveBeenCalledTimes(1);
+});
+
+test('does not create a shelf for an empty year', async () => {
+  await render(2025, booksState([book('a')]));
+  await act(() => emit[2025](null, false));
+  expect(saveShelfItems).not.toHaveBeenCalled();
+});
+
+test('places the reading book on this year only', async () => {
+  const faceout: ShelfItem = { id: 'faceout-r', kind: 'faceout', bookId: 'r', row: 0, offset: 0 };
+  const { result, rerender } = await render(2026, booksState([readingBook]));
+  await act(() => emit[2026](shelf([faceout]), false));
+  expect(result.current.items).toEqual([faceout]);
+
+  await rerender({ year: 2025, state: booksState([readingBook]) });
+  await act(() => emit[2025](shelf([faceout], { year: 2025 }), false));
+  expect(result.current.items).toEqual([]);
+  expect(saveShelfItems).toHaveBeenCalledWith(db, 'alice', 2025, [], look);
+});
+
+test("never mixes one year's layout into another while switching", async () => {
+  const state = booksState([book('a'), book('b', { year: 2025, finishedAt: '2025-05-01' })]);
+  const { result, rerender } = await render(2026, state);
+  await act(() => emit[2026](shelf([item('a', 9)]), false));
+  await rerender({ year: 2025, state });
+  expect(result.current.loading).toBe(true);
+  expect(result.current.items).toEqual([]);
+  expect(saveShelfItems).not.toHaveBeenCalled();
+});
+
+test('uses extra rows from the shelf', async () => {
+  const { result } = await render(2026, booksState([]));
+  await act(() => emit[2026](shelf([], { extraRows: 1 }), false));
+  expect(result.current.rows).toHaveLength(5);
+});
