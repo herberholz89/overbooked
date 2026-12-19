@@ -5,9 +5,11 @@ import { StyleSheet, Text } from 'react-native';
 
 import RootLayout from '@/app/_layout';
 import { useAuth } from '@/features/auth/useAuth';
+import { setPageBackground } from '@/lib/pageBackground';
 
 jest.mock('@/features/auth/useAuth', () => ({ useAuth: jest.fn() }));
 
+jest.mock('@/lib/pageBackground', () => ({ setPageBackground: jest.fn() }));
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn() }));
 
 const mockUseAuth = useAuth as jest.Mock;
@@ -82,6 +84,17 @@ test('the shelf has no title bar; the add screen keeps its own, with the back bu
   expect(bars()).toEqual([['Overbooked', true]]);
   await act(() => router.push('/add'));
   expect(bars()).toContainEqual(['Add a book', false]);
+});
+
+// iOS ends the page early and fills the strip below with the page background.
+test('the page background follows the screen: wall for the shelf, light for the others', async () => {
+  mockUseAuth.mockReturnValue({ user: { uid: 'alice' }, loading: false });
+  await renderRouter(routes, { initialUrl: '/' });
+  expect(setPageBackground).toHaveBeenLastCalledWith('#1f3b3a');
+  await act(() => router.push('/add'));
+  expect(setPageBackground).toHaveBeenLastCalledWith('#f2f2f2');
+  await act(() => router.back());
+  expect(setPageBackground).toHaveBeenLastCalledWith('#1f3b3a');
 });
 
 describe('in the installed iPhone app, where iOS draws a white clock over the page', () => {

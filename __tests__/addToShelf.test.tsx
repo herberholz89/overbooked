@@ -204,3 +204,9 @@ test('clearing Pages saves the book with no page count', async () => {
   expect(saved).toEqual(candidate);
   expect(saved).not.toHaveProperty('pageCount');
 });
+
+test('a book with no cover previews the one the shelf makes for it', async () => {
+  await show();
+  expect(screen.getByText('Adding Piranesi')).toBeTruthy();
+  expect(screen.getByText('Piranesi', { includeHiddenElements: true })).toBeTruthy();
+});

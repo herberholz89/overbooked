@@ -272,6 +272,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-18: First bookcase is `oak-classic`: 4 rows, 30 units wide, clearance 12, drawn with plain shapes until there's art. Spine color comes from the book's id, so renaming a book doesn't recolor it.
 - 2026-12-18: The room wall runs behind the clock (`black-translucent`, replacing `default`). iOS draws a white clock there, so every screen, light ones included, gets a 62pt wall-colored strip at the top. The height is fixed (`statusBarHeight`, installed iPhone app only) because iOS 26 reports a top inset of 0. iOS reads the setting when the app is added to the Home Screen, so a change needs the app removed and re-added.
 - 2026-12-18: Added a footer (Shelf, Add a book, Decor, Profile), to be built in milestone 4. The shelf must fit one screen without scrolling. Sign out and the build line move to Profile, which can hold stats later. The app title is gone from the shelf.
+- 2026-12-18: Covers show in the search results and on the "Adding …" screen. A book without one previews a generated cover there. The page background follows the screen (wall on the shelf, light elsewhere), because iOS can end the installed app short of the bottom of the screen and fill the rest with it.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

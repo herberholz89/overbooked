@@ -3,30 +3,24 @@ import { StyleSheet, Text, View } from 'react-native';
 import { displayTitle } from '@/features/books/bookRules';
 import type { Book } from '@/features/books/types';
 import { SERIF } from '@/theme/fonts';
-import type { RoomTokens } from '@/theme/rooms';
 
-import { spineColor } from './spineColor';
-
-/** The cover for a book without a picture: its spine color, title and authors. */
+/** The cover for a book without a picture: a plain color with its title and authors. */
 export function GeneratedCover({
   book,
   width,
   height,
-  tokens,
+  color,
+  textColor,
 }: {
-  book: Book;
+  book: Pick<Book, 'title' | 'customTitle' | 'authors'>;
   width: number;
   height: number;
-  tokens: RoomTokens;
+  color: string;
+  textColor: string;
 }) {
-  const text = { color: tokens.spineText };
+  const text = { color: textColor };
   return (
-    <View
-      style={[
-        styles.cover,
-        { width, height, padding: width * 0.08, backgroundColor: spineColor(book.id, tokens.spineColors) },
-      ]}
-    >
+    <View style={[styles.cover, { width, height, padding: width * 0.08, backgroundColor: color }]}>
       <Text numberOfLines={4} style={[styles.title, text, { fontSize: width * 0.16, lineHeight: width * 0.21 }]}>
         {displayTitle(book)}
       </Text>

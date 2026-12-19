@@ -1,11 +1,12 @@
 import { YoungSerif_400Regular } from '@expo-google-fonts/young-serif/400Regular';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { Stack, usePathname } from 'expo-router';
+import { useEffect, type ComponentProps } from 'react';
 import { Platform, View } from 'react-native';
 
 import { useAuth } from '@/features/auth/useAuth';
 import { statusBarHeight, type DisplayWindow } from '@/lib/displayMode';
+import { setPageBackground } from '@/lib/pageBackground';
 import { SERIF } from '@/theme/fonts';
 import { roomFor } from '@/theme/rooms';
 
@@ -20,6 +21,8 @@ const screenOptions = (Platform.OS === 'web' ? { headerStatusBarHeight: WEB_STAT
 // navigator.standalone is iOS-only, so it's missing from the DOM types.
 const webWindow = typeof window === 'undefined' ? undefined : (window as unknown as DisplayWindow);
 
+/** React Navigation's light background, behind every screen but the shelf. */
+const LIGHT = '#f2f2f2';
 const { tokens } = roomFor();
 const wallHeader = {
   headerStyle: { backgroundColor: tokens.wall },
@@ -32,6 +35,11 @@ const wallHeader = {
 export default function RootLayout() {
   const { user, loading } = useAuth();
   const [fontsLoaded, fontError] = useFonts({ [SERIF]: YoungSerif_400Regular });
+
+  // iOS can end the page short of the bottom of the screen; match what's above the strip it leaves.
+  const pathname = usePathname();
+  const pageColor = loading || pathname === '/' ? tokens.wall : LIGHT;
+  useEffect(() => setPageBackground(pageColor), [pageColor]);
 
   // If the font can't load, the app carries on with system fonts.
   if (loading || (!fontsLoaded && !fontError)) {
