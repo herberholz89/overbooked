@@ -1,5 +1,6 @@
 import { useFonts } from 'expo-font';
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { StyleSheet, Text } from 'react-native';
 
 import RootLayout from '@/app/_layout';
@@ -72,6 +73,15 @@ test('carries on with system fonts when loading them fails', async () => {
   mockUseFonts.mockReturnValue([false, new Error('offline')]);
   await renderRouter(routes, { initialUrl: '/' });
   expect(screen.getByText('Home screen')).toBeTruthy();
+});
+
+test('the shelf has no title bar; the add screen keeps its own, with the back button', async () => {
+  mockUseAuth.mockReturnValue({ user: { uid: 'alice' }, loading: false });
+  await renderRouter(routes, { initialUrl: '/' });
+  const bars = () => screen.root!.queryAll((n) => n.props.title !== undefined).map((n) => [n.props.title, !!n.props.hidden]);
+  expect(bars()).toEqual([['Overbooked', true]]);
+  await act(() => router.push('/add'));
+  expect(bars()).toContainEqual(['Add a book', false]);
 });
 
 describe('in the installed iPhone app, where iOS draws a white clock over the page', () => {

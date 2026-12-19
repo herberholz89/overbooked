@@ -48,7 +48,11 @@ export default function RootLayout() {
       {/* The header gives pushed screens a back button. */}
       <Stack screenOptions={screenOptions}>
         <Stack.Protected guard={signedIn}>
-          <Stack.Screen name="index" options={{ title: 'Overbooked', ...wallHeader, contentStyle: { backgroundColor: tokens.wall } }} />
+          {/* No title bar: the shelf speaks for itself. */}
+          <Stack.Screen
+            name="index"
+            options={{ title: 'Overbooked', headerShown: false, contentStyle: { backgroundColor: tokens.wall } }}
+          />
           <Stack.Screen name="add" options={{ title: 'Add a book', headerBackTitle: 'Back', ...wallHeader }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
