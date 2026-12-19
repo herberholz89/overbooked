@@ -117,3 +117,35 @@ describe('in the installed iPhone app, where iOS draws a white clock over the pa
     expect(style).toEqual(expect.objectContaining({ paddingTop: 62, backgroundColor: '#1f3b3a' }));
   });
 });
+
+// iOS tints the area behind the clock with a fixed element found there, or else the page background,
+// which is light on these screens.
+describe('the strip behind the clock', () => {
+  const nav = globalThis.navigator as { standalone?: boolean };
+  afterEach(() => {
+    delete nav.standalone;
+  });
+
+  test.each([
+    ['/add', { uid: 'alice' }],
+    ['/sign-in', null],
+  ])('is a fixed wall-colored bar on %s in the installed iPhone app', async (initialUrl, user) => {
+    nav.standalone = true;
+    mockUseAuth.mockReturnValue({ user, loading: false });
+    await renderRouter(routes, { initialUrl });
+    expect(screen.getByTestId('clock-strip')).toHaveStyle({
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 62,
+      backgroundColor: '#1f3b3a',
+    });
+  });
+
+  test('is absent elsewhere', async () => {
+    mockUseAuth.mockReturnValue({ user: null, loading: false });
+    await renderRouter(routes, { initialUrl: '/sign-in' });
+    expect(screen.queryByTestId('clock-strip')).toBeNull();
+  });
+});

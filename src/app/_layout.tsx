@@ -2,7 +2,7 @@ import { YoungSerif_400Regular } from '@expo-google-fonts/young-serif/400Regular
 import { useFonts } from 'expo-font';
 import { Stack, usePathname } from 'expo-router';
 import { useEffect, type ComponentProps } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, View, type ViewStyle } from 'react-native';
 
 import { useAuth } from '@/features/auth/useAuth';
 import { statusBarHeight, type DisplayWindow } from '@/lib/displayMode';
@@ -20,6 +20,18 @@ const screenOptions = (Platform.OS === 'web' ? { headerStatusBarHeight: WEB_STAT
 
 // navigator.standalone is iOS-only, so it's missing from the DOM types.
 const webWindow = typeof window === 'undefined' ? undefined : (window as unknown as DisplayWindow);
+
+// iOS blurs the area behind the clock and tints it with a fixed element it finds at the top of the
+// page (at least 90% of the width, over 10px tall), or else with the page background. 'fixed' is
+// web-only, so it's missing from the React Native types.
+const clockStrip = {
+  position: 'fixed',
+  top: 0,
+  left: 0,
+  right: 0,
+  zIndex: 1,
+  pointerEvents: 'none',
+} as unknown as ViewStyle;
 
 /** React Navigation's light background, behind every screen but the shelf. */
 const LIGHT = '#f2f2f2';
@@ -47,12 +59,16 @@ export default function RootLayout() {
   }
 
   const signedIn = user !== null;
+  const clockHeight = statusBarHeight(webWindow);
   return (
     // The wall shows behind the clock on every screen; without it, iOS's white clock vanishes on light ones.
     <View
       testID="app-frame"
-      style={{ flex: 1, paddingTop: statusBarHeight(webWindow), backgroundColor: tokens.wall }}
+      style={{ flex: 1, paddingTop: clockHeight, backgroundColor: tokens.wall }}
     >
+      {clockHeight > 0 && (
+        <View testID="clock-strip" style={[clockStrip, { height: clockHeight, backgroundColor: tokens.wall }]} />
+      )}
       {/* The header gives pushed screens a back button. */}
       <Stack screenOptions={screenOptions}>
         <Stack.Protected guard={signedIn}>
