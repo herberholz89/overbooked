@@ -214,15 +214,15 @@ rooms (bundled JSON)
 - Example year with 7 normal books: 700 + 2 × 50 = 800 XP.
 - Notes earn no XP.
 
-**Levels and unlocks (curve decided 2026-12-17):**
-- Each level costs more than the last: going from level n−1 to level n takes **100 · n XP**. Level 2 takes 200, level 3 another 300, level 4 another 400, and so on.
-- Total XP needed to reach level L = 50 · L · (L + 1) − 100 (level 1 at 0 XP):
-  | Level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 15 |
-  |---|---|---|---|---|---|---|---|---|---|---|---|
-  | Total XP | 200 | 500 | 900 | 1,400 | 2,000 | 2,700 | 3,500 | 4,400 | 5,400 | 7,700 | 11,900 |
-- Rough feel: about 2 books per level early on, about 10 books per level around level 10. Example: 800 XP = level 3.
-- Backfilling a whole past year gives a handful of starter unlocks, not everything (e.g. 12 books → level 5; 50 books → level 10).
-- Each level unlocks one decoration (some levels unlock a bookcase, and in Phase 2 a room, instead).
+**Levels and unlocks (curve decided 2026-12-17, capped 2026-12-19; the cap ships with milestone 4):**
+- Going from level n−1 to level n takes **100 · n XP, but never more than 500**. Level 2 takes 200, level 3 another 300, level 4 another 400, and every level from 5 on takes 500 (about 4 books).
+- Total XP needed to reach level L = 50 · L · (L + 1) − 100 up to level 5, then 500 · L − 1,100 (level 1 at 0 XP):
+  | Level | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 14 | 15 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | Total XP | 200 | 500 | 900 | 1,400 | 1,900 | 2,400 | 2,900 | 3,400 | 3,900 | 4,900 | 5,900 | 6,400 |
+- Rough feel: 2–4 books per level at first, then 4–5. At 12 normal books a year: level 5 after one year, then about 3 levels a year. Example: 800 XP = level 3.
+- Backfilling a whole past year gives a handful of starter unlocks (12 books → level 5). A very big one gives most of them (50 books → level 13); accepted with the cap.
+- Each level from 1 to 15 unlocks one decoration. Everyone starts with a bookend (level 1); then fern, cup of tea, cactus, candlestick, mantel clock, trailing plant, pair of foxes, hourglass, book nook, bonsai, sleeping cat, reading lamp, ship in a bottle, globe. More can be added from level 16 (some levels may unlock a bookcase, and in Phase 2 a room, instead).
 - Level comes from totalXp through one pure function (`levelFor` in `src/features/books/xp.ts`), so the curve can be retuned later without touching saved data.
 - Progress bar under the shelf: XP toward the next level, shown as "~N books to go."
 - Removing a book can lower the XP total, but decorations already unlocked are never taken away.
@@ -279,6 +279,8 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-18: Page zoom is off everywhere (`touch-action: pan-x pan-y` on every element), not only on the shelf: an accidental pinch zoomed the whole installed app. Setting it on `html` alone didn't work on iOS, where scrolling areas don't pick it up.
 - 2026-12-18: Milestone 3 done.
 - 2026-12-18: Back from the "Adding …" page will return to the search results instead of the shelf, replacing the "Pick a different book" link, and switching footer screens keeps your place in adding a book. Both planned for milestone 4, with the footer.
+- 2026-12-19: A level never costs more than 500 XP, so rewards keep coming every 4–5 books instead of slowing to 10 or more. Levels 1–5 are unchanged. A 50-book backfill now reaches level 13 instead of 10. Replaces the uncapped curve when milestone 4 ships.
+- 2026-12-19: Fifteen decorations, one per level from 1 to 15. A bookend is free at level 1, so Decor is never empty; it's a single piece, so one can hold up books that start at the shelf's side, and two (one mirrored) make a pair; the globe comes last. Also added: a pair of white foxes, a cactus, a bonsai, a trailing plant and a book nook (a lantern-lit alley in a book-sized box). The trailing plant's leaves hang over the shelf below as drawing only: they take no space and don't catch taps. It stands on a shelf floor, not on a stack.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.
