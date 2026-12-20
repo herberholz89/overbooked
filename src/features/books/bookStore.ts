@@ -48,16 +48,19 @@ function applySwap(batch: WriteBatch, db: Firestore, uid: string, swap?: Swap) {
   else batch.update(ref, { status: 'setAside' });
 }
 
-/** The reader's books, live. Also reports when the server confirms a cached copy. */
+/**
+ * The reader's books, live. Also reports when the server confirms a cached copy, and whether the
+ * list includes a change made on this device that the server hasn't confirmed yet.
+ */
 export function subscribeBooks(
   db: Firestore,
   uid: string,
-  onBooks: (books: Book[], fromCache: boolean) => void,
+  onBooks: (books: Book[], fromCache: boolean, localChange: boolean) => void,
 ): Unsubscribe {
   return onSnapshot(booksCol(db, uid), { includeMetadataChanges: true }, (snap) => {
     const books = snap.docs.map((d) => ({ ...d.data(), id: d.id }) as Book);
     books.sort((a, b) => a.addedAt.localeCompare(b.addedAt));
-    onBooks(books, snap.metadata.fromCache);
+    onBooks(books, snap.metadata.fromCache, snap.metadata.hasPendingWrites);
   });
 }
 

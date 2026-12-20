@@ -7,6 +7,8 @@ import RootLayout from '@/app/_layout';
 import { useAuth } from '@/features/auth/useAuth';
 
 jest.mock('@/features/auth/useAuth', () => ({ useAuth: jest.fn() }));
+jest.mock('@/lib/firebase', () => ({ db: {} }));
+jest.mock('@/features/books/bookStore', () => ({ subscribeBooks: jest.fn(() => () => {}), syncProfileXp: jest.fn() }));
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn() }));
 

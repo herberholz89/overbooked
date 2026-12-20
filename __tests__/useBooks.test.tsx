@@ -1,19 +1,25 @@
-import { act, renderHook } from '@testing-library/react-native';
+import { act, render, renderHook } from '@testing-library/react-native';
+import { Text } from 'react-native';
+
+import { BooksProvider } from '@/features/books/BooksProvider';
 
 import { subscribeBooks, syncProfileXp } from '@/features/books/bookStore';
 import type { Book } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
 
 jest.mock('@/lib/firebase', () => ({ db: { fake: 'db' } }));
-jest.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: { uid: 'alice' }, loading: false }) }));
+let mockUid = 'alice';
+jest.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: { uid: mockUid }, loading: false }) }));
 jest.mock('@/features/books/bookStore', () => ({ subscribeBooks: jest.fn(), syncProfileXp: jest.fn() }));
 
-let emit: (books: Book[], fromCache?: boolean) => void = () => {};
+type OnBooks = (books: Book[], fromCache: boolean, localChange: boolean) => void;
+let emit: (books: Book[], fromCache?: boolean, localChange?: boolean) => void = () => {};
 
 beforeEach(() => {
   jest.clearAllMocks();
-  (subscribeBooks as jest.Mock).mockImplementation((_db, _uid, onBooks: (books: Book[], fromCache: boolean) => void) => {
-    emit = (books, fromCache = false) => onBooks(books, fromCache);
+  mockUid = 'alice';
+  (subscribeBooks as jest.Mock).mockImplementation((_db, _uid, onBooks: OnBooks) => {
+    emit = (books, fromCache = false, localChange = false) => onBooks(books, fromCache, localChange);
     return () => {};
   });
   (syncProfileXp as jest.Mock).mockResolvedValue(undefined);
@@ -38,7 +44,7 @@ const book = (overrides: Partial<Book> = {}): Book => {
 };
 
 test('loading until the first snapshot, then the books', async () => {
-  const { result } = await renderHook(() => useBooks());
+  const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
   expect(result.current.loading).toBe(true);
   expect(subscribeBooks).toHaveBeenCalledWith({ fake: 'db' }, 'alice', expect.any(Function));
   const books = [book()];
@@ -47,7 +53,7 @@ test('loading until the first snapshot, then the books', async () => {
 });
 
 test('readingBook is the book with status reading, or null', async () => {
-  const { result } = await renderHook(() => useBooks());
+  const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
   await act(() => emit([book()]));
   expect(result.current.readingBook).toBeNull();
   const reading = book({ status: 'reading', finishedAt: undefined, year: undefined });
@@ -56,7 +62,7 @@ test('readingBook is the book with status reading, or null', async () => {
 });
 
 test('syncs profile XP when the total changes, not on every snapshot', async () => {
-  await renderHook(() => useBooks());
+  await renderHook(() => useBooks(), { wrapper: BooksProvider });
   const three = [book(), book(), book()];
   await act(() => emit(three));
   expect(syncProfileXp).toHaveBeenCalledTimes(1);
@@ -69,7 +75,7 @@ test('syncs profile XP when the total changes, not on every snapshot', async () 
 
 // Coming back online, the shelf can be confirmed before the books; a stale list must not count as synced.
 test('synced only while the latest snapshot is from the server', async () => {
-  const { result } = await renderHook(() => useBooks());
+  const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
   expect(result.current.synced).toBe(false);
   const books = [book()];
   await act(() => emit(books, true));
@@ -78,4 +84,42 @@ test('synced only while the latest snapshot is from the server', async () => {
   expect(result.current.synced).toBe(true);
   await act(() => emit(books, true));
   expect(result.current.synced).toBe(false);
+});
+
+test('useBooks needs a BooksProvider', async () => {
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  await expect(renderHook(() => useBooks())).rejects.toThrow('useBooks needs a BooksProvider');
+});
+
+test('two screens share one subscription', async () => {
+  const Screen = ({ name }: { name: string }) => <Text>{`${name}: ${useBooks().books.length}`}</Text>;
+  const screen = await render(
+    <BooksProvider>
+      <Screen name="shelf" />
+      <Screen name="decor" />
+    </BooksProvider>,
+  );
+  await act(() => emit([book(), book()]));
+  expect(screen.getByText('shelf: 2')).toBeTruthy();
+  expect(screen.getByText('decor: 2')).toBeTruthy();
+  expect(subscribeBooks).toHaveBeenCalledTimes(1);
+  expect(syncProfileXp).toHaveBeenCalledTimes(1);
+});
+
+test('localChange follows the latest snapshot', async () => {
+  const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
+  expect(result.current.localChange).toBe(false);
+  await act(() => emit([book()], true, true));
+  expect(result.current.localChange).toBe(true);
+  await act(() => emit([book()], false, false));
+  expect(result.current.localChange).toBe(false);
+});
+
+test("forgets the previous reader's books", async () => {
+  const { result, rerender } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
+  await act(() => emit([book()], false, true));
+  expect(result.current.books).toHaveLength(1);
+  mockUid = 'bob';
+  await rerender({});
+  expect(result.current).toEqual(expect.objectContaining({ books: [], loading: true, localChange: false }));
 });

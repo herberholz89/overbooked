@@ -1,0 +1,68 @@
+import { createContext, useEffect, useRef, useState, type PropsWithChildren } from 'react';
+
+import { useAuth } from '@/features/auth/useAuth';
+import { db } from '@/lib/firebase';
+
+import { subscribeBooks, syncProfileXp } from './bookStore';
+import type { Book } from './types';
+import { levelFor, totalXp } from './xp';
+
+export type BooksState = {
+  books: Book[];
+  loading: boolean;
+  readingBook: Book | null;
+  /** The server has confirmed this list, so it's safe to save things worked out from it. False again while offline. */
+  synced: boolean;
+  /** The latest list includes a change made on this device that the server hasn't confirmed yet. */
+  localChange: boolean;
+};
+
+type State = { uid: string | null; books: Book[]; loading: boolean; synced: boolean; localChange: boolean };
+
+const empty = (uid: string | null): State => ({ uid, books: [], loading: true, synced: false, localChange: false });
+
+export const BooksContext = createContext<BooksState | null>(null);
+
+/**
+ * The signed-in reader's books, live, shared by every screen below it (footer screens all stay
+ * mounted, so one subscription each would mean duplicate reads and XP saves). Also keeps the
+ * profile's cached XP and level in step.
+ */
+export function BooksProvider({ children }: PropsWithChildren) {
+  const uid = useAuth().user?.uid ?? null;
+  const [state, setState] = useState<State>(() => empty(uid));
+
+  useEffect(() => {
+    if (!uid) return;
+    return subscribeBooks(db, uid, (books, fromCache, localChange) =>
+      setState({ uid, books, loading: false, synced: !fromCache, localChange }),
+    );
+  }, [uid]);
+
+  // Ignore books left over from a previous reader until the new subscription reports.
+  const current = state.uid === uid ? state : empty(uid);
+  const books = uid ? current.books : [];
+  const loading = uid ? current.loading : false;
+
+  const xp = totalXp(books);
+  const level = levelFor(xp);
+  const latestBooks = useRef(books);
+  useEffect(() => {
+    latestBooks.current = books;
+  });
+
+  useEffect(() => {
+    if (!uid || loading) return;
+    // Not awaited: the write is queued offline and shouldn't hold up the screen.
+    syncProfileXp(db, uid, latestBooks.current).catch((e) => console.error('Saving XP failed', e));
+  }, [uid, loading, xp, level]);
+
+  const value: BooksState = {
+    books,
+    loading,
+    readingBook: books.find((b) => b.status === 'reading') ?? null,
+    synced: uid !== null && current.synced,
+    localChange: uid !== null && current.localChange,
+  };
+  return <BooksContext.Provider value={value}>{children}</BooksContext.Provider>;
+}

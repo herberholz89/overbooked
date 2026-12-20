@@ -32,6 +32,7 @@ const booksState = (books: Book[], overrides: Partial<BooksState> = {}): BooksSt
   loading: false,
   readingBook: books.find((b) => b.status === 'reading') ?? null,
   synced: true,
+  localChange: false,
   ...overrides,
 });
 const item = (bookId: string, offset: number): ShelfItem => ({
