@@ -1,6 +1,6 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
-import AddScreen from '@/app/add';
+import AddScreen from '@/app/(tabs)/add/index';
 import { searchBooks } from '@/features/search/searchBooks';
 
 jest.mock('@/features/search/searchBooks', () => ({

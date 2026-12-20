@@ -21,3 +21,14 @@ const IPHONE_STATUS_BAR = 62;
 export function statusBarHeight(win?: DisplayWindow): number {
   return win?.navigator?.standalone === true ? IPHONE_STATUS_BAR : 0;
 }
+
+/** The home indicator strip on iPhones without a Home button. */
+const IPHONE_HOME_INDICATOR = 34;
+
+/**
+ * Space to leave under the footer. As with the clock, the installed iPhone app reports a bottom
+ * safe-area inset of 0, so without this the footer labels sit on the home indicator.
+ */
+export function homeIndicatorHeight(win?: DisplayWindow): number {
+  return win?.navigator?.standalone === true ? IPHONE_HOME_INDICATOR : 0;
+}

@@ -1,4 +1,4 @@
-import { isStandalone, statusBarHeight } from '@/lib/displayMode';
+import { homeIndicatorHeight, isStandalone, statusBarHeight } from '@/lib/displayMode';
 
 const media = (matches: boolean) => () => ({ matches });
 
@@ -29,5 +29,19 @@ describe('statusBarHeight', () => {
     ['native or server render', undefined],
   ])('is 0 in %s', (_where, win) => {
     expect(statusBarHeight(win)).toBe(0);
+  });
+});
+
+describe('homeIndicatorHeight', () => {
+  test('keeps the footer clear of the home indicator in the installed iPhone app', () => {
+    expect(homeIndicatorHeight({ matchMedia: media(true), navigator: { standalone: true } })).toBe(34);
+  });
+
+  test.each([
+    ['a browser tab', { matchMedia: media(false), navigator: { standalone: false } }],
+    ['an installed app that is not on iOS', { matchMedia: media(true), navigator: {} }],
+    ['native or server render', undefined],
+  ])('is 0 in %s', (_where, win) => {
+    expect(homeIndicatorHeight(win)).toBe(0);
   });
 });

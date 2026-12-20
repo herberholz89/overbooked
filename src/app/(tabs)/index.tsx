@@ -1,9 +1,7 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { signOutUser } from '@/features/auth/authService';
-import { PrimaryButton, TextButton } from '@/features/auth/formParts';
+import { PrimaryButton } from '@/features/auth/formParts';
 import { useAuth } from '@/features/auth/useAuth';
 import { localToday, yearOf } from '@/features/books/bookRules';
 import { save } from '@/features/books/save';
@@ -19,7 +17,6 @@ const PADDING = 12;
 const MAX_WIDTH = 560;
 
 export default function HomeScreen() {
-  const router = useRouter();
   const { user } = useAuth();
   const { width: windowWidth } = useWindowDimensions();
   const booksState = useBooks();
@@ -33,9 +30,7 @@ export default function HomeScreen() {
 
   const { loading, items, overflow, rows, room, booksById } = useShelf(year, booksState);
   const { tokens } = room;
-  const muted = [styles.small, { color: tokens.textMuted }];
   const onWall = { background: tokens.text, color: tokens.wall };
-  const buildTime = process.env.EXPO_PUBLIC_BUILD_TIME ?? 'dev';
 
   return (
     <ScrollView style={{ backgroundColor: tokens.wall }} contentContainerStyle={styles.container}>
@@ -69,13 +64,6 @@ export default function HomeScreen() {
         </View>
       )}
 
-      <PrimaryButton title="Add a book" onPress={() => router.push('/add')} {...onWall} />
-
-      <View style={styles.footer}>
-        <Text style={muted}>Signed in as {user?.displayName ?? user?.email ?? 'unknown'}</Text>
-        <Text style={muted}>Build {buildTime}</Text>
-        <TextButton title="Sign out" onPress={() => void signOutUser()} color={tokens.textMuted} />
-      </View>
     </ScrollView>
   );
 }
@@ -91,6 +79,4 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   message: { marginTop: 12, fontSize: 16, textAlign: 'center' },
-  footer: { marginTop: 24, gap: 4 },
-  small: { fontSize: 12 },
 });

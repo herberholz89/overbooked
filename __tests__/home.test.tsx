@@ -2,8 +2,7 @@ import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-librar
 import { useReducer } from 'react';
 import { StyleSheet } from 'react-native';
 
-import HomeScreen from '@/app/index';
-import { signOutUser } from '@/features/auth/authService';
+import HomeScreen from '@/app/(tabs)/index';
 import type { Book } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
 import { rowsFor } from '@/features/shelf/bookcases';
@@ -13,7 +12,6 @@ import { useShelf } from '@/features/shelf/useShelf';
 import { roomFor } from '@/theme/rooms';
 
 jest.mock('@/lib/firebase', () => ({ db: { fake: 'db' } }));
-jest.mock('@/features/auth/authService', () => ({ signOutUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/features/auth/useAuth', () => ({
   useAuth: () => ({ user: { uid: 'alice', displayName: 'Alice' }, loading: false }),
 }));
@@ -164,20 +162,10 @@ test.each([
   expect(screen.queryByText(EMPTY)).toBeNull();
 });
 
-test('"Add a book" goes to /add', async () => {
+test('no add button, sign out or build line on the shelf', async () => {
   await renderHome();
-  await fireEvent.press(screen.getByRole('button', { name: 'Add a book' }));
-  expect(screen).toHavePathname('/add');
-});
-
-test('shows who is signed in and the build', async () => {
-  await renderHome();
-  expect(screen.getByText('Signed in as Alice')).toBeTruthy();
-  expect(screen.getByText('Build 2026-12-17T10:00:00Z')).toBeTruthy();
-});
-
-test('Sign out signs the reader out', async () => {
-  await renderHome();
-  await fireEvent.press(screen.getByRole('button', { name: 'Sign out' }));
-  expect(signOutUser).toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'Add a book' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+  expect(screen.queryByText(/Signed in as/)).toBeNull();
+  expect(screen.queryByText(/^Build /)).toBeNull();
 });
