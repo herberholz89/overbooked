@@ -26,6 +26,8 @@ export function useShelf(
   items: ShelfItem[];
   overflow: Book[];
   rows: RowSpec[];
+  /** Rows before any added ones: only these are fitted to the screen, so added rows scroll. */
+  caseRowCount: number;
   room: Room;
   booksById: Map<string, Book>;
 } {
@@ -72,5 +74,6 @@ export function useShelf(
     if (ready && changed) saveItems();
   }, [ready, changed, layout, year]);
 
-  return { loading, items, overflow, rows, room: roomFor(shelf?.roomId), booksById };
+  const caseRowCount = rowsFor(shelf?.caseId).length;
+  return { loading, items, overflow, rows, caseRowCount, room: roomFor(shelf?.roomId), booksById };
 }

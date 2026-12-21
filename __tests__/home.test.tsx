@@ -35,7 +35,10 @@ const book = (id: string, overrides: Partial<Book> = {}): Book => ({
   ...overrides,
 });
 
-function withShelf(books: Book[], shelf: { items?: ShelfItem[]; overflow?: Book[]; loading?: boolean } = {}) {
+function withShelf(
+  books: Book[],
+  shelf: { items?: ShelfItem[]; overflow?: Book[]; loading?: boolean; rows?: ReturnType<typeof rowsFor> } = {},
+) {
   (useBooks as jest.Mock).mockReturnValue({
     books,
     loading: false,
@@ -47,13 +50,20 @@ function withShelf(books: Book[], shelf: { items?: ShelfItem[]; overflow?: Book[
     items: [],
     overflow: [],
     rows: rowsFor('oak-classic'),
+    caseRowCount: 4,
     room: roomFor(),
     booksById: new Map(books.map((b) => [b.id, b])),
     ...shelf,
   });
 }
 
-const renderHome = () => renderRouter({ index: HomeScreen, add: () => null }, { initialUrl: '/' });
+const layout = async (width = 378, height = 600) =>
+  fireEvent(screen.getByTestId('bookcase-area'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+const renderHome = async (size?: { width: number; height: number }) => {
+  await renderRouter({ index: HomeScreen, add: () => null }, { initialUrl: '/' });
+  await layout(size?.width, size?.height);
+};
+const normalSpineWidth = (label: string) => StyleSheet.flatten(screen.getByLabelText(label).props.style).width;
 const button = (name: string) => screen.getByRole('button', { name });
 const EMPTY = "Your shelf is empty. Add a book you've finished, or the one you're reading now.";
 
@@ -168,4 +178,42 @@ test('no add button, sign out or build line on the shelf', async () => {
   expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
   expect(screen.queryByText(/Signed in as/)).toBeNull();
   expect(screen.queryByText(/^Build /)).toBeNull();
+});
+
+const piranesi = () =>
+  withShelf([book('p', { title: 'Piranesi', authors: ['Susanna Clarke'] })], {
+    items: [{ id: 'book-p', kind: 'book', bookId: 'p', row: 0, offset: 0 }],
+  });
+
+test('draws no bookcase until it knows how much room there is', async () => {
+  piranesi();
+  await renderRouter({ index: HomeScreen, add: () => null }, { initialUrl: '/' });
+  expect(screen.queryByLabelText('Piranesi, by Susanna Clarke')).toBeNull();
+  await layout();
+  expect(normalSpineWidth('Piranesi, by Susanna Clarke')).toBe(22);
+});
+
+test('the bookcase shrinks to fit a short screen', async () => {
+  piranesi();
+  await renderHome({ width: 351, height: 420 });
+  expect(normalSpineWidth('Piranesi, by Susanna Clarke')).toBe(14);
+});
+
+test('added rows scroll inside the bookcase area', async () => {
+  withShelf([book('p', { title: 'Piranesi', authors: ['Susanna Clarke'] })], {
+    items: [{ id: 'book-p', kind: 'book', bookId: 'p', row: 0, offset: 0 }],
+    rows: rowsFor('oak-classic', 2),
+  });
+  await renderHome();
+  expect(normalSpineWidth('Piranesi, by Susanna Clarke')).toBe(22);
+});
+
+test('shows the streak for the year on screen; the level is lifetime', async () => {
+  withShelf([book('a'), book('b'), book('old', { year: 2025, finishedAt: '2025-05-01' })]);
+  await renderHome();
+  expect(screen.getByLabelText('2 of 3 books toward a streak bonus')).toBeTruthy();
+  expect(screen.getByText('Level 2 · ~2 books to go')).toBeTruthy();
+  await fireEvent.press(button('Previous year'));
+  expect(screen.getByLabelText('1 of 3 books toward a streak bonus')).toBeTruthy();
+  expect(screen.getByText('Level 2 · ~2 books to go')).toBeTruthy();
 });

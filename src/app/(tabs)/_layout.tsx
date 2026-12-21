@@ -60,6 +60,7 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  // Floats over the screen above the footer, so showing it moves nothing.
-  bannerSpot: { position: 'absolute', bottom: '100%', left: 0, right: 0, paddingBottom: 12, alignItems: 'center' },
+  // Floats over the screen above the footer, so showing it moves nothing. High enough to clear the
+  // shelf's streak and level line, which is what the reader wants to see change.
+  bannerSpot: { position: 'absolute', bottom: '100%', left: 0, right: 0, paddingBottom: 64, alignItems: 'center' },
 });

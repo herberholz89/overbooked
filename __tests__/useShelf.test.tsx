@@ -131,3 +131,10 @@ test('uses extra rows from the shelf', async () => {
   await act(() => emit[2026](shelf([], { extraRows: 1 }), false));
   expect(result.current.rows).toHaveLength(5);
 });
+
+test('says how many rows the bookcase itself has, so added rows can scroll', async () => {
+  const { result } = await render(2026, booksState([]));
+  await act(() => emit[2026](shelf([], { extraRows: 2 }), false));
+  expect(result.current.rows).toHaveLength(6);
+  expect(result.current.caseRowCount).toBe(4);
+});

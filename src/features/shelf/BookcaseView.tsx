@@ -13,15 +13,15 @@ export function BookcaseView({
   items,
   booksById,
   tokens,
-  width,
+  unit,
 }: {
   rows: RowSpec[];
   items: ShelfItem[];
   booksById: Map<string, Book>;
   tokens: RoomTokens;
-  width: number;
+  /** Points per grid unit (see bookcaseUnit). */
+  unit: number;
 }) {
-  const unit = Math.floor(width / (rows[0].width + 2));
 
   return (
     <View style={[styles.frame, { padding: unit, paddingBottom: 0, backgroundColor: tokens.caseWoodDark }]}>
