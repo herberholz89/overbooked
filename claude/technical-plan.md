@@ -223,6 +223,24 @@ rooms (bundled JSON)
 - Rough feel: 2–4 books per level at first, then 4–5. At 12 normal books a year: level 5 after one year, then about 3 levels a year. Example: 800 XP = level 3.
 - Backfilling a whole past year gives a handful of starter unlocks (12 books → level 5). A very big one gives most of them (50 books → level 13); accepted with the cap.
 - Each level from 1 to 15 unlocks one decoration. Everyone starts with a bookend (level 1); then fern, cup of tea, cactus, candlestick, mantel clock, trailing plant, pair of foxes, hourglass, book nook, bonsai, sleeping cat, reading lamp, ship in a bottle, globe. More can be added from level 16 (some levels may unlock a bookcase, and in Phase 2 a room, instead).
+- The decorations (sizes in grid units, width × height; every one fits the 5-unit stack footprint and the 12-unit clearance). Each `id` is stored in `unlocks`, so it never changes:
+  | Level | id | Name | Size |
+  |---|---|---|---|
+  | 1 | `bookend` | Bookend | 4 × 6 |
+  | 2 | `potted-fern` | Potted fern | 4 × 6 |
+  | 3 | `tea-cup` | Cup of tea | 3 × 3 |
+  | 4 | `cactus` | Cactus | 3 × 4 |
+  | 5 | `candlestick` | Candlestick | 2 × 6 |
+  | 6 | `mantel-clock` | Mantel clock | 5 × 6 |
+  | 7 | `trailing-plant` | Trailing plant | 4 × 5, leaves hang 4 more |
+  | 8 | `fox-pair` | Pair of foxes | 5 × 3 |
+  | 9 | `hourglass` | Hourglass | 3 × 5 |
+  | 10 | `book-nook` | Book nook | 4 × 9 |
+  | 11 | `bonsai` | Bonsai | 5 × 6 |
+  | 12 | `sleeping-cat` | Sleeping cat | 5 × 3 |
+  | 13 | `reading-lamp` | Reading lamp | 4 × 9 |
+  | 14 | `ship-in-a-bottle` | Ship in a bottle | 5 × 4 |
+  | 15 | `desk-globe` | Desk globe | 5 × 7 |
 - Level comes from totalXp through one pure function (`levelFor` in `src/features/books/xp.ts`), so the curve can be retuned later without touching saved data.
 - Progress bar under the shelf: XP toward the next level, shown as "~N books to go."
 - Removing a book can lower the XP total, but decorations already unlocked are never taken away.
@@ -231,8 +249,8 @@ rooms (bundled JSON)
 1. **Scaffold:** Expo web app, Firebase project, auth, deploy to Hosting, add to home screen on a real iPhone. **Done 2026-12-15.**
 2. **Add books:** search and manual entry → "Add to shelf" as Finished (finish date, format, award XP) or Reading now; swap prompt; Set aside list; `status` and `customTitle` fields. **Done 2026-12-17.**
 3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only. **Done 2026-12-18.**
-4. **Rewards:** level/XP display (escalating curve), 3-book streak counter, reward track showing the next unlock, decoration tray with unlimited copies. Also the footer (Shelf, Add a book, Decor, Profile), a simple Profile screen, the shelf fitted to one screen, and the add-a-book back arrow going one step at a time (see Navigation and screen layout).
-5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. Before adding new item kinds, ship a version that won't save a shelf containing kinds it doesn't know (an older copy of the app left open would delete them), and hold the save when the shelf names a book that isn't loaded yet.
+4. **Rewards:** level/XP display (escalating curve, capped at 500 XP a level), 3-book streak counter, a small banner when a finished book earns something, and the Decor screen showing unlocked decorations and the next one (look only; placing them comes with milestone 5). Also the footer (Shelf, Add a book, Decor, Profile), a simple Profile screen, the shelf fitted to one screen, the add-a-book back arrow going one step at a time (see Navigation and screen layout), and milestone 5's two shelf save guards: a shelf containing item kinds this version doesn't know is never saved, and a save waits while the shelf names a book that isn't loaded yet. **Done 2026-12-20.**
+5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. The save guards it needs before adding new item kinds shipped with milestone 4.
 6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover.
 7. **Polish:** icons, splash screen, offline behavior, empty states.
 
@@ -283,6 +301,10 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-19: Fifteen decorations, one per level from 1 to 15. A bookend is free at level 1, so Decor is never empty; it's a single piece, so one can hold up books that start at the shelf's side, and two (one mirrored) make a pair; the globe comes last. Also added: a pair of white foxes, a cactus, a bonsai, a trailing plant and a book nook (a lantern-lit alley in a book-sized box). The trailing plant's leaves hang over the shelf below as drawing only: they take no space and don't catch taps. It stands on a shelf floor, not on a stack.
 - 2026-12-20: The bookend is a carved wooden bracket (upright with a carved edge, a concave brace, a carved base) instead of a plain metal L, at 4 × 6 units instead of 2 × 5 so its curve shows.
 - 2026-12-20: Leaving Add a book for another footer screen starts it fresh, replacing "switching footer screens keeps your place" (from the owner's phone check: coming back to the last search meant deleting it by hand). Back inside adding a book still keeps the results. The search field gets a clear (×) button.
+- 2026-12-20: Decor shows unlocked decorations and the next one, but placing them waits for milestone 5's dragging. The bookend is simply there from the start, with no banner.
+- 2026-12-20: The celebration is one small banner above the footer, for 6 seconds or until tapped, and only for a book finished on this device, never for books that load or sync in from elsewhere. "~N books to go" counts normal 100 XP books, streak bonuses included. The streak pips follow the year on screen; level and XP are lifetime.
+- 2026-12-20: Milestone 5's two shelf save guards shipped with milestone 4, so every copy of the app people have open has them before any new item kinds exist.
+- 2026-12-20: Milestone 4 done.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

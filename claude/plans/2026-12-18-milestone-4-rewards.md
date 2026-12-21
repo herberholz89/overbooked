@@ -374,8 +374,8 @@ Every footer screen stays mounted, so today's `useBooks()` would subscribe and s
   7. Remove a set-aside or finished book through the emulator UI: XP drops, the fern stays.
   8. The shelf fits with no page scrolling, on both phone sizes.
 - [ ] **Step 4:** With the owner's go-ahead, run `npm run deploy`. Expected: a deploy to `overbooked-1924c` and the Hosting URL.
-- [ ] **Step 5 (manual, on the owner's iPhone):** items 1, 2, 4 and 8 above, plus: existing books give the expected level and decorations on first launch with **no** banner; add a finished book in airplane mode → banner and XP show at once, and after reconnecting `users/{uid}` in the Firebase console has matching `totalXp`, `level` and `unlocks`.
-- [ ] **Step 6:** Update `claude/technical-plan.md`: mark milestone 4 done; move the two save guards from milestone 5 to done; add the decorations table and the decisions above to the decisions log. Update the plan list in `CLAUDE.md`. Commit: `record milestone 4 results`.
+- [x] **Step 5 (manual, on the owner's iPhone):** items 1, 2, 4 and 8 above, plus: existing books give the expected level and decorations on first launch with **no** banner; add a finished book in airplane mode → banner and XP show at once, and after reconnecting `users/{uid}` in the Firebase console has matching `totalXp`, `level` and `unlocks`.
+- [x] **Step 6:** Update `claude/technical-plan.md`: mark milestone 4 done; move the two save guards from milestone 5 to done; add the decorations table and the decisions above to the decisions log. Update the plan list in `CLAUDE.md`. Commit: `record milestone 4 results`.
 
 ---
 
@@ -398,4 +398,6 @@ Every footer screen stays mounted, so today's `useBooks()` would subscribe and s
 
 **Changed after the owner's first look (2026-12-20):** leaving Add a book for another footer screen now starts it fresh instead of keeping the half-added book (`popToTopOnBlur` on the add tab, and the draft cleared on blur). The search field has a clear (×) button. Tests `switching screens keeps the search` and `a half-added book survives switching screens` became `switching screens clears the search` and `leaving Add a book and coming back starts a fresh search`; added `the clear button empties the search and its results`. Checked in the browser pane: back from "Adding …" still shows the results; Shelf and back gives an empty search with no back arrow; × empties the field and the results.
 
-**Not checked yet:** the phone check (Step 5).
+**Phone check (2026-12-20, owner's iPhone):** passed: footer screens, back one step, the swap question, the shelf on one screen, no banner on first launch, and the airplane-mode book with matching `totalXp`, `level` and `unlocks` after reconnecting.
+
+**Milestone 4 done 2026-12-20.**
