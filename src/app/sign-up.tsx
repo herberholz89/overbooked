@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { authErrorMessage } from '@/features/auth/authErrors';
 import { signUp } from '@/features/auth/authService';
-import { Field, formStyles, PrimaryButton } from '@/features/auth/formParts';
+import { Field, formStyles, PrimaryButton, wallButton, wallStyles } from '@/features/auth/formParts';
 
 export default function SignUpScreen() {
   const [name, setName] = useState('');
@@ -35,9 +35,12 @@ export default function SignUpScreen() {
 
   return (
     <View style={formStyles.screen}>
-      <Text style={formStyles.title}>Create an account</Text>
-      <Field label="Name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
+      <Text accessibilityRole="header" style={[formStyles.title, wallStyles.text]}>
+        Create an account
+      </Text>
+      <Field tone="wall" label="Name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
       <Field
+        tone="wall"
         label="Email"
         value={email}
         onChangeText={setEmail}
@@ -47,6 +50,7 @@ export default function SignUpScreen() {
         textContentType="emailAddress"
       />
       <Field
+        tone="wall"
         label="Password"
         value={password}
         onChangeText={setPassword}
@@ -59,12 +63,13 @@ export default function SignUpScreen() {
         title={busy ? 'Creating account…' : 'Create account'}
         onPress={() => void handleSignUp()}
         disabled={busy}
+        {...wallButton}
       />
-      {error && <Text style={formStyles.error}>{error}</Text>}
+      {error && <Text style={[formStyles.error, wallStyles.error]}>{error}</Text>}
       <View style={formStyles.row}>
-        <Text>Already have an account? </Text>
+        <Text style={wallStyles.text}>Already have an account? </Text>
         <Link href="/sign-in">
-          <Text style={{ textDecorationLine: 'underline' }}>Sign in</Text>
+          <Text style={[wallStyles.text, { textDecorationLine: 'underline' }]}>Sign in</Text>
         </Link>
       </View>
     </View>

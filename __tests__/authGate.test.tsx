@@ -113,3 +113,19 @@ describe('in the installed iPhone app, where iOS draws a white clock over the pa
     expect(style).toEqual(expect.objectContaining({ paddingTop: 62, backgroundColor: '#1f3b3a' }));
   });
 });
+
+// The page under the clock strip is the wall too, so iOS's blur under the clock has nothing light to smear.
+test.each([
+  ['/sign-in', 'Sign-in screen'],
+  ['/sign-up', 'Sign-up screen'],
+])('signed out: %s sits on the wall', async (url, text) => {
+  mockUseAuth.mockReturnValue({ user: null, loading: false });
+  await renderRouter(routes, { initialUrl: url });
+  let node = screen.getByText(text).parent;
+  let background: unknown;
+  while (node && background === undefined) {
+    background = StyleSheet.flatten(node.props.style)?.backgroundColor;
+    node = node.parent;
+  }
+  expect(background).toBe('#1f3b3a');
+});

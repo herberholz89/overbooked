@@ -1,10 +1,22 @@
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps } from 'react-native';
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+import { roomFor } from '@/theme/rooms';
+
+const { tokens } = roomFor();
+
+/** `tone="wall"`: drawn for a page on the room's wall (sign-in and sign-up). */
+export function Field({ label, tone, ...props }: TextInputProps & { label: string; tone?: 'wall' }) {
+  const onWall = tone === 'wall';
   return (
     <>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput accessibilityLabel={label} style={styles.input} autoCorrect={false} {...props} />
+      <Text style={[styles.label, onWall && wallStyles.text]}>{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
+        style={[styles.input, onWall && wallStyles.input]}
+        placeholderTextColor={onWall ? tokens.textMuted : undefined}
+        autoCorrect={false}
+        {...props}
+      />
     </>
   );
 }
@@ -51,6 +63,16 @@ export const formStyles = StyleSheet.create({
   notice: { marginTop: 8 },
   row: { flexDirection: 'row', justifyContent: 'center', marginTop: 16 },
 });
+
+/** Colors for a sign-in or sign-up page on the room's wall. */
+export const wallStyles = StyleSheet.create({
+  text: { color: tokens.text },
+  input: { backgroundColor: tokens.wallShade, borderColor: tokens.textMuted, color: tokens.text },
+  error: { color: tokens.error },
+});
+
+/** The main button on the wall: lamplight, with wall-colored text. */
+export const wallButton = { background: tokens.light, color: tokens.wall };
 
 const styles = StyleSheet.create({
   label: { fontSize: 14, marginTop: 8 },

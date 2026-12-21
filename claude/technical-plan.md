@@ -305,6 +305,8 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-20: The celebration is one small banner above the footer, for 6 seconds or until tapped, and only for a book finished on this device, never for books that load or sync in from elsewhere. "~N books to go" counts normal 100 XP books, streak bonuses included. The streak pips follow the year on screen; level and XP are lifetime.
 - 2026-12-20: Milestone 5's two shelf save guards shipped with milestone 4, so every copy of the app people have open has them before any new item kinds exist.
 - 2026-12-20: Milestone 4 done.
+- 2026-12-20: Sign-in and sign-up are drawn on the wall too (light text, wall-shade fields, a lamplight button, errors in the room's new `error` color). On the phone, iOS blurs the area under the clock, which smeared the green strip into the light page. Now every screen before signing in matches the strip.
+- 2026-12-20: The installed app fills a saved password but never offers to save one; Safari does, with the sign-in form as it is. Save the password once by signing in at the site in Safari (or add it in the Passwords app). A real HTML form was tried and dropped: Safari already offered to save without it.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

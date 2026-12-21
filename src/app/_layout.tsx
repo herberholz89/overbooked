@@ -36,8 +36,9 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ title: 'Overbooked', contentStyle: { backgroundColor: tokens.wall } }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="sign-in" />
-          <Stack.Screen name="sign-up" />
+          {/* On the wall too, so iOS's blur under the clock has nothing light to smear. */}
+          <Stack.Screen name="sign-in" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
+          <Stack.Screen name="sign-up" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
         </Stack.Protected>
       </Stack>
     </View>

@@ -51,3 +51,11 @@ test('asks for both fields before calling Firebase', async () => {
   expect(screen.getByText('Type your email and password.')).toBeTruthy();
   expect(signIn).not.toHaveBeenCalled();
 });
+
+test('is drawn in the wall colors: light text, dark fields, a lamplight button', async () => {
+  await renderRouter({ 'sign-in': SignInScreen, 'sign-up': () => null }, { initialUrl: '/sign-in' });
+  expect(screen.getByRole('header', { name: 'Sign in' })).toHaveStyle({ color: '#f4ede0' });
+  expect(screen.getByText('Email')).toHaveStyle({ color: '#f4ede0' });
+  expect(screen.getByLabelText('Email')).toHaveStyle({ backgroundColor: '#16302f', color: '#f4ede0' });
+  expect(screen.getByRole('button', { name: 'Sign in' })).toHaveStyle({ backgroundColor: '#f3d9a4' });
+});

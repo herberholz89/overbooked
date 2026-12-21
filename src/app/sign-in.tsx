@@ -4,7 +4,10 @@ import { Text, View } from 'react-native';
 
 import { authErrorMessage } from '@/features/auth/authErrors';
 import { sendReset, signIn } from '@/features/auth/authService';
-import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
+import { Field, formStyles, PrimaryButton, TextButton, wallButton, wallStyles } from '@/features/auth/formParts';
+import { roomFor } from '@/theme/rooms';
+
+const { tokens } = roomFor();
 
 export default function SignInScreen() {
   const [email, setEmail] = useState('');
@@ -47,8 +50,11 @@ export default function SignInScreen() {
 
   return (
     <View style={formStyles.screen}>
-      <Text style={formStyles.title}>Sign in</Text>
+      <Text accessibilityRole="header" style={[formStyles.title, wallStyles.text]}>
+        Sign in
+      </Text>
       <Field
+        tone="wall"
         label="Email"
         value={email}
         onChangeText={setEmail}
@@ -58,6 +64,7 @@ export default function SignInScreen() {
         textContentType="emailAddress"
       />
       <Field
+        tone="wall"
         label="Password"
         value={password}
         onChangeText={setPassword}
@@ -66,14 +73,19 @@ export default function SignInScreen() {
         textContentType="password"
         onSubmitEditing={() => void handleSignIn()}
       />
-      <PrimaryButton title={busy ? 'Signing in…' : 'Sign in'} onPress={() => void handleSignIn()} disabled={busy} />
-      <TextButton title="Forgot password?" onPress={() => void handleForgot()} />
-      {error && <Text style={formStyles.error}>{error}</Text>}
-      {notice && <Text style={formStyles.notice}>{notice}</Text>}
+      <PrimaryButton
+        title={busy ? 'Signing in…' : 'Sign in'}
+        onPress={() => void handleSignIn()}
+        disabled={busy}
+        {...wallButton}
+      />
+      <TextButton title="Forgot password?" onPress={() => void handleForgot()} color={tokens.text} />
+      {error && <Text style={[formStyles.error, wallStyles.error]}>{error}</Text>}
+      {notice && <Text style={[formStyles.notice, wallStyles.text]}>{notice}</Text>}
       <View style={formStyles.row}>
-        <Text>New here? </Text>
+        <Text style={wallStyles.text}>New here? </Text>
         <Link href="/sign-up">
-          <Text style={{ textDecorationLine: 'underline' }}>Create an account</Text>
+          <Text style={[wallStyles.text, { textDecorationLine: 'underline' }]}>Create an account</Text>
         </Link>
       </View>
     </View>
