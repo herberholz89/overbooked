@@ -11,11 +11,14 @@ import { DEFAULT_ROOM_ID, roomFor, type Room } from '@/theme/rooms';
 import { DEFAULT_CASE_ID, rowsFor } from './bookcases';
 import { reconcileShelf } from './reconcile';
 import { saveShelfItems, subscribeShelf } from './shelfStore';
-import type { RowSpec, Shelf, ShelfItem } from './types';
+import { isKnownItem, type RowSpec, type Shelf, type ShelfItem } from './types';
 
 type Saved = { uid: string; year: number; shelf: Shelf | null; fromCache: boolean };
 
 const NOTHING = { items: [] as ShelfItem[], overflow: [] as Book[] };
+
+/** How long a save waits for a book the saved shelf names but the book list doesn't have yet. */
+export const MISSING_BOOK_WAIT_MS = 5000;
 
 /** One year's shelf, always in line with the reader's books, and saved once both have synced. */
 export function useShelf(
@@ -60,8 +63,27 @@ export function useShelf(
     [loading, shelf, rows, books, year, isThisYear, readingBook],
   );
 
+  // A shelf saved by a newer version may hold kinds this one can't draw; saving would delete them.
+  const savedItems: { kind: string; bookId?: string }[] = shelf?.items ?? [];
+  const holdsUnknown = savedItems.some((i) => !isKnownItem(i));
+  // A saved item naming a book that isn't loaded may be a book still on its way, so wait a little
+  // before saving without it. If it never comes, it was removed, and the save goes ahead.
+  const missingKey = savedItems
+    .filter((i) => isKnownItem(i) && !booksById.has(i.bookId))
+    .map((i) => i.bookId)
+    .sort()
+    .join(',');
+  const waitFor = uid && missingKey ? `${uid}/${year}/${missingKey}` : null;
+  const [waited, setWaited] = useState<string | null>(null);
+  useEffect(() => {
+    if (!waitFor) return;
+    const timer = setTimeout(() => setWaited(waitFor), MISSING_BOOK_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [waitFor]);
+  const missingSettled = !waitFor || waited === waitFor;
+
   // Saving from a half-loaded cache could overwrite a good layout, so both must come from the server.
-  const ready = !loading && synced && current?.fromCache === false;
+  const ready = !loading && synced && current?.fromCache === false && !holdsUnknown && missingSettled;
   const layout = JSON.stringify(items);
   const changed = layout !== JSON.stringify(shelf?.items ?? []);
 
