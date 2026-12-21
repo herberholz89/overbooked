@@ -281,6 +281,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-18: Back from the "Adding …" page will return to the search results instead of the shelf, replacing the "Pick a different book" link, and switching footer screens keeps your place in adding a book. Both planned for milestone 4, with the footer.
 - 2026-12-19: A level never costs more than 500 XP, so rewards keep coming every 4–5 books instead of slowing to 10 or more. Levels 1–5 are unchanged. A 50-book backfill now reaches level 13 instead of 10. Replaces the uncapped curve when milestone 4 ships.
 - 2026-12-19: Fifteen decorations, one per level from 1 to 15. A bookend is free at level 1, so Decor is never empty; it's a single piece, so one can hold up books that start at the shelf's side, and two (one mirrored) make a pair; the globe comes last. Also added: a pair of white foxes, a cactus, a bonsai, a trailing plant and a book nook (a lantern-lit alley in a book-sized box). The trailing plant's leaves hang over the shelf below as drawing only: they take no space and don't catch taps. It stands on a shelf floor, not on a stack.
+- 2026-12-20: The bookend is a carved wooden bracket (upright with a carved edge, a concave brace, a carved base) instead of a plain metal L, at 4 × 6 units instead of 2 × 5 so its curve shows.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

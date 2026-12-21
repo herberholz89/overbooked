@@ -237,7 +237,7 @@ Every footer screen stays mounted, so today's `useBooks()` would subscribe and s
   ```
   | Level | id | Name | Units (w × h) |
   |---|---|---|---|
-  | 1 | `bookend` | Bookend | 2 × 5 |
+  | 1 | `bookend` | Bookend | 4 × 6 |
   | 2 | `potted-fern` | Potted fern | 4 × 6 |
   | 3 | `tea-cup` | Cup of tea | 3 × 3 |
   | 4 | `cactus` | Cactus | 3 × 4 |
@@ -259,7 +259,7 @@ Every footer screen stays mounted, so today's `useBooks()` would subscribe and s
 
   **Fox pair art**, from the owner's photo of two small ceramic foxes: both white and round-bodied, seen from the side and facing each other with noses almost touching, tails curving up at the outer edges. Red inner ears, closed eyes drawn as small dark arcs, two whisker strokes each. The left fox has a small red square seal on its body (outline and a few marks, no readable lettering); the right one has a pale straw-colored sprig of rice over two green leaves. Leave out the red cords. At 8pt per unit (40 × 24pt) the two outlines, red ears and closed eyes must still read.
 
-  **Bookend art:** one L-shaped bookend in dark brass or iron, its upright on the left with the books to its left, because books fill a shelf from the left and a single bookend goes at their right end. Simple enough to look right mirrored.
+  **Bookend art:** a carved wooden bracket (changed 2026-12-20 from a plain dark-metal L, after the owner's photo): an upright with a scalloped, diamond-carved edge, a small ogee step under its cap, a concave brace sweeping down to a foot with a recessed panel, and a scallop-carved base. Its upright is on the left with the books to its left, because books fill a shelf from the left and a single bookend goes at their right end; mirrored, it matches the photo. 4 × 6 so the curve reads (it was 2 × 5).
 - Changes: `syncProfileXp` also writes `unlocks: arrayUnion(...unlockedIds(level))`, which always includes `bookend`. `subscribeUnlocks(db, uid, onUnlocks: (ids: string[]) => void): Unsubscribe` reads `users/{uid}`; a missing doc or field gives `[]`.
 
 - [ ] **Step 1: Write the failing unit tests:**

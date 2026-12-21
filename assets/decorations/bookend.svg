@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 50"><path d="M2 50V6Q2 2 6 2h4Q18 2 18 14V50z" fill="#4b4540"/><path d="M2 50V6Q2 2 6 2h1V50z" fill="#6a625a"/><rect x="0" y="46" width="20" height="4" fill="#3a3530"/><circle cx="11" cy="16" r="3" fill="#8a7d6c"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 60">
+  <!-- Carved wooden bracket. Its upright is on the left, against the books; the brace sweeps right. -->
+  <!-- Brace: a small ogee step under the cap, then a concave sweep that flattens into a foot -->
+  <path d="M8 4h4.5q1.5 0 1.5 1.5v1.5q0 2 2 3.5q1.2 1 1.2 3C17.2 30 23 44 35 49.5q2.2 1 2.2 3V55H8z" fill="#8f6c49"/>
+  <!-- Lit edge following the sweep -->
+  <path d="M17.2 13.5C17.2 30 23 44 35 49.5" fill="none" stroke="#b08b63" stroke-width="1.1"/>
+  <!-- Recessed panel, following the same curve inside -->
+  <path d="M11.5 16C11.5 31 16 42 26.5 49.5H11.5z" fill="#6c4e33"/>
+  <path d="M11.5 49.5V16C11.5 31 16 42 26.5 49.5" fill="none" stroke="#523b26" stroke-width="0.9"/>
+  <path d="M11.5 49.5H26.5" fill="none" stroke="#a5825b" stroke-width="0.7"/>
+  <!-- Upright, with a carved scallop edge facing the books -->
+  <rect x="0" y="2" width="8" height="53" fill="#7f5f3d"/>
+  <rect x="0" y="2" width="8" height="1" fill="#a07c55"/>
+  <rect x="7.4" y="3" width="0.6" height="52" fill="#6a4e33"/>
+  <path d="M1.2 5q3 2 0 4q3 2 0 4q3 2 0 4q3 2 0 4q3 2 0 4q3 2 0 4q3 2 0 4q3 2 0 4q3 2 0 4q3 2 0 4q3 2 0 4q3 2 0 4" fill="none" stroke="#523b26" stroke-width="0.9"/>
+  <g fill="#523b26">
+    <path d="M5.3 6l1 1.6-1 1.6-1-1.6z"/><path d="M5.3 14l1 1.6-1 1.6-1-1.6z"/><path d="M5.3 22l1 1.6-1 1.6-1-1.6z"/>
+    <path d="M5.3 30l1 1.6-1 1.6-1-1.6z"/><path d="M5.3 38l1 1.6-1 1.6-1-1.6z"/><path d="M5.3 46l1 1.6-1 1.6-1-1.6z"/>
+  </g>
+  <!-- Base plate with carved scallops -->
+  <rect x="0" y="54" width="40" height="6" rx="0.6" fill="#7a5a3c"/>
+  <rect x="0" y="54" width="40" height="1" fill="#97744f"/>
+  <path d="M2 59q2-3.5 4 0q2-3.5 4 0q2-3.5 4 0q2-3.5 4 0q2-3.5 4 0q2-3.5 4 0q2-3.5 4 0q2-3.5 4 0q2-3.5 4 0" fill="none" stroke="#523b26" stroke-width="0.9"/>
+</svg>

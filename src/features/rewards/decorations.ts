@@ -27,7 +27,7 @@ const d = (
 
 // One per level. An id is permanent once shipped: it's stored in users/{uid}.unlocks.
 export const DECORATIONS: Decoration[] = [
-  d(1, 'bookend', 'Bookend', 2, 5, require('../../../assets/decorations/bookend.svg')),
+  d(1, 'bookend', 'Bookend', 4, 6, require('../../../assets/decorations/bookend.svg')),
   d(2, 'potted-fern', 'Potted fern', 4, 6, require('../../../assets/decorations/potted-fern.svg')),
   d(3, 'tea-cup', 'Cup of tea', 3, 3, require('../../../assets/decorations/tea-cup.svg')),
   d(4, 'cactus', 'Cactus', 3, 4, require('../../../assets/decorations/cactus.svg')),
