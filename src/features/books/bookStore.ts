@@ -1,4 +1,5 @@
 import {
+  arrayUnion,
   collection,
   doc,
   onSnapshot,
@@ -8,6 +9,8 @@ import {
   type Unsubscribe,
   type WriteBatch,
 } from 'firebase/firestore';
+
+import { unlockedIds } from '@/features/rewards/decorations';
 
 import { spineFor, yearOf } from './bookRules';
 import type { Book, BookCandidate, BookFormat, Swap } from './types';
@@ -107,8 +110,12 @@ export async function removeBook(db: Firestore, uid: string, bookId: string): Pr
   await batch.commit();
 }
 
-/** Caches total XP and level on users/{uid}; leaves every other profile field alone. */
+/**
+ * Caches total XP and level on users/{uid} and adds what that level unlocks. Unlocks are only ever
+ * added, so a lower level never takes a decoration away. Leaves every other profile field alone.
+ */
 export async function syncProfileXp(db: Firestore, uid: string, books: Book[]): Promise<void> {
   const xp = totalXp(books);
-  await setDoc(doc(db, 'users', uid), { totalXp: xp, level: levelFor(xp) }, { merge: true });
+  const level = levelFor(xp);
+  await setDoc(doc(db, 'users', uid), { totalXp: xp, level, unlocks: arrayUnion(...unlockedIds(level)) }, { merge: true });
 }

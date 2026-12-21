@@ -1,5 +1,5 @@
 import type { Book } from '@/features/books/types';
-import { bookXp, levelFor, streakBonus, totalXp } from '@/features/books/xp';
+import { booksToNextLevel, bookXp, levelFor, levelProgress, streakBonus, streakPips, totalXp } from '@/features/books/xp';
 
 let n = 0;
 function book(overrides: Partial<Book> = {}): Book {
@@ -58,7 +58,8 @@ describe('totalXp', () => {
   });
 });
 
-// Going from level n−1 to n costs 100·n XP, so level L starts at 50·L·(L+1) − 100.
+// Going from level n−1 to n costs 100·n XP, but never more than 500: level L starts at
+// 50·L·(L+1) − 100 up to level 5, then 500·L − 1100.
 test.each([
   [0, 1],
   [199, 1],
@@ -69,14 +70,51 @@ test.each([
   [899, 3],
   [900, 4],
   [1400, 5],
-  [2000, 6],
-  [2700, 7],
-  [3500, 8],
-  [4400, 9],
-  [5399, 9],
-  [5400, 10],
-  [7700, 12],
-  [11900, 15],
+  [1899, 5],
+  [1900, 6],
+  [2400, 7],
+  [2900, 8],
+  [3400, 9],
+  [3899, 9],
+  [3900, 10],
+  [4400, 11],
+  [4900, 12],
+  [5400, 13],
+  [5899, 13],
+  [5900, 14],
+  [6400, 15],
 ])('levelFor(%i) → %i', (xp, level) => {
   expect(levelFor(xp)).toBe(level);
+});
+
+test.each([
+  [0, { level: 1, earned: 0, needed: 200 }],
+  [200, { level: 2, earned: 0, needed: 300 }],
+  [450, { level: 2, earned: 250, needed: 300 }],
+  [800, { level: 3, earned: 300, needed: 400 }],
+  [1400, { level: 5, earned: 0, needed: 500 }],
+  [2000, { level: 6, earned: 100, needed: 500 }],
+])('levelProgress(%i)', (xp, progress) => {
+  expect(levelProgress(xp)).toEqual(progress);
+});
+
+test.each([
+  [0, 0, 2],
+  [200, 2, 3],
+  [800, 7, 1],
+  [450, 0, 1],
+  [350, 3, 2],
+  [1400, 12, 5],
+])('booksToNextLevel(%i XP, %i this year) → %i', (xp, finishedThisYear, books) => {
+  expect(booksToNextLevel(xp, finishedThisYear)).toBe(books);
+});
+
+test.each([
+  [0, 0],
+  [1, 1],
+  [2, 2],
+  [3, 0],
+  [7, 1],
+])('streakPips(%i) → %i', (count, pips) => {
+  expect(streakPips(count)).toBe(pips);
 });

@@ -27,13 +27,44 @@ export function totalXp(books: Book[]): number {
   return bookTotal + streakTotal;
 }
 
-/** XP needed to reach a level: going from level n−1 to n costs 100·n, so level L starts at 50·L·(L+1) − 100. */
+/** No level costs more than this, so rewards keep coming every 4–5 books. */
+const LEVEL_COST_CAP = 500;
+
+/**
+ * XP needed to reach a level. Going from level n−1 to n costs min(100·n, 500): level L starts at
+ * 50·L·(L+1) − 100 up to level 5, then 500·L − 1100.
+ */
 function levelStart(level: number): number {
-  return 50 * level * (level + 1) - 100;
+  let xp = 0;
+  for (let n = 2; n <= level; n++) xp += Math.min(100 * n, LEVEL_COST_CAP);
+  return xp;
 }
 
 export function levelFor(xp: number): number {
   let level = 1;
   while (levelStart(level + 1) <= xp) level += 1;
   return level;
+}
+
+/** XP into the current level, and that level's full cost. */
+export function levelProgress(xp: number): { level: number; earned: number; needed: number } {
+  const level = levelFor(xp);
+  const start = levelStart(level);
+  return { level, earned: xp - start, needed: levelStart(level + 1) - start };
+}
+
+/**
+ * Roughly how many more books reach the next level: normal 100 XP books finished this year,
+ * counting any streak bonus they'd earn along the way. Always at least 1.
+ */
+export function booksToNextLevel(xp: number, finishedThisYear: number): number {
+  const left = levelStart(levelFor(xp) + 1) - xp;
+  let n = 1;
+  while (BASE_XP * n + streakBonus(finishedThisYear + n) - streakBonus(finishedThisYear) < left) n += 1;
+  return n;
+}
+
+/** Filled pips of the 3-book streak counter: books finished since the last bonus this year. */
+export function streakPips(finishedInYear: number): 0 | 1 | 2 {
+  return (finishedInYear % STREAK_SIZE) as 0 | 1 | 2;
 }

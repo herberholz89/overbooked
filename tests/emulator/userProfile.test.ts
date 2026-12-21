@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { doc, getDoc, setDoc, type Firestore } from 'firebase/firestore';
 import { join } from 'path';
 
-import { ensureUserProfile } from '@/features/profile/userProfile';
+import { ensureUserProfile, subscribeUnlocks } from '@/features/profile/userProfile';
 
 let env: RulesTestEnvironment;
 
@@ -35,3 +35,20 @@ test('does not overwrite an existing profile', async () => {
   const snap = await getDoc(doc(db, 'users/alice'));
   expect(snap.data()).toEqual(existing);
 });
+
+test('subscribeUnlocks gives [] with no profile, then the ids', async () => {
+  const db = aliceDb();
+  const seen: string[][] = [];
+  const unsubscribe = subscribeUnlocks(db, 'alice', (ids) => seen.push(ids));
+  await waitFor(() => seen.length >= 1);
+  expect(seen[0]).toEqual([]);
+  await setDoc(doc(db, 'users/alice'), { displayName: 'Alice', totalXp: 200, level: 2, unlocks: ['bookend', 'potted-fern'] });
+  await waitFor(() => seen.some((ids) => ids.length === 2));
+  expect(seen.at(-1)).toEqual(['bookend', 'potted-fern']);
+  unsubscribe();
+});
+
+async function waitFor(check: () => boolean) {
+  for (let i = 0; i < 100 && !check(); i++) await new Promise((r) => setTimeout(r, 20));
+  expect(check()).toBe(true);
+}

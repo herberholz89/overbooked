@@ -137,26 +137,44 @@ test('removes a book', async () => {
   expect(await allBooks(db)).toEqual([]);
 });
 
-test('syncs XP and level to the profile without touching unlocks', async () => {
+const finishedBook = (id: string): Book => ({
+  id,
+  title: id,
+  authors: [],
+  source: 'manual',
+  format: 'print',
+  status: 'finished',
+  spine: 'normal',
+  finishedAt: '2026-03-01',
+  year: 2026,
+  addedAt: '2026-03-01T00:00:00.000Z',
+});
+
+test('syncs XP and level, adding unlocks and keeping one it does not know', async () => {
   const db = aliceDb();
   await setDoc(doc(db, 'users/alice'), { displayName: 'A', totalXp: 0, level: 1, unlocks: ['plant-s'] });
-  const finished = (id: string): Book => ({
-    id,
-    title: id,
-    authors: [],
-    source: 'manual',
-    format: 'print',
-    status: 'finished',
-    spine: 'normal',
-    finishedAt: '2026-03-01',
-    year: 2026,
-    addedAt: '2026-03-01T00:00:00.000Z',
-  });
-  await syncProfileXp(db, 'alice', [finished('a'), finished('b'), finished('c')]);
+  await syncProfileXp(db, 'alice', [finishedBook('a'), finishedBook('b'), finishedBook('c')]);
   expect((await getDoc(doc(db, 'users/alice'))).data()).toEqual({
     displayName: 'A',
     totalXp: 350,
     level: 2,
-    unlocks: ['plant-s'],
+    unlocks: ['plant-s', 'bookend', 'potted-fern'],
   });
+});
+
+test('syncProfileXp unlocks up to the current level', async () => {
+  const db = aliceDb();
+  await syncProfileXp(db, 'alice', ['a', 'b', 'c', 'd', 'e'].map(finishedBook));
+  expect((await getDoc(doc(db, 'users/alice'))).data()).toEqual(
+    expect.objectContaining({ totalXp: 550, level: 3, unlocks: ['bookend', 'potted-fern', 'tea-cup'] }),
+  );
+});
+
+test('unlocks survive a lower level', async () => {
+  const db = aliceDb();
+  await syncProfileXp(db, 'alice', ['a', 'b', 'c', 'd', 'e'].map(finishedBook));
+  await syncProfileXp(db, 'alice', []);
+  expect((await getDoc(doc(db, 'users/alice'))).data()).toEqual(
+    expect.objectContaining({ totalXp: 0, level: 1, unlocks: ['bookend', 'potted-fern', 'tea-cup'] }),
+  );
 });
