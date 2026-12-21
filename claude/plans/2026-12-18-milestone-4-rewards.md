@@ -380,4 +380,18 @@ Every footer screen stays mounted, so today's `useBooks()` would subscribe and s
 ---
 
 ## Milestone 4 results
-*(Filled in during Task 8.)*
+**Checks (2026-12-20):** `npm test` 408/408, typecheck and lint clean; emulator suite 25/25; `npm run build:web` writes `dist/add/confirm.html`, `dist/decor.html` and `dist/profile.html`.
+
+**Whole-branch review:** fresh reviewer; one Important finding, fixed: when the phone had an unconfirmed book of its own, books synced in from another device at the same moment were announced as earned here. The book list now reports which books have unconfirmed writes, and only those count. Also fixed: the 5-second wait for a missing book now starts only once the shelf and books come from the server, so time offline doesn't use it up. Deferred: re-earning a lost level says "Level N" again; footer icons hard-code their cream stroke; the swap page shows only its header if the reading book is removed elsewhere while it's open; a Home-button iPhone loses about 76pt to the fixed insets.
+
+**Simulator (iPhone 17, iOS 27.3, installed from `localhost:8081`, emulators running):**
+1. Shelf, Add a book, Decor and Profile: wall behind the clock, footer labels clear of the home indicator, no strip at the bottom. Pass.
+2. Search "dune", scroll, pick, header arrow: same results at the same position. Same with a swipe from the left edge, and for hand entry (the typed title stays). Pass.
+3. Pick a book, tap Shelf, tap Add a book: still on "Adding Dune". Pass.
+4. Swap question: Cancel goes back to "Adding Beloved"; I finished it finishes Dune (spine out), stands Beloved face out, and shows "+150 XP · Level 4 · Cactus unlocked". Pass.
+5. Swipe back on the shelf after adding: stays on the shelf, one copy of the book. After adding, Add a book starts fresh. Pass.
+6. New account (checked in the browser pane; the simulator's keyboard kept mixing the sign-up fields when driven by the tools): nothing from the previous reader, no banner, the bookend in Decor with the fern next. 1st book "+100 XP"; 2nd "+100 XP · Level 2 · Potted fern unlocked"; 3rd "+150 XP · 3-book streak!", pips reset. Decor: bookend and fern, cup of tea next. Pass.
+7. Removing two books in the emulator drops level 4 to 3; the cactus stays in Yours and Next becomes the candlestick. Pass.
+8. Fits with no page scrolling on the iPhone 17 (unit 11). At iPhone SE size (375×667, browser pane) the bookcase shrinks to fit (unit 9) with titles readable; with two added rows only the bookcase scrolls. Pass. The banner was moved up to clear the streak line after the first look.
+
+**Not checked yet:** deploy (needs the owner's go-ahead) and the phone check (Step 5).
