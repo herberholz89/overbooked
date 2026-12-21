@@ -1,6 +1,8 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
-import AddScreen from '@/app/add';
+import AddLayout from '@/app/(tabs)/add/_layout';
+import ConfirmScreen from '@/app/(tabs)/add/confirm';
+import AddScreen from '@/app/(tabs)/add/index';
 import { searchBooks } from '@/features/search/searchBooks';
 
 jest.mock('@/features/search/searchBooks', () => ({
@@ -14,6 +16,12 @@ jest.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: { uid: 'al
 jest.mock('@/lib/firebase', () => ({ db: {} }));
 
 const mockSearch = searchBooks as jest.Mock;
+const addRoutes = {
+  'add/_layout': AddLayout,
+  'add/index': AddScreen,
+  'add/confirm': ConfirmScreen,
+  index: () => null,
+};
 const { SEARCH_UNAVAILABLE } = jest.requireActual('@/features/search/searchBooks');
 
 const dune = { title: 'Dune', authors: ['Frank Herbert'], source: 'google', sourceId: 'g1' };
@@ -21,7 +29,7 @@ const dune = { title: 'Dune', authors: ['Frank Herbert'], source: 'google', sour
 beforeEach(() => jest.clearAllMocks());
 
 async function searchFor(text: string) {
-  await renderRouter({ add: AddScreen, index: () => null }, { initialUrl: '/add' });
+  await renderRouter(addRoutes, { initialUrl: '/add' });
   await fireEvent.changeText(screen.getByLabelText('Search by title or author'), text);
   await fireEvent.press(screen.getByRole('button', { name: 'Search' }));
 }
@@ -35,7 +43,7 @@ test('searches when the reader submits', async () => {
 });
 
 test('does not search on every keystroke', async () => {
-  await renderRouter({ add: AddScreen, index: () => null }, { initialUrl: '/add' });
+  await renderRouter(addRoutes, { initialUrl: '/add' });
   await fireEvent.changeText(screen.getByLabelText('Search by title or author'), 'du');
   await fireEvent.changeText(screen.getByLabelText('Search by title or author'), 'dune');
   expect(mockSearch).not.toHaveBeenCalled();
@@ -62,7 +70,7 @@ test('picking a result opens the confirmation', async () => {
 });
 
 test('"Enter it by hand" shows the manual form', async () => {
-  await renderRouter({ add: AddScreen, index: () => null }, { initialUrl: '/add' });
+  await renderRouter(addRoutes, { initialUrl: '/add' });
   await fireEvent.press(screen.getByRole('button', { name: 'Enter it by hand' }));
   expect(screen.getByLabelText('Title')).toBeTruthy();
 });
@@ -88,7 +96,10 @@ test('results show their covers, with a blank one when there is none or it fails
 test('the picked book shows its cover before it is added', async () => {
   mockSearch.mockResolvedValue([{ ...dune, coverUrl }]);
   await searchFor('dune');
-  await fireEvent.press(await screen.findByText('Dune'));
+  await screen.findByText('Dune');
+  expect(coverSources()).toHaveLength(1);
+  await fireEvent.press(screen.getByText('Dune'));
   expect(screen.getByText('Adding Dune')).toBeTruthy();
-  expect(coverSources()).toEqual([expect.stringContaining(coverUrl)]);
+  // The results stay underneath, so the confirmation adds a second copy of the cover.
+  expect(coverSources()).toEqual([expect.stringContaining(coverUrl), expect.stringContaining(coverUrl)]);
 });

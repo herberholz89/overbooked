@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BookCover } from '@/components/BookCover';
 import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
-import { AddToShelf } from '@/features/books/AddToShelf';
+import { useAddBookDraft } from '@/features/books/AddBookDraft';
 import { ManualEntryForm } from '@/features/books/ManualEntryForm';
 import { SetAsideList } from '@/features/books/SetAsideList';
 import type { BookCandidate } from '@/features/books/types';
@@ -40,12 +40,18 @@ function ResultRow({ book, onPress }: { book: BookCandidate; onPress: () => void
 }
 
 export default function AddScreen() {
+  // A new session after each added book starts the search over.
+  const { session } = useAddBookDraft();
+  return <SearchPage key={session} />;
+}
+
+function SearchPage() {
   const router = useRouter();
-  const { books, loading: booksLoading, readingBook } = useBooks();
+  const { pick } = useAddBookDraft();
+  const { books, readingBook } = useBooks();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState<SearchState>({ kind: 'idle' });
   const [manual, setManual] = useState(false);
-  const [picked, setPicked] = useState<BookCandidate | null>(null);
   const latestSearch = useRef(0);
 
   async function runSearch() {
@@ -62,29 +68,40 @@ export default function AddScreen() {
     }
   }
 
-  if (picked) {
-    return (
-      <ScrollView>
-        <AddToShelf
-          candidate={picked}
-          readingBook={readingBook}
-          booksLoading={booksLoading}
-          onDone={() => router.dismissTo('/')}
-          onCancel={() => setPicked(null)}
-        />
-      </ScrollView>
-    );
+  function clearSearch() {
+    latestSearch.current += 1; // a search still running won't fill the list back in
+    setQuery('');
+    setSearch({ kind: 'idle' });
+  }
+
+  function choose(candidate: BookCandidate) {
+    pick(candidate);
+    router.push('/add/confirm');
   }
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Field
-        label="Search by title or author"
-        value={query}
-        onChangeText={setQuery}
-        returnKeyType="search"
-        onSubmitEditing={() => void runSearch()}
-      />
+      <View>
+        <Field
+          label="Search by title or author"
+          value={query}
+          onChangeText={setQuery}
+          returnKeyType="search"
+          onSubmitEditing={() => void runSearch()}
+          style={styles.searchInput}
+        />
+        {query !== '' && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
+            onPress={clearSearch}
+            hitSlop={8}
+            style={styles.clear}
+          >
+            <Text style={styles.clearMark}>×</Text>
+          </Pressable>
+        )}
+      </View>
       <PrimaryButton
         title={search.kind === 'searching' ? 'Searching…' : 'Search'}
         onPress={() => void runSearch()}
@@ -97,13 +114,13 @@ export default function AddScreen() {
       )}
       {search.kind === 'results' &&
         search.results.map((book, i) => (
-          <ResultRow key={`${book.source}-${book.sourceId ?? i}`} book={book} onPress={() => setPicked(book)} />
+          <ResultRow key={`${book.source}-${book.sourceId ?? i}`} book={book} onPress={() => choose(book)} />
         ))}
 
       {manual ? (
         <View style={styles.section}>
           <Text style={styles.heading}>Enter it by hand</Text>
-          <ManualEntryForm onSubmit={setPicked} />
+          <ManualEntryForm onSubmit={choose} />
         </View>
       ) : (
         <TextButton title="Enter it by hand" onPress={() => setManual(true)} />
@@ -117,6 +134,20 @@ export default function AddScreen() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
   section: { marginTop: 16 },
+  searchInput: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, paddingRight: 44, fontSize: 16 },
+  // Sits inside the field's right end, level with the text.
+  clear: {
+    position: 'absolute',
+    right: 6,
+    bottom: 6,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#d9d9d9',
+  },
+  clearMark: { fontSize: 20, lineHeight: 22, color: '#333' },
   heading: { fontSize: 18, fontWeight: '600' },
   result: {
     flexDirection: 'row',

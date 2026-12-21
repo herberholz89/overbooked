@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BookCover } from '@/components/BookCover';
 import { DateField } from '@/components/DateField';
-import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
+import { Field, formStyles, PrimaryButton } from '@/features/auth/formParts';
 import { useAuth } from '@/features/auth/useAuth';
 import { GeneratedCover } from '@/features/shelf/GeneratedCover';
 import { db } from '@/lib/firebase';
@@ -11,9 +11,9 @@ import { roomFor } from '@/theme/rooms';
 
 import { checkFinishDate, localToday } from './bookRules';
 import { addFinishedBook, addReadingBook } from './bookStore';
+import type { ReadingChoice } from './AddBookDraft';
 import { save } from './save';
-import { SwapPrompt } from './SwapPrompt';
-import type { Book, BookCandidate, BookFormat, Swap } from './types';
+import type { Book, BookCandidate, BookFormat } from './types';
 
 type Choice = 'finished' | 'reading';
 
@@ -49,14 +49,15 @@ export function AddToShelf({
   readingBook,
   booksLoading,
   onDone,
-  onCancel,
+  onAskSwap,
 }: {
   candidate: BookCandidate;
   readingBook: Book | null;
   /** True until the reader's books have loaded, when readingBook can't be trusted yet. */
   booksLoading: boolean;
   onDone: () => void;
-  onCancel: () => void;
+  /** Another book is being read: ask about it on its own page before starting this one. */
+  onAskSwap: (choice: ReadingChoice) => void;
 }) {
   const uid = useAuth().user?.uid;
   const today = localToday(new Date());
@@ -65,7 +66,6 @@ export function AddToShelf({
   const [finishedAt, setFinishedAt] = useState(today);
   const [pages, setPages] = useState(candidate.pageCount ? String(candidate.pageCount) : '');
   const [error, setError] = useState<string | null>(null);
-  const [asking, setAsking] = useState(false);
   // A second tap can land before the screen closes; save only once.
   const saved = useRef(false);
 
@@ -86,14 +86,6 @@ export function AddToShelf({
     if (!/^[1-9]\d*$/.test(text)) return { ok: false };
     const typed = Number(text);
     return typed === candidate.pageCount ? { ok: true } : { ok: true, pageCount: typed };
-  }
-
-  function startReading(swap?: Swap) {
-    if (!uid) return;
-    const parsed = readPages();
-    if (!parsed.ok) return;
-    const opts = { format, ...(parsed.pageCount && { pageCount: parsed.pageCount }) };
-    finish(() => addReadingBook(db, uid, toSave, opts, swap));
   }
 
   function submit() {
@@ -119,23 +111,10 @@ export function AddToShelf({
       return;
     }
     if (readingBook) {
-      setAsking(true);
+      onAskSwap({ candidate: toSave, format, ...pageOpt });
       return;
     }
-    startReading(undefined);
-  }
-
-  if (asking && readingBook) {
-    return (
-      <View style={styles.container}>
-        <SwapPrompt
-          current={readingBook}
-          onFinish={(date) => startReading({ bookId: readingBook.id, action: 'finish', finishedAt: date })}
-          onSetAside={() => startReading({ bookId: readingBook.id, action: 'setAside' })}
-          onCancel={() => setAsking(false)}
-        />
-      </View>
-    );
+    finish(() => addReadingBook(db, uid, toSave, { format, ...pageOpt }, undefined));
   }
 
   return (
@@ -171,8 +150,6 @@ export function AddToShelf({
           {error && <Text style={formStyles.error}>{error}</Text>}
         </>
       )}
-
-      <TextButton title="Pick a different book" onPress={onCancel} />
     </View>
   );
 }

@@ -1,4 +1,5 @@
 import {
+  arrayUnion,
   collection,
   doc,
   onSnapshot,
@@ -8,6 +9,8 @@ import {
   type Unsubscribe,
   type WriteBatch,
 } from 'firebase/firestore';
+
+import { unlockedIds } from '@/features/rewards/decorations';
 
 import { spineFor, yearOf } from './bookRules';
 import type { Book, BookCandidate, BookFormat, Swap } from './types';
@@ -48,16 +51,23 @@ function applySwap(batch: WriteBatch, db: Firestore, uid: string, swap?: Swap) {
   else batch.update(ref, { status: 'setAside' });
 }
 
-/** The reader's books, live. Also reports when the server confirms a cached copy. */
+/**
+ * The reader's books, live. Also reports when the server confirms a cached copy, and whether the
+ * list includes changes made on this device that the server hasn't confirmed yet: the ids of those books.
+ */
 export function subscribeBooks(
   db: Firestore,
   uid: string,
-  onBooks: (books: Book[], fromCache: boolean) => void,
+  onBooks: (books: Book[], fromCache: boolean, pendingIds: string[]) => void,
 ): Unsubscribe {
   return onSnapshot(booksCol(db, uid), { includeMetadataChanges: true }, (snap) => {
     const books = snap.docs.map((d) => ({ ...d.data(), id: d.id }) as Book);
     books.sort((a, b) => a.addedAt.localeCompare(b.addedAt));
-    onBooks(books, snap.metadata.fromCache);
+    onBooks(
+      books,
+      snap.metadata.fromCache,
+      snap.docs.filter((d) => d.metadata.hasPendingWrites).map((d) => d.id),
+    );
   });
 }
 
@@ -104,8 +114,12 @@ export async function removeBook(db: Firestore, uid: string, bookId: string): Pr
   await batch.commit();
 }
 
-/** Caches total XP and level on users/{uid}; leaves every other profile field alone. */
+/**
+ * Caches total XP and level on users/{uid} and adds what that level unlocks. Unlocks are only ever
+ * added, so a lower level never takes a decoration away. Leaves every other profile field alone.
+ */
 export async function syncProfileXp(db: Firestore, uid: string, books: Book[]): Promise<void> {
   const xp = totalXp(books);
-  await setDoc(doc(db, 'users', uid), { totalXp: xp, level: levelFor(xp) }, { merge: true });
+  const level = levelFor(xp);
+  await setDoc(doc(db, 'users', uid), { totalXp: xp, level, unlocks: arrayUnion(...unlockedIds(level)) }, { merge: true });
 }

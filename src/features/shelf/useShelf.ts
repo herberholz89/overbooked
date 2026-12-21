@@ -11,11 +11,14 @@ import { DEFAULT_ROOM_ID, roomFor, type Room } from '@/theme/rooms';
 import { DEFAULT_CASE_ID, rowsFor } from './bookcases';
 import { reconcileShelf } from './reconcile';
 import { saveShelfItems, subscribeShelf } from './shelfStore';
-import type { RowSpec, Shelf, ShelfItem } from './types';
+import { isKnownItem, type RowSpec, type Shelf, type ShelfItem } from './types';
 
 type Saved = { uid: string; year: number; shelf: Shelf | null; fromCache: boolean };
 
 const NOTHING = { items: [] as ShelfItem[], overflow: [] as Book[] };
+
+/** How long a save waits for a book the saved shelf names but the book list doesn't have yet. */
+export const MISSING_BOOK_WAIT_MS = 5000;
 
 /** One year's shelf, always in line with the reader's books, and saved once both have synced. */
 export function useShelf(
@@ -26,6 +29,8 @@ export function useShelf(
   items: ShelfItem[];
   overflow: Book[];
   rows: RowSpec[];
+  /** Rows before any added ones: only these are fitted to the screen, so added rows scroll. */
+  caseRowCount: number;
   room: Room;
   booksById: Map<string, Book>;
 } {
@@ -58,8 +63,29 @@ export function useShelf(
     [loading, shelf, rows, books, year, isThisYear, readingBook],
   );
 
+  // A shelf saved by a newer version may hold kinds this one can't draw; saving would delete them.
+  const savedItems: { kind: string; bookId?: string }[] = shelf?.items ?? [];
+  const holdsUnknown = savedItems.some((i) => !isKnownItem(i));
+  // A saved item naming a book that isn't loaded may be a book still on its way, so wait a little
+  // before saving without it. If it never comes, it was removed, and the save goes ahead.
+  const missingKey = savedItems
+    .filter((i) => isKnownItem(i) && !booksById.has(i.bookId))
+    .map((i) => i.bookId)
+    .sort()
+    .join(',');
+  // The clock only runs once both lists are from the server, so time spent offline doesn't count.
+  const fromServer = !loading && synced && current?.fromCache === false;
+  const waitFor = uid && missingKey && fromServer ? `${uid}/${year}/${missingKey}` : null;
+  const [waited, setWaited] = useState<string | null>(null);
+  useEffect(() => {
+    if (!waitFor) return;
+    const timer = setTimeout(() => setWaited(waitFor), MISSING_BOOK_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [waitFor]);
+  const missingSettled = !missingKey || (waitFor !== null && waited === waitFor);
+
   // Saving from a half-loaded cache could overwrite a good layout, so both must come from the server.
-  const ready = !loading && synced && current?.fromCache === false;
+  const ready = fromServer && !holdsUnknown && missingSettled;
   const layout = JSON.stringify(items);
   const changed = layout !== JSON.stringify(shelf?.items ?? []);
 
@@ -72,5 +98,6 @@ export function useShelf(
     if (ready && changed) saveItems();
   }, [ready, changed, layout, year]);
 
-  return { loading, items, overflow, rows, room: roomFor(shelf?.roomId), booksById };
+  const caseRowCount = rowsFor(shelf?.caseId).length;
+  return { loading, items, overflow, rows, caseRowCount, room: roomFor(shelf?.roomId), booksById };
 }

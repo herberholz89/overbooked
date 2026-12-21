@@ -1,0 +1,63 @@
+/** A decoration that can be unlocked and then placed any number of times. Sizes are grid units. */
+export type Decoration = {
+  id: string;
+  name: string;
+  unlockLevel: number;
+  /** Milestone 5 adds s and l. */
+  variants: {
+    m: {
+      width: number;
+      height: number;
+      art: number;
+      /** Drawn below the floor line, over the row beneath; takes no grid space and catches no taps. */
+      hang?: number;
+    };
+  };
+};
+
+const d = (
+  unlockLevel: number,
+  id: string,
+  name: string,
+  width: number,
+  height: number,
+  art: number,
+  hang?: number,
+): Decoration => ({ id, name, unlockLevel, variants: { m: { width, height, art, ...(hang && { hang }) } } });
+
+// One per level. An id is permanent once shipped: it's stored in users/{uid}.unlocks.
+export const DECORATIONS: Decoration[] = [
+  d(1, 'bookend', 'Bookend', 4, 6, require('../../../assets/decorations/bookend.svg')),
+  d(2, 'potted-fern', 'Potted fern', 4, 6, require('../../../assets/decorations/potted-fern.svg')),
+  d(3, 'tea-cup', 'Cup of tea', 3, 3, require('../../../assets/decorations/tea-cup.svg')),
+  d(4, 'cactus', 'Cactus', 3, 4, require('../../../assets/decorations/cactus.svg')),
+  d(5, 'candlestick', 'Candlestick', 2, 6, require('../../../assets/decorations/candlestick.svg')),
+  d(6, 'mantel-clock', 'Mantel clock', 5, 6, require('../../../assets/decorations/mantel-clock.svg')),
+  d(7, 'trailing-plant', 'Trailing plant', 4, 5, require('../../../assets/decorations/trailing-plant.svg'), 4),
+  d(8, 'fox-pair', 'Pair of foxes', 5, 3, require('../../../assets/decorations/fox-pair.svg')),
+  d(9, 'hourglass', 'Hourglass', 3, 5, require('../../../assets/decorations/hourglass.svg')),
+  d(10, 'book-nook', 'Book nook', 4, 9, require('../../../assets/decorations/book-nook.svg')),
+  d(11, 'bonsai', 'Bonsai', 5, 6, require('../../../assets/decorations/bonsai.svg')),
+  d(12, 'sleeping-cat', 'Sleeping cat', 5, 3, require('../../../assets/decorations/sleeping-cat.svg')),
+  d(13, 'reading-lamp', 'Reading lamp', 4, 9, require('../../../assets/decorations/reading-lamp.svg')),
+  d(14, 'ship-in-a-bottle', 'Ship in a bottle', 5, 4, require('../../../assets/decorations/ship-in-a-bottle.svg')),
+  d(15, 'desk-globe', 'Desk globe', 5, 7, require('../../../assets/decorations/desk-globe.svg')),
+];
+
+/** Ids every reader at this level has earned. */
+export function unlockedIds(level: number): string[] {
+  return DECORATIONS.filter((dec) => dec.unlockLevel <= level).map((dec) => dec.id);
+}
+
+const isUnlocked = (dec: Decoration, stored: string[], level: number) =>
+  dec.unlockLevel <= level || stored.includes(dec.id);
+
+/** What the reader has: everything stored (never taken away) plus everything their level reaches. */
+export function unlockedDecorations(stored: string[], level: number): Decoration[] {
+  return DECORATIONS.filter((dec) => isUnlocked(dec, stored, level));
+}
+
+/** The first decoration not unlocked yet, or null when there's nothing left. */
+export function nextDecoration(stored: string[], level: number): Decoration | null {
+  return DECORATIONS.find((dec) => !isUnlocked(dec, stored, level)) ?? null;
+}

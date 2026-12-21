@@ -3,5 +3,8 @@ module.exports = {
   testEnvironment: 'node',
   testMatch: ['<rootDir>/tests/emulator/**/*.test.ts'],
   transform: { '^.+\\.[jt]sx?$': ['babel-jest', { presets: ['babel-preset-expo'] }] },
-  moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
+  moduleNameMapper: {
+    '\\.(svg|png)$': '<rootDir>/tests/emulator/assetStub.js',
+    '^@/(.*)$': '<rootDir>/src/$1',
+  },
 };

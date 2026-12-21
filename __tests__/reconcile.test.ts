@@ -129,3 +129,10 @@ test("skips a row that's too low for a standing book", () => {
   ];
   expect(reconcileShelf({ ...empty, rows: low, finished: [book('a')] }).items).toEqual([spineAt('a', 1, 0)]);
 });
+
+test("skips kinds it doesn't know", () => {
+  const stack = { id: 'stack-1', kind: 'stack', row: 0, offset: 0, bookIds: ['a'] } as unknown as ShelfItem;
+  const decoration = { id: 'dec-1', kind: 'decoration', decorationId: 'bookend', row: 0, offset: 5 } as unknown as ShelfItem;
+  const { items } = reconcileShelf({ ...empty, items: [stack, decoration, spineAt('b', 0, 10)], finished: [book('b')] });
+  expect(items).toEqual([spineAt('b', 0, 10)]);
+});

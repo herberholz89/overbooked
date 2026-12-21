@@ -1,12 +1,14 @@
 import { useFonts } from 'expo-font';
-import { router } from 'expo-router';
-import { act, renderRouter, screen } from 'expo-router/testing-library';
+import { Slot } from 'expo-router';
+import { renderRouter, screen } from 'expo-router/testing-library';
 import { StyleSheet, Text } from 'react-native';
 
 import RootLayout from '@/app/_layout';
 import { useAuth } from '@/features/auth/useAuth';
 
 jest.mock('@/features/auth/useAuth', () => ({ useAuth: jest.fn() }));
+jest.mock('@/lib/firebase', () => ({ db: {} }));
+jest.mock('@/features/books/bookStore', () => ({ subscribeBooks: jest.fn(() => () => {}), syncProfileXp: jest.fn() }));
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn() }));
 
@@ -17,8 +19,10 @@ beforeEach(() => mockUseFonts.mockReturnValue([true, null]));
 
 const routes = {
   _layout: RootLayout,
-  index: () => <Text>Home screen</Text>,
-  add: () => <Text>Add screen</Text>,
+  '(tabs)/_layout': () => <Slot />,
+  '(tabs)/index': () => <Text>Home screen</Text>,
+  '(tabs)/add': () => <Text>Add screen</Text>,
+  '(tabs)/profile': () => <Text>Profile screen</Text>,
   'sign-in': () => <Text>Sign-in screen</Text>,
   'sign-up': () => <Text>Sign-up screen</Text>,
 };
@@ -75,13 +79,18 @@ test('carries on with system fonts when loading them fails', async () => {
   expect(screen.getByText('Home screen')).toBeTruthy();
 });
 
-test('the shelf has no title bar; the add screen keeps its own, with the back button', async () => {
+test('the shelf has no title bar', async () => {
   mockUseAuth.mockReturnValue({ user: { uid: 'alice' }, loading: false });
   await renderRouter(routes, { initialUrl: '/' });
-  const bars = () => screen.root!.queryAll((n) => n.props.title !== undefined).map((n) => [n.props.title, !!n.props.hidden]);
-  expect(bars()).toEqual([['Overbooked', true]]);
-  await act(() => router.push('/add'));
-  expect(bars()).toContainEqual(['Add a book', false]);
+  const bars = screen.root!.queryAll((n) => n.props.title !== undefined).map((n) => [n.props.title, !!n.props.hidden]);
+  expect(bars.every(([, hidden]) => hidden)).toBe(true);
+});
+
+test('signed out at /profile → sent to sign-in', async () => {
+  mockUseAuth.mockReturnValue({ user: null, loading: false });
+  await renderRouter(routes, { initialUrl: '/profile' });
+  expect(screen.getByText('Sign-in screen')).toBeTruthy();
+  expect(screen.queryByText('Profile screen')).toBeNull();
 });
 
 describe('in the installed iPhone app, where iOS draws a white clock over the page', () => {
