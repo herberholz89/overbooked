@@ -1,7 +1,10 @@
-import { Tabs } from 'expo-router';
+import { BottomTabBar, Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
+import { StyleSheet, View } from 'react-native';
 
 import { FooterIcon, type FooterIconName } from '@/components/FooterIcon';
 import { BooksProvider } from '@/features/books/BooksProvider';
+import { RewardBanner } from '@/features/rewards/RewardBanner';
+import { RewardsProvider } from '@/features/rewards/RewardsProvider';
 import { homeIndicatorHeight, type DisplayWindow } from '@/lib/displayMode';
 import { roomFor } from '@/theme/rooms';
 
@@ -16,27 +19,47 @@ function icon(name: FooterIconName) {
   };
 }
 
+/** The footer, with the reward banner floating just above it on every screen. */
+function Footer(props: BottomTabBarProps) {
+  return (
+    <View>
+      <View pointerEvents="box-none" style={styles.bannerSpot}>
+        <RewardBanner />
+      </View>
+      <BottomTabBar {...props} />
+    </View>
+  );
+}
+
 // Every footer screen stays mounted, which is what keeps a half-added book while the reader looks elsewhere.
 export default function TabsLayout() {
   const homeIndicator = homeIndicatorHeight(webWindow);
   return (
     <BooksProvider>
-      <Tabs
-        // Only replaces the real inset where iOS reports none.
-        safeAreaInsets={homeIndicator > 0 ? { bottom: homeIndicator } : undefined}
-        screenOptions={{
-          headerShown: false,
-          sceneStyle: { backgroundColor: tokens.wall },
-          tabBarStyle: { backgroundColor: tokens.wallShade, borderTopColor: tokens.shadow },
-          tabBarActiveTintColor: tokens.text,
-          tabBarInactiveTintColor: tokens.textMuted,
-        }}
-      >
-        <Tabs.Screen name="index" options={{ title: 'Shelf', tabBarIcon: icon('shelf') }} />
-        <Tabs.Screen name="add" options={{ title: 'Add a book', tabBarIcon: icon('add') }} />
-        <Tabs.Screen name="decor" options={{ title: 'Decor', tabBarIcon: icon('decor') }} />
-        <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('profile') }} />
-      </Tabs>
+      <RewardsProvider>
+        <Tabs
+          tabBar={(props) => <Footer {...props} />}
+          // Only replaces the real inset where iOS reports none.
+          safeAreaInsets={homeIndicator > 0 ? { bottom: homeIndicator } : undefined}
+          screenOptions={{
+            headerShown: false,
+            sceneStyle: { backgroundColor: tokens.wall },
+            tabBarStyle: { backgroundColor: tokens.wallShade, borderTopColor: tokens.shadow },
+            tabBarActiveTintColor: tokens.text,
+            tabBarInactiveTintColor: tokens.textMuted,
+          }}
+        >
+          <Tabs.Screen name="index" options={{ title: 'Shelf', tabBarIcon: icon('shelf') }} />
+          <Tabs.Screen name="add" options={{ title: 'Add a book', tabBarIcon: icon('add') }} />
+          <Tabs.Screen name="decor" options={{ title: 'Decor', tabBarIcon: icon('decor') }} />
+          <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('profile') }} />
+        </Tabs>
+      </RewardsProvider>
     </BooksProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  // Floats over the screen above the footer, so showing it moves nothing.
+  bannerSpot: { position: 'absolute', bottom: '100%', left: 0, right: 0, paddingBottom: 12, alignItems: 'center' },
+});

@@ -30,6 +30,12 @@ jest.mock('@/features/books/bookStore', () => ({
   }),
   syncProfileXp: jest.fn().mockResolvedValue(undefined),
 }));
+jest.mock('@/features/profile/userProfile', () => ({
+  subscribeUnlocks: jest.fn((_db, _uid, onUnlocks) => {
+    onUnlocks(['bookend']);
+    return () => {};
+  }),
+}));
 jest.mock('@/features/shelf/shelfStore', () => ({
   subscribeShelf: jest.fn((_db, _uid, _year, onShelf) => {
     onShelf(null, false);
