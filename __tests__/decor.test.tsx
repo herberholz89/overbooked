@@ -24,7 +24,7 @@ const book = (i: number, year = 2026): Book => ({
 const byId = (id: string) => DECORATIONS.find((d) => d.id === id)!;
 
 function given(books: Book[], unlocked: string[], next: string | null) {
-  (useBooks as jest.Mock).mockReturnValue({ books, loading: false, readingBook: null, synced: true, localChange: false });
+  (useBooks as jest.Mock).mockReturnValue({ books, loading: false, readingBook: null, synced: true, localChange: false, pendingIds: [] });
   (useRewards as jest.Mock).mockReturnValue({
     unlocked: unlocked.map(byId),
     next: next && byId(next),

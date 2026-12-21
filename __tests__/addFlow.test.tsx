@@ -14,7 +14,7 @@ jest.mock('@/features/auth/useAuth', () => ({
 let mockBooks: Book[] = [];
 jest.mock('@/features/books/bookStore', () => ({
   subscribeBooks: jest.fn((_db, _uid, onBooks) => {
-    onBooks(mockBooks, false, false);
+    onBooks(mockBooks, false, []);
     return () => {};
   }),
   syncProfileXp: jest.fn().mockResolvedValue(undefined),

@@ -25,7 +25,7 @@ function setAuth(next: AuthState) {
 jest.mock('@/features/auth/authService', () => ({ signOutUser: jest.fn() }));
 jest.mock('@/features/books/bookStore', () => ({
   subscribeBooks: jest.fn((_db, _uid, onBooks) => {
-    onBooks([], false, false);
+    onBooks([], false, []);
     return () => {};
   }),
   syncProfileXp: jest.fn().mockResolvedValue(undefined),

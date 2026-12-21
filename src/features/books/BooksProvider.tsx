@@ -15,11 +15,13 @@ export type BooksState = {
   synced: boolean;
   /** The latest list includes a change made on this device that the server hasn't confirmed yet. */
   localChange: boolean;
+  /** The books with those changes. Books synced in from elsewhere at the same moment aren't here. */
+  pendingIds: string[];
 };
 
-type State = { uid: string | null; books: Book[]; loading: boolean; synced: boolean; localChange: boolean };
+type State = { uid: string | null; books: Book[]; loading: boolean; synced: boolean; pendingIds: string[] };
 
-const empty = (uid: string | null): State => ({ uid, books: [], loading: true, synced: false, localChange: false });
+const empty = (uid: string | null): State => ({ uid, books: [], loading: true, synced: false, pendingIds: [] });
 
 export const BooksContext = createContext<BooksState | null>(null);
 
@@ -34,8 +36,8 @@ export function BooksProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!uid) return;
-    return subscribeBooks(db, uid, (books, fromCache, localChange) =>
-      setState({ uid, books, loading: false, synced: !fromCache, localChange }),
+    return subscribeBooks(db, uid, (books, fromCache, pendingIds) =>
+      setState({ uid, books, loading: false, synced: !fromCache, pendingIds }),
     );
   }, [uid]);
 
@@ -62,7 +64,8 @@ export function BooksProvider({ children }: PropsWithChildren) {
     loading,
     readingBook: books.find((b) => b.status === 'reading') ?? null,
     synced: uid !== null && current.synced,
-    localChange: uid !== null && current.localChange,
+    localChange: uid !== null && current.pendingIds.length > 0,
+    pendingIds: uid ? current.pendingIds : [],
   };
   return <BooksContext.Provider value={value}>{children}</BooksContext.Provider>;
 }

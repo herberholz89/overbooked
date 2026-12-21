@@ -73,17 +73,19 @@ export function useShelf(
     .map((i) => i.bookId)
     .sort()
     .join(',');
-  const waitFor = uid && missingKey ? `${uid}/${year}/${missingKey}` : null;
+  // The clock only runs once both lists are from the server, so time spent offline doesn't count.
+  const fromServer = !loading && synced && current?.fromCache === false;
+  const waitFor = uid && missingKey && fromServer ? `${uid}/${year}/${missingKey}` : null;
   const [waited, setWaited] = useState<string | null>(null);
   useEffect(() => {
     if (!waitFor) return;
     const timer = setTimeout(() => setWaited(waitFor), MISSING_BOOK_WAIT_MS);
     return () => clearTimeout(timer);
   }, [waitFor]);
-  const missingSettled = !waitFor || waited === waitFor;
+  const missingSettled = !missingKey || (waitFor !== null && waited === waitFor);
 
   // Saving from a half-loaded cache could overwrite a good layout, so both must come from the server.
-  const ready = !loading && synced && current?.fromCache === false && !holdsUnknown && missingSettled;
+  const ready = fromServer && !holdsUnknown && missingSettled;
   const layout = JSON.stringify(items);
   const changed = layout !== JSON.stringify(shelf?.items ?? []);
 

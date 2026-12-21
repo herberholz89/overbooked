@@ -16,14 +16,17 @@ jest.mock('@/features/books/bookStore', () => ({
 }));
 jest.mock('@/features/profile/userProfile', () => ({ subscribeUnlocks: jest.fn() }));
 
-type OnBooks = (books: Book[], fromCache: boolean, localChange: boolean) => void;
-let emit: OnBooks = () => {};
+type OnBooks = (books: Book[], fromCache: boolean, pendingIds: string[]) => void;
+let onBooks: OnBooks = () => {};
+/** `local` true marks the last book as this device's unconfirmed change; or pass the ids. */
+const emit = (books: Book[], fromCache: boolean, local: boolean | string[]) =>
+  onBooks(books, fromCache, Array.isArray(local) ? local : local ? [books[books.length - 1].id] : []);
 let emitUnlocks: (ids: string[]) => void = () => {};
 
 beforeEach(() => {
   jest.useFakeTimers();
-  (subscribeBooks as jest.Mock).mockImplementation((_db, _uid, onBooks: OnBooks) => {
-    emit = onBooks;
+  (subscribeBooks as jest.Mock).mockImplementation((_db, _uid, listener: OnBooks) => {
+    onBooks = listener;
     return () => {};
   });
   (subscribeUnlocks as jest.Mock).mockImplementation((_db, _uid, onUnlocks: (ids: string[]) => void) => {
@@ -138,4 +141,13 @@ test('knows what is unlocked, kept even when the level drops', async () => {
   await act(() => emitUnlocks(['bookend', 'potted-fern', 'tea-cup']));
   await act(() => emit([], false, false));
   expect(screen.getByText('have bookend,potted-fern,tea-cup; next cactus')).toBeTruthy();
+});
+
+test("a book from another device that syncs in with this one's isn't announced", async () => {
+  await show();
+  await act(() => emit([], false, false));
+  const mine = book();
+  await act(() => emit([mine, book()], false, [mine.id]));
+  expect(screen.getByText('+100 XP')).toBeTruthy();
+  expect(screen.queryByText('Level 2')).toBeNull();
 });

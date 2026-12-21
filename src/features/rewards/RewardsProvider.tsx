@@ -26,7 +26,7 @@ const RewardsContext = createContext<Rewards | null>(null);
 /** Unlocked decorations and the "you earned something" banner. Goes inside BooksProvider. */
 export function RewardsProvider({ children }: PropsWithChildren) {
   const uid = useAuth().user?.uid ?? null;
-  const { books, loading, localChange } = useBooks();
+  const { books, loading, pendingIds } = useBooks();
   // Each is tagged with its reader, so nothing carries over to the next one who signs in.
   const [unlocks, setUnlocks] = useState<{ uid: string; ids: string[] } | null>(null);
   const [shown, setShown] = useState<{ uid: string; reward: Reward } | null>(null);
@@ -43,16 +43,17 @@ export function RewardsProvider({ children }: PropsWithChildren) {
     return subscribeUnlocks(db, uid, (ids) => setUnlocks({ uid, ids }));
   }, [uid]);
 
-  // Compare each list with the one before. Only a change made on this device is announced; the
-  // first list, and anything synced from elsewhere, is just the new starting point.
+  // Compare each list with the one before. Only books changed on this device are announced; the
+  // first list, and anything synced from elsewhere (even alongside a local change), is just the new
+  // starting point.
   useEffect(() => {
     if (!uid || loading) return;
     const before = previous.current?.uid === uid ? previous.current.books : null;
     previous.current = { uid, books };
-    if (!before || !localChange) return;
-    const reward = rewardEarned(before, books, storedNow.current);
+    if (!before || pendingIds.length === 0) return;
+    const reward = rewardEarned(before, books, storedNow.current, new Set(pendingIds));
     if (reward) setShown({ uid, reward });
-  }, [uid, books, loading, localChange]);
+  }, [uid, books, loading, pendingIds]);
 
   useEffect(() => {
     if (!banner) return;

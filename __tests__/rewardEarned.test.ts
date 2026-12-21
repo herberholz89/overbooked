@@ -77,3 +77,20 @@ test('does not announce something already unlocked', () => {
     unlocked: [],
   });
 });
+
+test("credits only books changed on this device, not ones synced in with them", () => {
+  const mine = book();
+  const theirs = book();
+  expect(ids(rewardEarned([], [mine, theirs], ['bookend'], new Set([mine.id])))).toEqual({
+    xp: 100,
+    streak: false,
+    level: null,
+    unlocked: [],
+  });
+});
+
+test('nothing is credited when only another device finished a book', () => {
+  const mine = book({ status: 'reading', finishedAt: undefined, year: undefined });
+  const theirs = book();
+  expect(rewardEarned([mine], [mine, theirs], [], new Set([mine.id]))).toBeNull();
+});

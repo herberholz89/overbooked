@@ -33,6 +33,7 @@ const booksState = (books: Book[], overrides: Partial<BooksState> = {}): BooksSt
   readingBook: books.find((b) => b.status === 'reading') ?? null,
   synced: true,
   localChange: false,
+  pendingIds: [],
   ...overrides,
 });
 const item = (bookId: string, offset: number): ShelfItem => ({
@@ -183,5 +184,18 @@ describe('holding saves that could lose items', () => {
     await rerender({ year: 2025, state });
     await act(() => jest.advanceTimersByTime(10_000));
     expect(saveShelfItems).not.toHaveBeenCalledWith(db, 'alice', 2026, expect.anything(), expect.anything());
+  });
+
+  test("the wait doesn't run out while offline", async () => {
+    const { rerender } = await render(2026, booksState([book('a')], { synced: false }));
+    await act(() => emit[2026](shelf([item('a', 0), item('b', 4)]), true));
+    await act(() => jest.advanceTimersByTime(10_000));
+    await rerender({ year: 2026, state: booksState([book('a')]) });
+    await act(() => emit[2026](shelf([item('a', 0), item('b', 4)]), false));
+    await act(() => jest.advanceTimersByTime(1000));
+    expect(saveShelfItems).not.toHaveBeenCalled();
+    await rerender({ year: 2026, state: booksState([book('a'), book('b')]) });
+    await act(() => jest.advanceTimersByTime(10_000));
+    expect(saveShelfItems).not.toHaveBeenCalled();
   });
 });

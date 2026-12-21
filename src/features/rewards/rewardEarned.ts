@@ -16,9 +16,23 @@ function streaksByYear(books: Book[]): Map<number | undefined, number> {
 
 /**
  * What one change to the books earned: null unless a book became finished between the two lists.
- * `unlocked` is only what the new levels add that the reader doesn't have yet.
+ * `unlocked` is only what the new levels add that the reader doesn't have yet. With `onlyIds`, only
+ * those books' changes count: others in `after` are taken as they were in `before`, so books synced
+ * in from another device at the same moment aren't credited here.
  */
-export function rewardEarned(before: Book[], after: Book[], stored: string[]): Reward | null {
+export function rewardEarned(
+  before: Book[],
+  allAfter: Book[],
+  stored: string[],
+  onlyIds?: ReadonlySet<string>,
+): Reward | null {
+  const beforeById = new Map(before.map((b) => [b.id, b]));
+  const after = onlyIds
+    ? allAfter.flatMap((b) => {
+        const counted = onlyIds.has(b.id) ? b : beforeById.get(b.id);
+        return counted ? [counted] : [];
+      })
+    : allAfter;
   const wasFinished = new Set(finishedBooks(before).map((b) => b.id));
   if (!finishedBooks(after).some((b) => !wasFinished.has(b.id))) return null;
 

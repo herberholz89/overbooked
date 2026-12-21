@@ -12,14 +12,14 @@ let mockUid = 'alice';
 jest.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: { uid: mockUid }, loading: false }) }));
 jest.mock('@/features/books/bookStore', () => ({ subscribeBooks: jest.fn(), syncProfileXp: jest.fn() }));
 
-type OnBooks = (books: Book[], fromCache: boolean, localChange: boolean) => void;
-let emit: (books: Book[], fromCache?: boolean, localChange?: boolean) => void = () => {};
+type OnBooks = (books: Book[], fromCache: boolean, pendingIds: string[]) => void;
+let emit: (books: Book[], fromCache?: boolean, pendingIds?: string[]) => void = () => {};
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockUid = 'alice';
   (subscribeBooks as jest.Mock).mockImplementation((_db, _uid, onBooks: OnBooks) => {
-    emit = (books, fromCache = false, localChange = false) => onBooks(books, fromCache, localChange);
+    emit = (books, fromCache = false, pendingIds = []) => onBooks(books, fromCache, pendingIds);
     return () => {};
   });
   (syncProfileXp as jest.Mock).mockResolvedValue(undefined);
@@ -106,20 +106,23 @@ test('two screens share one subscription', async () => {
   expect(syncProfileXp).toHaveBeenCalledTimes(1);
 });
 
-test('localChange follows the latest snapshot', async () => {
+test('localChange and pendingIds follow the latest snapshot', async () => {
   const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
   expect(result.current.localChange).toBe(false);
-  await act(() => emit([book()], true, true));
+  const mine = book();
+  await act(() => emit([mine], true, [mine.id]));
   expect(result.current.localChange).toBe(true);
-  await act(() => emit([book()], false, false));
+  expect(result.current.pendingIds).toEqual([mine.id]);
+  await act(() => emit([mine], false, []));
   expect(result.current.localChange).toBe(false);
+  expect(result.current.pendingIds).toEqual([]);
 });
 
 test("forgets the previous reader's books", async () => {
   const { result, rerender } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
-  await act(() => emit([book()], false, true));
+  await act(() => emit([book()], false, ['x']));
   expect(result.current.books).toHaveLength(1);
   mockUid = 'bob';
   await rerender({});
-  expect(result.current).toEqual(expect.objectContaining({ books: [], loading: true, localChange: false }));
+  expect(result.current).toEqual(expect.objectContaining({ books: [], loading: true, localChange: false, pendingIds: [] }));
 });
