@@ -124,7 +124,7 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 - **No app title on the shelf.** The add screen keeps its title and back button until the footer replaces them.
 - **Profile** holds who's signed in, Sign out and the build line, which move off the shelf. Later it's the home for all-time stats (e.g. most books read in a year) and the way into Year in books. Stats are only there to look at: no goals, targets or reminders.
 - **Back goes one step (decided 2026-12-18, built with milestone 4).** The "Adding …" confirmation is its own page, so the header's back arrow (and the iPhone's swipe back) returns to the search results with the search and scroll position kept, or to the hand-entry form with what was typed. The "Pick a different book" link goes away. "What about *[current book]*?" also goes back one step, to the confirmation, and keeps its **Cancel** link. The search screen is a footer screen, so it has no back arrow.
-- **Switching footer screens keeps your place** in adding a book: tapping Shelf partway and then Add a book returns to the same page. After a book is added, the app shows the shelf, and Add a book starts fresh.
+- **Leaving Add a book starts it fresh (changed 2026-12-20):** tapping another footer screen partway and then Add a book opens an empty search, not the half-added book. Back within adding a book still keeps the search and results. The search field has a clear (×) button whenever it has text, which empties it and the results. After a book is added, the app shows the shelf, and Add a book starts fresh.
 
 ## Yearly shelves (decided)
 - One shelf per calendar year. A new year starts with an empty bookcase.
@@ -282,6 +282,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-19: A level never costs more than 500 XP, so rewards keep coming every 4–5 books instead of slowing to 10 or more. Levels 1–5 are unchanged. A 50-book backfill now reaches level 13 instead of 10. Replaces the uncapped curve when milestone 4 ships.
 - 2026-12-19: Fifteen decorations, one per level from 1 to 15. A bookend is free at level 1, so Decor is never empty; it's a single piece, so one can hold up books that start at the shelf's side, and two (one mirrored) make a pair; the globe comes last. Also added: a pair of white foxes, a cactus, a bonsai, a trailing plant and a book nook (a lantern-lit alley in a book-sized box). The trailing plant's leaves hang over the shelf below as drawing only: they take no space and don't catch taps. It stands on a shelf floor, not on a stack.
 - 2026-12-20: The bookend is a carved wooden bracket (upright with a carved edge, a concave brace, a carved base) instead of a plain metal L, at 4 × 6 units instead of 2 × 5 so its curve shows.
+- 2026-12-20: Leaving Add a book for another footer screen starts it fresh, replacing "switching footer screens keeps your place" (from the owner's phone check: coming back to the last search meant deleting it by hand). Back inside adding a book still keeps the results. The search field gets a clear (×) button.
 
 ## Open decisions
 - Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.

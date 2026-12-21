@@ -31,7 +31,7 @@ function Footer(props: BottomTabBarProps) {
   );
 }
 
-// Every footer screen stays mounted, which is what keeps a half-added book while the reader looks elsewhere.
+// Every footer screen stays mounted; Add a book clears itself when the reader leaves it (see add/_layout).
 export default function TabsLayout() {
   const homeIndicator = homeIndicatorHeight(webWindow);
   return (
@@ -50,7 +50,8 @@ export default function TabsLayout() {
           }}
         >
           <Tabs.Screen name="index" options={{ title: 'Shelf', tabBarIcon: icon('shelf') }} />
-          <Tabs.Screen name="add" options={{ title: 'Add a book', tabBarIcon: icon('add') }} />
+          {/* Leaving Add a book closes its later pages, so coming back starts on a fresh search. */}
+          <Tabs.Screen name="add" options={{ title: 'Add a book', tabBarIcon: icon('add'), popToTopOnBlur: true }} />
           <Tabs.Screen name="decor" options={{ title: 'Decor', tabBarIcon: icon('decor') }} />
           <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('profile') }} />
         </Tabs>

@@ -68,6 +68,12 @@ function SearchPage() {
     }
   }
 
+  function clearSearch() {
+    latestSearch.current += 1; // a search still running won't fill the list back in
+    setQuery('');
+    setSearch({ kind: 'idle' });
+  }
+
   function choose(candidate: BookCandidate) {
     pick(candidate);
     router.push('/add/confirm');
@@ -75,13 +81,27 @@ function SearchPage() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Field
-        label="Search by title or author"
-        value={query}
-        onChangeText={setQuery}
-        returnKeyType="search"
-        onSubmitEditing={() => void runSearch()}
-      />
+      <View>
+        <Field
+          label="Search by title or author"
+          value={query}
+          onChangeText={setQuery}
+          returnKeyType="search"
+          onSubmitEditing={() => void runSearch()}
+          style={styles.searchInput}
+        />
+        {query !== '' && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
+            onPress={clearSearch}
+            hitSlop={8}
+            style={styles.clear}
+          >
+            <Text style={styles.clearMark}>×</Text>
+          </Pressable>
+        )}
+      </View>
       <PrimaryButton
         title={search.kind === 'searching' ? 'Searching…' : 'Search'}
         onPress={() => void runSearch()}
@@ -114,6 +134,20 @@ function SearchPage() {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
   section: { marginTop: 16 },
+  searchInput: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, paddingRight: 44, fontSize: 16 },
+  // Sits inside the field's right end, level with the text.
+  clear: {
+    position: 'absolute',
+    right: 6,
+    bottom: 6,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#d9d9d9',
+  },
+  clearMark: { fontSize: 20, lineHeight: 22, color: '#333' },
   heading: { fontSize: 18, fontWeight: '600' },
   result: {
     flexDirection: 'row',

@@ -97,16 +97,31 @@ test('back returns to the hand-entry form as typed', async () => {
   expect(screen.getByLabelText('Title').props.value).toBe('My Own Book');
 });
 
-test('a half-added book survives switching screens', async () => {
+test('leaving Add a book and coming back starts a fresh search', async () => {
   await openAdd();
   await pickDune();
   await press('Finished');
-  await fireEvent.changeText(screen.getByLabelText('Pages'), '99');
   await fireEvent.press(tab('Shelf'));
   expect(screen).toHavePathname('/');
+  await act(() => jest.runOnlyPendingTimers());
   await fireEvent.press(tab('Add a book'));
-  expect(screen).toHavePathname('/add/confirm');
-  expect(screen.getByLabelText('Pages').props.value).toBe('99');
+  expect(screen).toHavePathname('/add');
+  expect(searchField().props.value).toBe('');
+  expect(screen.queryByText('Dune')).toBeNull();
+  // Back from a fresh start doesn't lead to the old book.
+  expect(screen.queryByLabelText('Go back')).toBeNull();
+});
+
+test('the clear button empties the search and its results', async () => {
+  await openAdd();
+  expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+  await fireEvent.changeText(searchField(), 'dune');
+  await press('Search');
+  expect(await screen.findByText('Dune')).toBeTruthy();
+  await press('Clear search');
+  expect(searchField().props.value).toBe('');
+  expect(screen.queryByText('Dune')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
 });
 
 test('the swap question is its own page, and Cancel goes back one step', async () => {

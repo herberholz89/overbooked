@@ -85,13 +85,13 @@ test('the add screen has no back arrow', async () => {
   expect(screen.queryByLabelText(/back/i)).toBeNull();
 });
 
-test('switching screens keeps the search', async () => {
+test('switching screens clears the search', async () => {
   await renderRouter('./src/app', { initialUrl: '/' });
   await fireEvent.press(tab('Add a book'));
   await fireEvent.changeText(searchField(), 'dune');
   await fireEvent.press(tab('Shelf'));
   await fireEvent.press(tab('Add a book'));
-  expect(searchField().props.value).toBe('dune');
+  expect(searchField().props.value).toBe('');
 });
 
 test('signing out clears a half-added book', async () => {

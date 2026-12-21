@@ -394,4 +394,8 @@ Every footer screen stays mounted, so today's `useBooks()` would subscribe and s
 7. Removing two books in the emulator drops level 4 to 3; the cactus stays in Yours and Next becomes the candlestick. Pass.
 8. Fits with no page scrolling on the iPhone 17 (unit 11). At iPhone SE size (375×667, browser pane) the bookcase shrinks to fit (unit 9) with titles readable; with two added rows only the bookcase scrolls. Pass. The banner was moved up to clear the streak line after the first look.
 
-**Not checked yet:** deploy (needs the owner's go-ahead) and the phone check (Step 5).
+**Deployed 2026-12-20** to overbooked-1924c.
+
+**Changed after the owner's first look (2026-12-20):** leaving Add a book for another footer screen now starts it fresh instead of keeping the half-added book (`popToTopOnBlur` on the add tab, and the draft cleared on blur). The search field has a clear (×) button. Tests `switching screens keeps the search` and `a half-added book survives switching screens` became `switching screens clears the search` and `leaving Add a book and coming back starts a fresh search`; added `the clear button empties the search and its results`. Checked in the browser pane: back from "Adding …" still shows the results; Shelf and back gives an empty search with no back arrow; × empties the field and the results.
+
+**Not checked yet:** the phone check (Step 5).

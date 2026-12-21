@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { createContext, useContext, useMemo, useState, type PropsWithChildren } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type PropsWithChildren } from 'react';
 
 import type { BookCandidate, BookFormat } from './types';
 
@@ -13,7 +13,7 @@ type Draft = {
   /** Ready to start, waiting on the swap answer. */
   reading: ReadingChoice | null;
   askAboutSwap(choice: ReadingChoice): void;
-  /** Goes up after a book is added, so the search page starts fresh. */
+  /** Goes up after a book is added or the reader leaves Add a book, so the search page starts fresh. */
   session: number;
   startFresh(): void;
 };
@@ -25,6 +25,11 @@ export function AddBookDraftProvider({ children }: PropsWithChildren) {
   const [picked, setPicked] = useState<BookCandidate | null>(null);
   const [reading, setReading] = useState<ReadingChoice | null>(null);
   const [session, setSession] = useState(0);
+  const startFresh = useCallback(() => {
+    setPicked(null);
+    setReading(null);
+    setSession((s) => s + 1);
+  }, []);
 
   const draft = useMemo<Draft>(
     () => ({
@@ -33,13 +38,9 @@ export function AddBookDraftProvider({ children }: PropsWithChildren) {
       reading,
       askAboutSwap: setReading,
       session,
-      startFresh() {
-        setPicked(null);
-        setReading(null);
-        setSession((s) => s + 1);
-      },
+      startFresh,
     }),
-    [picked, reading, session],
+    [picked, reading, session, startFresh],
   );
   return <DraftContext.Provider value={draft}>{children}</DraftContext.Provider>;
 }
