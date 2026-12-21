@@ -42,3 +42,11 @@ test('asks for email and password before creating the account', async () => {
   expect(screen.getByText('Type your email and password.')).toBeTruthy();
   expect(signUp).not.toHaveBeenCalled();
 });
+
+test('is drawn in the wall colors: light text, dark fields, a lamplight button', async () => {
+  await renderRouter({ 'sign-up': SignUpScreen, 'sign-in': () => null }, { initialUrl: '/sign-up' });
+  expect(screen.getByRole('header', { name: 'Create an account' })).toHaveStyle({ color: '#f4ede0' });
+  expect(screen.getByText('Email')).toHaveStyle({ color: '#f4ede0' });
+  expect(screen.getByLabelText('Email')).toHaveStyle({ backgroundColor: '#16302f', color: '#f4ede0' });
+  expect(screen.getByRole('button', { name: 'Create account' })).toHaveStyle({ backgroundColor: '#f3d9a4' });
+});

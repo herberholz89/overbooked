@@ -8,6 +8,8 @@ export type RoomTokens = {
   shadow: string;
   text: string;
   textMuted: string;
+  /** Error messages, readable on the wall. */
+  error: string;
   caseWood: string;
   caseWoodDark: string;
   caseBack: string;
@@ -32,6 +34,7 @@ export const ROOMS: Record<string, Room> = {
       shadow: '#0c1a19',
       text: '#f4ede0',
       textMuted: '#c9bfae',
+      error: '#f2a49b',
       caseWood: '#8a5a33',
       caseWoodDark: '#5e3b20',
       caseBack: '#2a1c12',
