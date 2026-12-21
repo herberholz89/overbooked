@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BookCover } from '@/components/BookCover';
 import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
-import { AddToShelf } from '@/features/books/AddToShelf';
+import { useAddBookDraft } from '@/features/books/AddBookDraft';
 import { ManualEntryForm } from '@/features/books/ManualEntryForm';
 import { SetAsideList } from '@/features/books/SetAsideList';
 import type { BookCandidate } from '@/features/books/types';
@@ -40,12 +40,18 @@ function ResultRow({ book, onPress }: { book: BookCandidate; onPress: () => void
 }
 
 export default function AddScreen() {
+  // A new session after each added book starts the search over.
+  const { session } = useAddBookDraft();
+  return <SearchPage key={session} />;
+}
+
+function SearchPage() {
   const router = useRouter();
-  const { books, loading: booksLoading, readingBook } = useBooks();
+  const { pick } = useAddBookDraft();
+  const { books, readingBook } = useBooks();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState<SearchState>({ kind: 'idle' });
   const [manual, setManual] = useState(false);
-  const [picked, setPicked] = useState<BookCandidate | null>(null);
   const latestSearch = useRef(0);
 
   async function runSearch() {
@@ -62,18 +68,9 @@ export default function AddScreen() {
     }
   }
 
-  if (picked) {
-    return (
-      <ScrollView>
-        <AddToShelf
-          candidate={picked}
-          readingBook={readingBook}
-          booksLoading={booksLoading}
-          onDone={() => router.dismissTo('/')}
-          onCancel={() => setPicked(null)}
-        />
-      </ScrollView>
-    );
+  function choose(candidate: BookCandidate) {
+    pick(candidate);
+    router.push('/add/confirm');
   }
 
   return (
@@ -97,13 +94,13 @@ export default function AddScreen() {
       )}
       {search.kind === 'results' &&
         search.results.map((book, i) => (
-          <ResultRow key={`${book.source}-${book.sourceId ?? i}`} book={book} onPress={() => setPicked(book)} />
+          <ResultRow key={`${book.source}-${book.sourceId ?? i}`} book={book} onPress={() => choose(book)} />
         ))}
 
       {manual ? (
         <View style={styles.section}>
           <Text style={styles.heading}>Enter it by hand</Text>
-          <ManualEntryForm onSubmit={setPicked} />
+          <ManualEntryForm onSubmit={choose} />
         </View>
       ) : (
         <TextButton title="Enter it by hand" onPress={() => setManual(true)} />

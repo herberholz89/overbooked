@@ -11,6 +11,8 @@ export default function AddLayout() {
     <AddBookDraftProvider>
       <Stack screenOptions={{ ...webHeaderGap, ...wallHeader, headerBackTitle: 'Back' }}>
         <Stack.Screen name="index" options={{ title: 'Add a book' }} />
+        <Stack.Screen name="confirm" options={{ title: 'Add to shelf' }} />
+        <Stack.Screen name="swap" options={{ title: 'Already reading' }} />
       </Stack>
     </AddBookDraftProvider>
   );

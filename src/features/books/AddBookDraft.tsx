@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { createContext, useContext, useMemo, useState, type PropsWithChildren } from 'react';
 
 import type { BookCandidate, BookFormat } from './types';
@@ -47,4 +48,18 @@ export function useAddBookDraft(): Draft {
   const draft = useContext(DraftContext);
   if (!draft) throw new Error('useAddBookDraft needs an AddBookDraftProvider');
   return draft;
+}
+
+/**
+ * After a book is added: close the add pages, clear the draft, then show the shelf. In this order,
+ * so back still works for the next book and Add a book opens on a fresh search.
+ */
+export function useFinishAdding(): () => void {
+  const router = useRouter();
+  const { startFresh } = useAddBookDraft();
+  return () => {
+    router.dismissTo('/add');
+    startFresh();
+    router.navigate('/');
+  };
 }

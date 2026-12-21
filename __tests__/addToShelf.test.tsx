@@ -25,7 +25,7 @@ const dune: Book = {
 };
 
 const onDone = jest.fn();
-const onCancel = jest.fn();
+const onAskSwap = jest.fn();
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -43,7 +43,7 @@ async function show(props: { candidate?: BookCandidate; readingBook?: Book | nul
       readingBook={props.readingBook ?? null}
       booksLoading={props.booksLoading ?? false}
       onDone={onDone}
-      onCancel={onCancel}
+      onAskSwap={onAskSwap}
     />,
   );
 }
@@ -101,57 +101,22 @@ test('Reading now with nothing reading adds it as reading', async () => {
   expect(onDone).toHaveBeenCalled();
 });
 
-test('Reading now while another book is reading asks about it', async () => {
+test('Reading now while another book is reading asks about it, on its own page', async () => {
   await show({ readingBook: dune });
   await press('Reading now');
   await press('Add to shelf');
-  expect(screen.getByText('What about Dune?')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'I finished it' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Set it aside' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
-  expect(addReadingBook).not.toHaveBeenCalled();
-});
-
-test('the prompt uses the current book’s custom name', async () => {
-  await show({ readingBook: { ...dune, customTitle: 'The spice one' } });
-  await press('Reading now');
-  await press('Add to shelf');
-  expect(screen.getByText('What about The spice one?')).toBeTruthy();
-});
-
-test('"I finished it" finishes the current book (date defaults to today) and starts the new one', async () => {
-  await show({ readingBook: dune });
-  await press('Reading now');
-  await press('Add to shelf');
-  await press('I finished it');
-  expect(addReadingBook).toHaveBeenCalledWith(db, 'alice', candidate, { format: 'print' }, {
-    bookId: 'dune1',
-    action: 'finish',
-    finishedAt: '2026-12-17',
-  });
-  expect(onDone).toHaveBeenCalled();
-});
-
-test('"Set it aside" sets the current book aside and starts the new one', async () => {
-  await show({ readingBook: dune });
-  await press('Reading now');
-  await press('Add to shelf');
-  await press('Set it aside');
-  expect(addReadingBook).toHaveBeenCalledWith(db, 'alice', candidate, { format: 'print' }, {
-    bookId: 'dune1',
-    action: 'setAside',
-  });
-});
-
-test('Cancel changes nothing', async () => {
-  await show({ readingBook: dune });
-  await press('Reading now');
-  await press('Add to shelf');
-  await press('Cancel');
+  expect(onAskSwap).toHaveBeenCalledWith({ candidate, format: 'print' });
   expect(addReadingBook).not.toHaveBeenCalled();
   expect(onDone).not.toHaveBeenCalled();
-  expect(screen.queryByText('What about Dune?')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Add to shelf' })).toBeTruthy();
+});
+
+test('the swap question gets the format and typed pages', async () => {
+  await show({ readingBook: dune });
+  await press('Reading now');
+  await press('Audiobook');
+  await fireEvent.changeText(screen.getByLabelText('Pages'), '250');
+  await press('Add to shelf');
+  expect(onAskSwap).toHaveBeenCalledWith({ candidate, format: 'audiobook', pageCount: 250 });
 });
 
 test('does not wait for the server before going back', async () => {
@@ -162,10 +127,9 @@ test('does not wait for the server before going back', async () => {
   expect(onDone).toHaveBeenCalled();
 });
 
-test('"Pick a different book" cancels', async () => {
+test('has no "Pick a different book" link: back does that', async () => {
   await show();
-  await press('Pick a different book');
-  expect(onCancel).toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'Pick a different book' })).toBeNull();
 });
 
 test('a double tap on "Add to shelf" adds the book once', async () => {
@@ -174,16 +138,6 @@ test('a double tap on "Add to shelf" adds the book once', async () => {
   await press('Add to shelf');
   await press('Add to shelf');
   expect(addFinishedBook).toHaveBeenCalledTimes(1);
-});
-
-test('a double tap in the swap prompt starts the book once', async () => {
-  await show({ readingBook: dune });
-  await press('Reading now');
-  await press('Add to shelf');
-  const setAside = screen.getByRole('button', { name: 'Set it aside' });
-  await fireEvent.press(setAside);
-  await fireEvent.press(setAside);
-  expect(addReadingBook).toHaveBeenCalledTimes(1);
 });
 
 test('Reading now waits until the books have loaded', async () => {
