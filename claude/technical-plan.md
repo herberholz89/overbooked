@@ -25,7 +25,7 @@ Rejected for now:
 |---|---|---|
 | UI | Expo Router, TypeScript | Web first, native later |
 | Gestures | react-native-gesture-handler + Reanimated | Drag with snap-to-slot, stacking. Set `touch-action: none` on the shelf and disable page zoom |
-| State | Zustand | Local layout state, saved to the backend when a drag ends (debounced) |
+| State | React state (no Zustand) | Each drop writes the shelf's whole layout once; the screen shows it at once and holds it until the saved shelf catches up |
 | Auth | Firebase Auth | Email + password, entirely inside the app (home-screen web apps on iOS don't share storage with Safari, so email links and Google popups/redirects are unreliable) |
 | Database | Cloud Firestore (Spark/free plan) | Offline cache built in. Free tier does not pause idle projects |
 | Hosting | Firebase Hosting (free) | One `firebase deploy` |
@@ -91,7 +91,7 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 ### Standing and lying books (decided)
 - A book can **stand upright** (takes its thickness in width) or **lie flat** (takes the 5-unit footprint in width and its thickness in height).
 - New books are placed standing, in the first free gap that fits.
-- Change orientation by double-tapping a book, or by dragging it onto a lying book or an empty spot and choosing "lay flat" (exact gesture to finalize in testing).
+- **Double-tap** a standing book to lay it flat where it stands (or the nearest spot in its row where 5 units fit), and a single lying book to stand it back up. Dropping a book on a lying book lies it on top of that stack. A book taken off a stack lands standing.
 
 ### Stacks
 - Lying books form a **stack**: dropping a book onto a lying book adds it to the top of the stack.
@@ -109,11 +109,12 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 
 ### Decoration copies (decided 2026-12-17)
 - An unlocked decoration can be placed **any number of times**: on several shelves (any year) and more than once on the same shelf.
-- The decoration tray never runs out; dragging from it always creates a new copy. Removing a copy from a shelf just deletes that copy.
+- Decor never runs out: **Put on the {year} shelf** under each unlocked decoration always places a new copy, in the first free floor spot. Tapping a copy on the shelf opens a sheet to resize it, mirror it or take it off; taking it off just deletes that copy.
 
 ### Arranging
 - Dragging an item shows a highlighted target. Dropping snaps it to the nearest unit boundary with enough free room; if there isn't room, it springs back. Dropping a standing book onto a standing book of the same thickness swaps the two.
-- Moving a stack: drag its bottom book (with a long press) to move the whole stack, toppers included.
+- Every drag starts with a short hold (200 ms). In a stack, pressing the top piece (top book or topper) lifts it alone; pressing any piece below it moves the whole stack, topper included.
+- A stack or decoration that loses its spot (say a book grew thicker) moves to the first free gap instead of being dropped.
 - "Resize" means picking a decoration size variant (S/M/L). "Rotate" means mirroring or alternate poses. That keeps everything lined up with the art.
 - When the bookcase is full, show "add a shelf row" (later, an unlockable larger bookcase).
 - Finished books stand spine out; the one book being read stands face out (see "Currently reading" above). A face-out book can be dragged but not laid flat, stacked or swapped.
@@ -250,7 +251,7 @@ rooms (bundled JSON)
 2. **Add books:** search and manual entry → "Add to shelf" as Finished (finish date, format, award XP) or Reading now; swap prompt; Set aside list; `status` and `customTitle` fields. **Done 2026-12-17.**
 3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only. **Done 2026-12-18.**
 4. **Rewards:** level/XP display (escalating curve, capped at 500 XP a level), 3-book streak counter, a small banner when a finished book earns something, and the Decor screen showing unlocked decorations and the next one (look only; placing them comes with milestone 5). Also the footer (Shelf, Add a book, Decor, Profile), a simple Profile screen, the shelf fitted to one screen, the add-a-book back arrow going one step at a time (see Navigation and screen layout), and milestone 5's two shelf save guards: a shelf containing item kinds this version doesn't know is never saved, and a save waits while the shelf names a book that isn't loaded yet. **Done 2026-12-20.**
-5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. The save guards it needs before adding new item kinds shipped with milestone 4.
+5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. The save guards it needs before adding new item kinds shipped with milestone 4. **Done 2026-12-21.**
 6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover.
 7. **Polish:** icons, splash screen, offline behavior, empty states.
 
@@ -307,6 +308,16 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-20: Milestone 4 done.
 - 2026-12-20: Sign-in and sign-up are drawn on the wall too (light text, wall-shade fields, a lamplight button, errors in the room's new `error` color). On the phone, iOS blurs the area under the clock, which smeared the green strip into the light page. Now every screen before signing in matches the strip.
 - 2026-12-20: The installed app fills a saved password but never offers to save one; Safari does, with the sign-in form as it is. Save the password once by signing in at the site in Safari (or add it in the Passwords app). A real HTML form was tried and dropped: Safari already offered to save without it.
+- 2026-12-21: Decorations go on a shelf from Decor (**Put on the {year} shelf**), not by dragging from a tray on the shelf, which has no room left since it was fitted to one screen. The new copy takes the first free floor spot and is highlighted for 2 seconds.
+- 2026-12-21: In a stack, what's under your finger decides what moves: the top piece comes off alone, anything below moves the whole stack. Replaces "drag its bottom book".
+- 2026-12-21: A book taken off a stack lands standing; only a drop on a stack makes a book lie.
+- 2026-12-21: Double-tap switches a book between standing and lying (settled on the owner's phone; the long-press menu fallback wasn't needed).
+- 2026-12-21: Decoration sizes are worked out from the medium art: S is 0.75×, L is 1.25×. A trailing plant's leaves are cut off at the bottom board, and it stands on a shelf floor only, not on a stack. While dragged, a decoration is drawn whole, leaves included.
+- 2026-12-21: Arranging needs the shelf confirmed by the server (the same condition as saving), so a stale cached layout can't overwrite a newer one; offline, a hold shows "Arranging needs a connection." Milestone 7 can revisit.
+- 2026-12-21: No Zustand: each drop writes the whole layout once, held on screen until the saved shelf catches up, and the hold ends for good once the saved shelf moves on.
+- 2026-12-21: A stack or decoration that loses its spot moves to the first free gap (stacks before standing books, decorations after) instead of being deleted.
+- 2026-12-21: Drags start after a 200 ms hold (300 ms felt slow on the phone). Pictures in the app never take touches or drag: on iOS a still hold on a picture started Safari's own image drag and cancelled the app's.
+- 2026-12-21: Milestone 5 done.
 
 ## Open decisions
-- Gesture for switching a book between standing and lying (double-tap vs. a button in a long-press menu) — decide during milestone 5 testing on the phone.
+- None right now.

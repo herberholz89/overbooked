@@ -397,3 +397,4 @@ Deferred: a piece can stay hidden until the next render if the connection drops 
 ### Owner's iPhone, second round
 - The reading book and decorations now drag after a still hold.
 - A dragged trailing plant showed no leaves at all, because they were hidden during the drag. The owner asked to see the whole plant while dragging. Now a dragged decoration is drawn unclipped, its leaves moving with it over the rows below, and it's clipped at the floor again after the drop. Checked mid-drag in the browser pane: the leaves are clipped before the change and shown after it.
+- Third round: the plant drags with its leaves, and after closing and reopening everything is where it was left. Milestone 5 done.
