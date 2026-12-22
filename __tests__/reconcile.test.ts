@@ -183,15 +183,51 @@ describe('stacks and decorations', () => {
     ]);
   });
 
-  test("a stack whose spot is gone stands its books in free gaps", () => {
+  test('a stack whose spot is gone moves whole to a free gap, topper and all', () => {
     const items = [stack('stack-1', 7, 0, ['a', 'b'], { decorationId: 'tea-cup' })];
     const result = reconcileShelf({ ...empty, items, finished: [book('a'), book('b')] });
-    expect(result.items).toEqual([spineAt('a', 0, 0), spineAt('b', 0, 2)]);
+    expect(result.items).toEqual([stack('stack-1', 0, 0, ['a', 'b'], { decorationId: 'tea-cup' })]);
   });
 
-  test('a decoration that no longer fits is left out', () => {
+  test('a stack with no gap left stands its books, which come before decorations', () => {
+    const full = (row: number, n: number) =>
+      Array.from({ length: n }, (_, i) => decoration(`fox-${row}-${i}`, 'fox-pair', row, i * 5));
+    const items = [
+      ...full(0, 6),
+      ...full(1, 6),
+      ...full(2, 6),
+      ...full(3, 4),
+      decoration('end', 'bookend', 3, 20),
+      decoration('candle', 'candlestick', 3, 24),
+      stack('stack-1', 7, 0, ['a', 'b'], { decorationId: 'tea-cup' }),
+    ];
+    const result = reconcileShelf({ ...empty, items, finished: [book('a'), book('b')] });
+    expect(result.items.slice(-2)).toEqual([spineAt('a', 3, 26), spineAt('b', 3, 28)]);
+    expect(result.overflow).toEqual([]);
+  });
+
+  test("an emptied stack's topper gets an id no other item has", () => {
+    const items = [stack('s', 0, 0, ['gone'], { decorationId: 'tea-cup' }), decoration('decoration-from-s', 'cactus', 0, 10)];
+    const ids = reconcileShelf({ ...empty, items }).items.map((i) => i.id);
+    expect(new Set(ids).size).toBe(2);
+  });
+
+  test('a decoration pushed out of its spot moves to the next free gap', () => {
     const items = [spineAt('a', 0, 0), decoration('d1', 'bookend', 0, 1)];
     const result = reconcileShelf({ ...empty, items, finished: [book('a')] });
-    expect(result.items).toEqual([spineAt('a', 0, 0)]);
+    expect(result.items).toEqual([spineAt('a', 0, 0), decoration('d1', 'bookend', 0, 2)]);
+  });
+
+  test('a decoration moved for room keeps its size and mirroring', () => {
+    const items = [spineAt('a', 0, 0), { ...decoration('d1', 'bookend', 0, 1), variant: 's' as const, mirrored: true }];
+    const result = reconcileShelf({ ...empty, items, finished: [book('a')] });
+    expect(result.items[1]).toEqual({ ...decoration('d1', 'bookend', 0, 2), variant: 's', mirrored: true });
+  });
+
+  test('moving things for room settles: reconciling the result again changes nothing', () => {
+    const items = [spineAt('a', 0, 0), decoration('d1', 'bookend', 0, 1), stack('stack-1', 7, 0, ['b'])];
+    const once = reconcileShelf({ ...empty, items, finished: [book('a'), book('b')] });
+    const twice = reconcileShelf({ ...empty, items: once.items, finished: [book('a'), book('b')] });
+    expect(twice.items).toEqual(once.items);
   });
 });

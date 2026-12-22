@@ -12,7 +12,7 @@ import {
   thicknessOf,
   type StackAddition,
 } from './grid';
-import type { BookItem, DecorationItem, Placed, RowSpec, ShelfItem, StackItem, Topper } from './types';
+import { freshId, type BookItem, type DecorationItem, type Placed, type RowSpec, type ShelfItem, type StackItem, type Topper } from './types';
 
 /** What's being dragged: a whole item, or just the top piece of a stack (its top book, or its topper). */
 export type Grab = { itemId: string; part: 'whole' | 'top' };
@@ -245,7 +245,7 @@ export function toggleLie({ items, rows, booksById }: Layout, itemId: string): S
     const height = thicknessOf(book.spine);
     for (const offset of nearby(item.offset, row.width)) {
       if (canPlace(placed, rows, { row: item.row, offset, width: LYING_WIDTH, height })) {
-        return replace({ id: `stack-${item.bookId}`, kind: 'stack', row: item.row, offset, bookIds: [item.bookId] });
+        return replace({ id: freshId(`stack-${item.bookId}`, items), kind: 'stack', row: item.row, offset, bookIds: [item.bookId] });
       }
     }
     return null;

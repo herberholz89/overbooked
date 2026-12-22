@@ -47,4 +47,12 @@ export type Shelf = {
 };
 
 /** An item's footprint on the grid. */
+/** `base`, or `base-2`, `base-3`… if an item already has it. */
+export function freshId(base: string, items: { id: string }[]): string {
+  const taken = new Set(items.map((i) => i.id));
+  let id = base;
+  for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+  return id;
+}
+
 export type Placed = { row: number; offset: number; width: number; height: number };

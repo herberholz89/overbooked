@@ -193,6 +193,13 @@ describe('toggleLie', () => {
     expect(toggleLie(shelf, 'book-a')).toEqual([standing('b', 0, 0), stack('stack-a', 0, 8, ['a']), standing('c', 0, 6)]);
   });
 
+  test("never reuses an id that's on the shelf already", () => {
+    // stack-a was laid down by a earlier, and a has since left it.
+    const shelf = layout([standing('a', 0, 0), stack('stack-a', 0, 10, ['b'])]);
+    const ids = toggleLie(shelf, 'book-a')!.map((i) => i.id);
+    expect(new Set(ids).size).toBe(2);
+  });
+
   test('null when the row has no 5-unit spot', () => {
     expect(toggleLie(layout([standing('a', 0, 0), standing('b', 0, 3)], [{ width: 6, clearance: 12 }]), 'book-a')).toBeNull();
   });

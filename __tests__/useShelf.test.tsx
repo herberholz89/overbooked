@@ -264,4 +264,24 @@ describe('arranging', () => {
     expect(result.current.items).toEqual([item('a', 3)]);
     expect(saveShelfItems).toHaveBeenCalledTimes(1);
   });
+
+  test('an ended hold stays ended when the saved shelf goes back to where it started', async () => {
+    const { result } = await synced([item('a', 0)], [book('a')]);
+    await act(() => result.current.arrange([item('a', 10)]));
+    await act(() => emit[2026](shelf([item('a', 10)]), false));
+    // Another device moves the book back.
+    await act(() => emit[2026](shelf([item('a', 0)]), false));
+    expect(result.current.items).toEqual([item('a', 0)]);
+    await act(() => result.current.arrange([item('a', 0), item('b', 20)]));
+    expect(saveShelfItems).toHaveBeenLastCalledWith(db, 'alice', 2026, [item('a', 0), item('b', 20)], look);
+  });
+
+  test('a rejected save shows the shelf as it was, not the rejected layout', async () => {
+    const { result } = await synced([item('a', 0)], [book('a')]);
+    await act(() => result.current.arrange([item('a', 10)]));
+    // Firestore shows the write at once, then rolls it back when the server refuses it.
+    await act(() => emit[2026](shelf([item('a', 10)]), true));
+    await act(() => emit[2026](shelf([item('a', 0)]), false));
+    expect(result.current.items).toEqual([item('a', 0)]);
+  });
 });

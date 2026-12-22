@@ -2,6 +2,7 @@ import type { Book } from '@/features/books/types';
 
 import { canPlace, FACEOUT_WIDTH, firstFreeGap, footprintOf, STANDING_HEIGHT, thicknessOf } from './grid';
 import {
+  freshId,
   isKnownItem,
   type BookItem,
   type DecorationItem,
@@ -18,17 +19,20 @@ const byFinishDate = (a: Book, b: Book) =>
   a.id.localeCompare(b.id);
 
 /** An emptied stack's topper, standing on the floor where the stack was. */
-function topperOnFloor(stack: StackItem): DecorationItem | null {
+function topperOnFloor(stack: StackItem, items: ShelfItem[]): DecorationItem | null {
   if (!stack.topper) return null;
   const { decorationId, ...look } = stack.topper;
-  return { id: `decoration-from-${stack.id}`, kind: 'decoration', decorationId, row: stack.row, offset: stack.offset, ...look };
+  return { id: freshId(`decoration-from-${stack.id}`, items), kind: 'decoration', decorationId, row: stack.row, offset: stack.offset, ...look };
 }
 
 /**
  * Brings a year's saved layout in line with its books. Saved positions that still fit stay put,
  * books that left this shelf go (a stack closes up around them; an emptied stack leaves its topper
  * on the floor), a stack that grew too tall sheds books from the top, and new books take the first
- * free gap, standing. Books with no room come back as overflow. Kinds this version doesn't know are left out.
+ * free gap, standing. A stack or decoration that lost its spot moves to the first free gap: stacks
+ * before the standing books, decorations after them, so books get room first. A stack with no gap
+ * left stands its books; a decoration with none is left out. Books with no room come back as
+ * overflow. Kinds this version doesn't know are left out.
  */
 export function reconcileShelf({
   items,
@@ -59,24 +63,38 @@ export function reconcileShelf({
   };
 
   /** A saved stack, trimmed to the books still on this shelf and to the row's clearance. */
-  const trimmed = (stack: StackItem): ShelfItem | null => {
+  const trimmed = (stack: StackItem): StackItem | DecorationItem | null => {
     const bookIds = stack.bookIds.filter((id) => finishedById.has(id) && !done.has(id));
-    const clearance = rows[stack.row]?.clearance ?? 0;
+    // A row that's gone sets no limit here: the stack moves to a gap tall enough for it.
+    const clearance = rows[stack.row]?.clearance ?? Infinity;
     const tooTall = (ids: string[]) => (footprintOf({ ...stack, bookIds: ids }, onShelf)?.height ?? Infinity) > clearance;
     while (bookIds.length > 0 && tooTall(bookIds)) bookIds.pop();
-    if (bookIds.length === 0) return topperOnFloor(stack);
+    if (bookIds.length === 0) return topperOnFloor(stack, items);
     return { ...stack, bookIds };
   };
+
+  /** Puts a stack or decoration in the first free gap that takes it. */
+  const move = (item: StackItem | DecorationItem): boolean => {
+    const size = footprintOf(item, onShelf);
+    const gap = size && firstFreeGap(placed, rows, size.width, size.height);
+    return gap ? keep({ ...item, ...gap }) : false;
+  };
+  const movedStacks: StackItem[] = [];
+  const movedDecorations: DecorationItem[] = [];
 
   for (const item of items) {
     if (!isKnownItem(item)) continue;
     if (item.kind === 'decoration') {
-      keep(item);
+      if (!keep(item)) movedDecorations.push(item);
       continue;
     }
     if (item.kind === 'stack') {
       const next = trimmed(item);
-      if (next && keep(next) && next.kind === 'stack') next.bookIds.forEach((id) => done.add(id));
+      if (!next) continue;
+      if (keep(next)) {
+        if (next.kind === 'stack') next.bookIds.forEach((id) => done.add(id));
+      } else if (next.kind === 'stack') movedStacks.push(next);
+      else movedDecorations.push(next);
       continue;
     }
     const belongs = item.kind === 'faceout' ? item.bookId === reading?.id : finishedById.has(item.bookId);
@@ -97,8 +115,13 @@ export function reconcileShelf({
     done.add(book.id);
   };
 
+  for (const stack of movedStacks) {
+    if (stack.bookIds.some((id) => done.has(id))) continue;
+    if (move(stack)) stack.bookIds.forEach((id) => done.add(id));
+  }
   for (const book of [...finished].sort(byFinishDate)) place(book, 'book', thicknessOf(book.spine));
   if (reading) place(reading, 'faceout', FACEOUT_WIDTH);
+  for (const decoration of movedDecorations) move(decoration);
 
   return { items: kept, overflow };
 }

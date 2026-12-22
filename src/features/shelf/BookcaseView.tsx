@@ -233,6 +233,7 @@ export function BookcaseView({
     };
   };
 
+  const dragRow = drag ? items.find((i) => i.id === drag.grab.itemId)?.row : undefined;
   const floorTop = (row: number) => tops[row] - 1 + rows[row].clearance;
   const wrapItem = (item: ShelfItem, node: ReactNode) => {
     const spot = footprintOf(item, booksById);
@@ -251,9 +252,15 @@ export function BookcaseView({
   return (
     <View style={[styles.frame, { padding: unit, paddingBottom: 0, backgroundColor: tokens.caseWoodDark }]}>
       {rows.map((row, index) => (
-        // Rows set no zIndex, so the dragged piece's own zIndex lifts it over every row.
-        <View key={index}>
-          <View style={{ width: row.width * unit, height: row.clearance * unit, backgroundColor: tokens.caseBack }}>
+        // On the web every View is its own stacking layer, so a piece's zIndex only lifts it within its
+        // row. The dragged piece's row, and its space above its own board, go on top instead.
+        <View key={index} testID={`row-${index}`} style={index === dragRow ? styles.lifted : undefined}>
+          <View
+            style={[
+              { width: row.width * unit, height: row.clearance * unit, backgroundColor: tokens.caseBack },
+              index === dragRow && styles.lifted,
+            ]}
+          >
             {highlight?.placed
               .filter((spot) => spot.row === index)
               .map((spot, i) => (
@@ -300,6 +307,7 @@ const styles = StyleSheet.create({
   // A hold drags; on iOS it would also start selecting the art under the finger.
   frame: { alignSelf: 'center', borderRadius: 4, userSelect: 'none' },
   item: { position: 'absolute', bottom: 0 },
+  lifted: { zIndex: 1 },
   option: { borderWidth: 1, borderRadius: 2, opacity: 0.6 },
   target: { opacity: 0.3, borderRadius: 2 },
 });

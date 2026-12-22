@@ -63,6 +63,9 @@ export function useShelf(
   const holdKey = `${uid}/${year}`;
   const [held, setHeld] = useState<{ key: string; base: string; items: ShelfItem[] } | null>(null);
   const holding = held !== null && held.key === holdKey && held.base === savedJson ? held : null;
+  // Once the saved shelf moves on, the hold is over for good: if the shelf later comes back to where
+  // it started (another device, or a save the server refused), that's what shows.
+  if (held !== null && !holding) setHeld(null);
 
   const rows = useMemo(() => rowsFor(shelf?.caseId, shelf?.extraRows), [shelf?.caseId, shelf?.extraRows]);
   const booksById = useMemo(() => new Map(books.map((b) => [b.id, b])), [books]);
