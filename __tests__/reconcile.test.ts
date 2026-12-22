@@ -3,6 +3,8 @@ import { rowsFor } from '@/features/shelf/bookcases';
 import { reconcileShelf } from '@/features/shelf/reconcile';
 import type { ShelfItem } from '@/features/shelf/types';
 
+import { decoration, stack } from '../tests/fixtures/shelf';
+
 const book = (id: string, overrides: Partial<Book> = {}): Book => ({
   id,
   title: id,
@@ -132,8 +134,64 @@ test("skips a row that's too low for a standing book", () => {
 });
 
 test("skips kinds it doesn't know", () => {
-  const stack = { id: 'stack-1', kind: 'stack', row: 0, offset: 0, bookIds: ['a'] } as unknown as ShelfItem;
-  const decoration = { id: 'dec-1', kind: 'decoration', decorationId: 'bookend', row: 0, offset: 5 } as unknown as ShelfItem;
-  const { items } = reconcileShelf({ ...empty, items: [stack, decoration, spineAt('b', 0, 10)], finished: [book('b')] });
+  const cat = { id: 'cat-1', kind: 'shelf-cat', row: 0, offset: 0 } as unknown as ShelfItem;
+  const globe = decoration('dec-1', 'snow-globe', 0, 5);
+  const { items } = reconcileShelf({ ...empty, items: [cat, globe, spineAt('b', 0, 10)], finished: [book('b')] });
   expect(items).toEqual([spineAt('b', 0, 10)]);
+});
+
+describe('stacks and decorations', () => {
+  const thick = (id: string) => book(id, { spine: 'thick' });
+
+  test('keeps a stack and a floor decoration where they were', () => {
+    const items = [stack('stack-a', 1, 3, ['a', 'b']), decoration('d1', 'bookend', 0, 8, { mirrored: true })];
+    const result = reconcileShelf({ ...empty, items, finished: [book('a'), book('b')] });
+    expect(result).toEqual({ items, overflow: [] });
+  });
+
+  test("a new book doesn't land on a stack or a decoration", () => {
+    const items = [stack('stack-a', 0, 0, ['a']), decoration('d1', 'bookend', 0, 5)];
+    const result = reconcileShelf({ ...empty, items, finished: [book('a'), book('new')] });
+    expect(result.items).toContainEqual(spineAt('new', 0, 9));
+  });
+
+  test('a book removed from the middle of a stack closes the gap', () => {
+    const items = [stack('stack-a', 0, 0, ['a', 'b', 'c'])];
+    const result = reconcileShelf({ ...empty, items, finished: [book('a'), book('c')] });
+    expect(result.items).toEqual([stack('stack-a', 0, 0, ['a', 'c'])]);
+  });
+
+  test('a book never shows twice', () => {
+    const items = [spineAt('a', 0, 0), stack('stack-c', 0, 10, ['a', 'c'])];
+    const result = reconcileShelf({ ...empty, items, finished: [book('a'), book('c')] });
+    expect(result.items).toEqual([spineAt('a', 0, 0), stack('stack-c', 0, 10, ['c'])]);
+  });
+
+  test('an emptied stack leaves its topper on the floor', () => {
+    const items = [stack('stack-1', 2, 6, ['gone'], { decorationId: 'tea-cup', variant: 'l', mirrored: true })];
+    const result = reconcileShelf({ ...empty, items, finished: [] });
+    expect(result.items).toEqual([decoration('decoration-from-stack-1', 'tea-cup', 2, 6, { variant: 'l', mirrored: true })]);
+  });
+
+  test('a stack that no longer fits sheds books from the top', () => {
+    const items = [stack('stack-1', 0, 0, ['k1', 'k2', 'k3', 'k4'], { decorationId: 'tea-cup' })];
+    const finished = ['k1', 'k2', 'k3', 'k4'].map(thick);
+    const result = reconcileShelf({ ...empty, items, finished });
+    expect(result.items).toEqual([
+      stack('stack-1', 0, 0, ['k1', 'k2', 'k3'], { decorationId: 'tea-cup' }),
+      spineAt('k4', 0, 5),
+    ]);
+  });
+
+  test("a stack whose spot is gone stands its books in free gaps", () => {
+    const items = [stack('stack-1', 7, 0, ['a', 'b'], { decorationId: 'tea-cup' })];
+    const result = reconcileShelf({ ...empty, items, finished: [book('a'), book('b')] });
+    expect(result.items).toEqual([spineAt('a', 0, 0), spineAt('b', 0, 2)]);
+  });
+
+  test('a decoration that no longer fits is left out', () => {
+    const items = [spineAt('a', 0, 0), decoration('d1', 'bookend', 0, 1)];
+    const result = reconcileShelf({ ...empty, items, finished: [book('a')] });
+    expect(result.items).toEqual([spineAt('a', 0, 0)]);
+  });
 });

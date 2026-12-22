@@ -161,6 +161,16 @@ describe('holding saves that could lose items', () => {
     expect(saveShelfItems).not.toHaveBeenCalled();
   });
 
+  test("waits for a book a stack names but the list doesn't have yet", async () => {
+    const pile = { id: 'stack-a', kind: 'stack', row: 0, offset: 0, bookIds: ['a', 'b'] } as ShelfItem;
+    await render(2026, booksState([book('a')]));
+    await act(() => emit[2026](shelf([pile]), false));
+    await act(() => jest.advanceTimersByTime(4000));
+    expect(saveShelfItems).not.toHaveBeenCalled();
+    await act(() => jest.advanceTimersByTime(1000));
+    expect(saveShelfItems).toHaveBeenCalledTimes(1);
+  });
+
   test('keeps the late book where it was saved', async () => {
     const { result, rerender } = await render(2026, booksState([book('a')]));
     await act(() => emit[2026](shelf([item('a', 0), item('b', 4)]), false));

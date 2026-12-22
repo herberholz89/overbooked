@@ -15,6 +15,10 @@ import { isKnownItem, type RowSpec, type Shelf, type ShelfItem } from './types';
 
 type Saved = { uid: string; year: number; shelf: Shelf | null; fromCache: boolean };
 
+/** The books an item stands for. */
+const bookIdsOf = (item: ShelfItem): string[] =>
+  item.kind === 'stack' ? item.bookIds : item.kind === 'decoration' ? [] : [item.bookId];
+
 const NOTHING = { items: [] as ShelfItem[], overflow: [] as Book[] };
 
 /** How long a save waits for a book the saved shelf names but the book list doesn't have yet. */
@@ -64,13 +68,14 @@ export function useShelf(
   );
 
   // A shelf saved by a newer version may hold kinds this one can't draw; saving would delete them.
-  const savedItems: { kind: string; bookId?: string }[] = shelf?.items ?? [];
+  const savedItems: { kind: string }[] = shelf?.items ?? [];
   const holdsUnknown = savedItems.some((i) => !isKnownItem(i));
   // A saved item naming a book that isn't loaded may be a book still on its way, so wait a little
   // before saving without it. If it never comes, it was removed, and the save goes ahead.
   const missingKey = savedItems
-    .filter((i) => isKnownItem(i) && !booksById.has(i.bookId))
-    .map((i) => i.bookId)
+    .filter(isKnownItem)
+    .flatMap(bookIdsOf)
+    .filter((id) => !booksById.has(id))
     .sort()
     .join(',');
   // The clock only runs once both lists are from the server, so time spent offline doesn't count.
