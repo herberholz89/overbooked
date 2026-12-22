@@ -1,10 +1,13 @@
-import { renderRouter, screen } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { Pressable, Text } from 'react-native';
 
 import DecorScreen from '@/app/(tabs)/decor';
 import type { Book } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
 import { DECORATIONS } from '@/features/rewards/decorations';
 import { useRewards } from '@/features/rewards/RewardsProvider';
+import { ShelfYearProvider, useShelfYear } from '@/features/shelf/ShelfYear';
 
 jest.mock('@/features/books/useBooks', () => ({ useBooks: jest.fn() }));
 jest.mock('@/features/rewards/RewardsProvider', () => ({ useRewards: jest.fn() }));
@@ -36,7 +39,37 @@ function given(books: Book[], unlocked: string[], next: string | null) {
 beforeEach(() => jest.useFakeTimers({ doNotFake: ['setTimeout', 'setImmediate', 'nextTick', 'queueMicrotask'] }).setSystemTime(new Date(2026, 11, 17)));
 afterEach(() => jest.useRealTimers());
 
-const renderDecor = () => renderRouter({ decor: DecorScreen }, { initialUrl: '/decor' });
+/** Stands in for the shelf screen: picks a year and shows what Decor asked to place. */
+function FakeShelf() {
+  const { year, pickYear, placing } = useShelfYear();
+  return (
+    <>
+      <Pressable onPress={() => pickYear(2025)}>
+        <Text>Show 2025</Text>
+      </Pressable>
+      <Text>{`Shelf ${year}, placing ${placing ?? 'nothing'}`}</Text>
+    </>
+  );
+}
+function Layout({ children }: { children?: React.ReactNode }) {
+  return <ShelfYearProvider>{children}</ShelfYearProvider>;
+}
+const renderDecor = (initialUrl = '/decor') =>
+  renderRouter(
+    {
+      _layout: () => {
+        const { Slot } = jest.requireActual('expo-router');
+        return (
+          <Layout>
+            <Slot />
+          </Layout>
+        );
+      },
+      index: FakeShelf,
+      decor: DecorScreen,
+    },
+    { initialUrl },
+  );
 
 test('a new reader has the bookend, with the fern next', async () => {
   given([], ['bookend'], 'potted-fern');
@@ -48,7 +81,8 @@ test('a new reader has the bookend, with the fern next', async () => {
   expect(screen.getByText('Unlocks at level 2')).toBeTruthy();
   expect(screen.getByText('Bookend')).toBeTruthy();
   expect(screen.getByText('Use each one as many times as you like.')).toBeTruthy();
-  expect(screen.getByText("You'll be able to arrange these on your shelves soon.")).toBeTruthy();
+  expect(screen.getByText('Tap one on a shelf to resize, mirror or take it off.')).toBeTruthy();
+  expect(screen.queryByText("You'll be able to arrange these on your shelves soon.")).toBeNull();
 });
 
 test('three unlocked plus the next one', async () => {
@@ -71,4 +105,21 @@ test('says "1 book" in the singular', async () => {
   given([1, 2, 3, 4, 5, 6, 7].map((i) => book(i)), ['bookend', 'potted-fern', 'tea-cup'], 'cactus');
   await renderDecor();
   expect(screen.getByText('~1 book to go')).toBeTruthy();
+});
+
+test('each decoration you have can go on the shelf you were looking at', async () => {
+  given([book(1, 2025), book(2)], ['bookend', 'potted-fern'], 'tea-cup');
+  await renderDecor('/');
+  await fireEvent.press(screen.getByText('Show 2025'));
+  await act(() => router.navigate('/decor'));
+  expect(screen.getAllByText('Put on the 2025 shelf')).toHaveLength(2);
+  await fireEvent.press(screen.getByLabelText('Put the Potted fern on the 2025 shelf'));
+  expect(screen).toHavePathname('/');
+  expect(screen.getByText('Shelf 2025, placing potted-fern')).toBeTruthy();
+});
+
+test('the button names this year while the shelf follows it', async () => {
+  given([book(1)], ['bookend'], 'potted-fern');
+  await renderDecor();
+  expect(screen.getByText('Put on the 2026 shelf')).toBeTruthy();
 });

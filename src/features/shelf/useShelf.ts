@@ -15,6 +15,10 @@ import { isKnownItem, type RowSpec, type Shelf, type ShelfItem } from './types';
 
 type Saved = { uid: string; year: number; shelf: Shelf | null; fromCache: boolean };
 
+/** The books an item stands for. */
+const bookIdsOf = (item: ShelfItem): string[] =>
+  item.kind === 'stack' ? item.bookIds : item.kind === 'decoration' ? [] : [item.bookId];
+
 const NOTHING = { items: [] as ShelfItem[], overflow: [] as Book[] };
 
 /** How long a save waits for a book the saved shelf names but the book list doesn't have yet. */
@@ -33,6 +37,12 @@ export function useShelf(
   caseRowCount: number;
   room: Room;
   booksById: Map<string, Book>;
+  /** Whether the reader can move things now: the same condition as saving. */
+  canArrange: boolean;
+  /** Why arranging is off, once the shelf has loaded. */
+  arrangeBlocked: 'offline' | 'newer' | null;
+  /** Shows a new layout at once and saves it; held on screen until the saved shelf changes. */
+  arrange: (items: ShelfItem[]) => void;
 } {
   const uid = useAuth().user?.uid ?? null;
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -48,6 +58,15 @@ export function useShelf(
   const loading = booksLoading || !current;
   const isThisYear = year === yearOf(localToday(new Date()));
 
+  // A layout the reader just arranged, shown until the saved shelf changes (to it, or to something newer).
+  const savedJson = JSON.stringify(shelf?.items ?? []);
+  const holdKey = `${uid}/${year}`;
+  const [held, setHeld] = useState<{ key: string; base: string; items: ShelfItem[] } | null>(null);
+  const holding = held !== null && held.key === holdKey && held.base === savedJson ? held : null;
+  // Once the saved shelf moves on, the hold is over for good: if the shelf later comes back to where
+  // it started (another device, or a save the server refused), that's what shows.
+  if (held !== null && !holding) setHeld(null);
+
   const rows = useMemo(() => rowsFor(shelf?.caseId, shelf?.extraRows), [shelf?.caseId, shelf?.extraRows]);
   const booksById = useMemo(() => new Map(books.map((b) => [b.id, b])), [books]);
   const { items, overflow } = useMemo(
@@ -55,22 +74,23 @@ export function useShelf(
       loading
         ? NOTHING
         : reconcileShelf({
-            items: shelf?.items ?? [],
+            items: holding?.items ?? shelf?.items ?? [],
             rows,
             finished: finishedBooks(books, year),
             reading: isThisYear ? readingBook : null,
           }),
-    [loading, shelf, rows, books, year, isThisYear, readingBook],
+    [loading, shelf, holding, rows, books, year, isThisYear, readingBook],
   );
 
   // A shelf saved by a newer version may hold kinds this one can't draw; saving would delete them.
-  const savedItems: { kind: string; bookId?: string }[] = shelf?.items ?? [];
+  const savedItems: { kind: string }[] = shelf?.items ?? [];
   const holdsUnknown = savedItems.some((i) => !isKnownItem(i));
   // A saved item naming a book that isn't loaded may be a book still on its way, so wait a little
   // before saving without it. If it never comes, it was removed, and the save goes ahead.
   const missingKey = savedItems
-    .filter((i) => isKnownItem(i) && !booksById.has(i.bookId))
-    .map((i) => i.bookId)
+    .filter(isKnownItem)
+    .flatMap(bookIdsOf)
+    .filter((id) => !booksById.has(id))
     .sort()
     .join(',');
   // The clock only runs once both lists are from the server, so time spent offline doesn't count.
@@ -87,17 +107,36 @@ export function useShelf(
   // Saving from a half-loaded cache could overwrite a good layout, so both must come from the server.
   const ready = fromServer && !holdsUnknown && missingSettled;
   const layout = JSON.stringify(items);
-  const changed = layout !== JSON.stringify(shelf?.items ?? []);
+  // While a just-arranged layout is held, its own save is on the way; don't send a second.
+  const changed = !holding && layout !== savedJson;
+  const look = { caseId: shelf?.caseId ?? DEFAULT_CASE_ID, roomId: shelf?.roomId ?? DEFAULT_ROOM_ID };
 
   const saveItems = useEffectEvent(() => {
     if (!uid) return;
-    const look = { caseId: shelf?.caseId ?? DEFAULT_CASE_ID, roomId: shelf?.roomId ?? DEFAULT_ROOM_ID };
     save(saveShelfItems(db, uid, year, items, look));
   });
   useEffect(() => {
     if (ready && changed) saveItems();
   }, [ready, changed, layout, year]);
 
+  const arrange = (next: ShelfItem[]) => {
+    if (!uid || !ready) return;
+    setHeld({ key: holdKey, base: savedJson, items: next });
+    save(saveShelfItems(db, uid, year, next, look));
+  };
+  const arrangeBlocked = loading ? null : holdsUnknown ? 'newer' : fromServer ? null : 'offline';
+
   const caseRowCount = rowsFor(shelf?.caseId).length;
-  return { loading, items, overflow, rows, caseRowCount, room: roomFor(shelf?.roomId), booksById };
+  return {
+    loading,
+    items,
+    overflow,
+    rows,
+    caseRowCount,
+    room: roomFor(shelf?.roomId),
+    booksById,
+    canArrange: ready,
+    arrangeBlocked,
+    arrange,
+  };
 }

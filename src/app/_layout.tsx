@@ -2,6 +2,7 @@ import { YoungSerif_400Regular } from '@expo-google-fonts/young-serif/400Regular
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useAuth } from '@/features/auth/useAuth';
 import { statusBarHeight, type DisplayWindow } from '@/lib/displayMode';
@@ -25,22 +26,25 @@ export default function RootLayout() {
 
   const signedIn = user !== null;
   return (
-    // The wall shows behind the clock on every screen; without it, iOS's white clock vanishes on light ones.
-    <View
-      testID="app-frame"
-      style={{ flex: 1, paddingTop: statusBarHeight(webWindow), backgroundColor: tokens.wall }}
-    >
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={signedIn}>
-          {/* The footer screens. Leaving them (signing out) forgets everything in them. */}
-          <Stack.Screen name="(tabs)" options={{ title: 'Overbooked', contentStyle: { backgroundColor: tokens.wall } }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
-          {/* On the wall too, so iOS's blur under the clock has nothing light to smear. */}
-          <Stack.Screen name="sign-in" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
-          <Stack.Screen name="sign-up" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
-        </Stack.Protected>
-      </Stack>
-    </View>
+    // Drags on the shelf need the gesture root around everything.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* The wall shows behind the clock on every screen; without it, iOS's white clock vanishes on light ones. */}
+      <View
+        testID="app-frame"
+        style={{ flex: 1, paddingTop: statusBarHeight(webWindow), backgroundColor: tokens.wall }}
+      >
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={signedIn}>
+            {/* The footer screens. Leaving them (signing out) forgets everything in them. */}
+            <Stack.Screen name="(tabs)" options={{ title: 'Overbooked', contentStyle: { backgroundColor: tokens.wall } }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!signedIn}>
+            {/* On the wall too, so iOS's blur under the clock has nothing light to smear. */}
+            <Stack.Screen name="sign-in" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
+            <Stack.Screen name="sign-up" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
+          </Stack.Protected>
+        </Stack>
+      </View>
+    </GestureHandlerRootView>
   );
 }

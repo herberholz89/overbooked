@@ -20,6 +20,8 @@ if (!exported) {
     ['draws the page behind the clock', 'name="apple-mobile-web-app-status-bar-style" content="black-translucent"'],
     ['shows the dark wall around the app', 'background-color: #1f3b3a'],
     ['scrolls but never zooms', '* { touch-action: pan-x pan-y; }'],
+    // iOS lifts a copy of a held picture and takes the touch, so a held cover or decoration never dragged.
+    ['never lets iOS pick up a picture', 'img { -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none; }'],
   ])('%s', (_label, snippet) => {
     expect(html).toContain(snippet);
   });

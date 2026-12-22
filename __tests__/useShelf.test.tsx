@@ -141,7 +141,7 @@ test('says how many rows the bookcase itself has, so added rows can scroll', asy
 });
 
 describe('holding saves that could lose items', () => {
-  const stack = { id: 'stack-1', kind: 'stack', row: 1, offset: 0, bookIds: ['x'] } as unknown as ShelfItem;
+  const stack = { id: 'cat-1', kind: 'shelf-cat', row: 1, offset: 0 } as unknown as ShelfItem;
 
   test("never saves a shelf with a kind it doesn't know", async () => {
     const { result } = await render(2026, booksState([book('a')]));
@@ -159,6 +159,16 @@ describe('holding saves that could lose items', () => {
     await rerender({ year: 2026, state: booksState([book('a'), book('b')]) });
     await act(() => jest.advanceTimersByTime(10_000));
     expect(saveShelfItems).not.toHaveBeenCalled();
+  });
+
+  test("waits for a book a stack names but the list doesn't have yet", async () => {
+    const pile = { id: 'stack-a', kind: 'stack', row: 0, offset: 0, bookIds: ['a', 'b'] } as ShelfItem;
+    await render(2026, booksState([book('a')]));
+    await act(() => emit[2026](shelf([pile]), false));
+    await act(() => jest.advanceTimersByTime(4000));
+    expect(saveShelfItems).not.toHaveBeenCalled();
+    await act(() => jest.advanceTimersByTime(1000));
+    expect(saveShelfItems).toHaveBeenCalledTimes(1);
   });
 
   test('keeps the late book where it was saved', async () => {
@@ -197,5 +207,81 @@ describe('holding saves that could lose items', () => {
     await rerender({ year: 2026, state: booksState([book('a'), book('b')]) });
     await act(() => jest.advanceTimersByTime(10_000));
     expect(saveShelfItems).not.toHaveBeenCalled();
+  });
+});
+
+describe('arranging', () => {
+  const synced = async (items: ShelfItem[], books: Book[]) => {
+    const hook = await render(2026, booksState(books));
+    await act(() => emit[2026](shelf(items), false));
+    (saveShelfItems as jest.Mock).mockClear();
+    return hook;
+  };
+
+  test('can arrange once both lists come from the server', async () => {
+    const { result } = await synced([item('a', 0)], [book('a')]);
+    expect(result.current.canArrange).toBe(true);
+    expect(result.current.arrangeBlocked).toBeNull();
+  });
+
+  test('not while the shelf is only cached', async () => {
+    const { result } = await render(2026, booksState([book('a')]));
+    await act(() => emit[2026](shelf([item('a', 0)]), true));
+    expect(result.current.canArrange).toBe(false);
+    expect(result.current.arrangeBlocked).toBe('offline');
+  });
+
+  test('not on a shelf from a newer version', async () => {
+    const cat = { id: 'cat-1', kind: 'shelf-cat', row: 1, offset: 0 } as unknown as ShelfItem;
+    const { result } = await synced([item('a', 0), cat], [book('a')]);
+    expect(result.current.canArrange).toBe(false);
+    expect(result.current.arrangeBlocked).toBe('newer');
+  });
+
+  test('arrange shows the new layout at once and saves it once', async () => {
+    const { result } = await synced([item('a', 0)], [book('a')]);
+    await act(() => result.current.arrange([item('a', 10)]));
+    expect(result.current.items).toEqual([item('a', 10)]);
+    await act(() => jest.advanceTimersByTime(10_000));
+    expect(saveShelfItems).toHaveBeenCalledTimes(1);
+    expect(saveShelfItems).toHaveBeenCalledWith(db, 'alice', 2026, [item('a', 10)], look);
+  });
+
+  test("a second drop builds on the first before it's saved", async () => {
+    const { result } = await synced([item('a', 0), item('b', 4)], [book('a'), book('b')]);
+    await act(() => result.current.arrange([item('a', 10), item('b', 4)]));
+    await act(() => result.current.arrange(result.current.items.map((i) => (i.id === 'book-b' ? item('b', 20) : i))));
+    expect(saveShelfItems).toHaveBeenCalledTimes(2);
+    expect(saveShelfItems).toHaveBeenLastCalledWith(db, 'alice', 2026, [item('a', 10), item('b', 20)], look);
+  });
+
+  test('the held layout ends when the saved shelf catches up, and later changes show', async () => {
+    const { result } = await synced([item('a', 0)], [book('a')]);
+    await act(() => result.current.arrange([item('a', 10)]));
+    await act(() => emit[2026](shelf([item('a', 10)]), false));
+    expect(result.current.items).toEqual([item('a', 10)]);
+    await act(() => emit[2026](shelf([item('a', 3)]), false));
+    expect(result.current.items).toEqual([item('a', 3)]);
+    expect(saveShelfItems).toHaveBeenCalledTimes(1);
+  });
+
+  test('an ended hold stays ended when the saved shelf goes back to where it started', async () => {
+    const { result } = await synced([item('a', 0)], [book('a')]);
+    await act(() => result.current.arrange([item('a', 10)]));
+    await act(() => emit[2026](shelf([item('a', 10)]), false));
+    // Another device moves the book back.
+    await act(() => emit[2026](shelf([item('a', 0)]), false));
+    expect(result.current.items).toEqual([item('a', 0)]);
+    await act(() => result.current.arrange([item('a', 0), item('b', 20)]));
+    expect(saveShelfItems).toHaveBeenLastCalledWith(db, 'alice', 2026, [item('a', 0), item('b', 20)], look);
+  });
+
+  test('a rejected save shows the shelf as it was, not the rejected layout', async () => {
+    const { result } = await synced([item('a', 0)], [book('a')]);
+    await act(() => result.current.arrange([item('a', 10)]));
+    // Firestore shows the write at once, then rolls it back when the server refuses it.
+    await act(() => emit[2026](shelf([item('a', 10)]), true));
+    await act(() => emit[2026](shelf([item('a', 0)]), false));
+    expect(result.current.items).toEqual([item('a', 0)]);
   });
 });

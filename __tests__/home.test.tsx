@@ -1,10 +1,12 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { useReducer } from 'react';
 import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import HomeScreen from '@/app/(tabs)/index';
 import type { Book } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
+import { ShelfYearProvider } from '@/features/shelf/ShelfYear';
 import { rowsFor } from '@/features/shelf/bookcases';
 import { addShelfRow } from '@/features/shelf/shelfStore';
 import type { ShelfItem } from '@/features/shelf/types';
@@ -59,8 +61,19 @@ function withShelf(
 
 const layout = async (width = 378, height = 600) =>
   fireEvent(screen.getByTestId('bookcase-area'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+/** The app's root layout gives every screen the gesture root; this test renders the screen alone. */
+// The shelf's year lives in ShelfYearProvider, shared with Decor (see the tabs layout).
+function ShelfWithGestures() {
+  return (
+    <ShelfYearProvider>
+      <GestureHandlerRootView>
+        <HomeScreen />
+      </GestureHandlerRootView>
+    </ShelfYearProvider>
+  );
+}
 const renderHome = async (size?: { width: number; height: number }) => {
-  await renderRouter({ index: HomeScreen, add: () => null }, { initialUrl: '/' });
+  await renderRouter({ index: ShelfWithGestures, add: () => null }, { initialUrl: '/' });
   await layout(size?.width, size?.height);
 };
 const normalSpineWidth = (label: string) => StyleSheet.flatten(screen.getByLabelText(label).props.style).width;
@@ -100,6 +113,34 @@ test('draws each item on the shelf', async () => {
   const slot = StyleSheet.flatten(screen.getByTestId('item-book-p').props.style);
   const unit = Number(spine.width) / 2;
   expect(slot).toEqual(expect.objectContaining({ position: 'absolute', left: 3 * unit, bottom: 0 }));
+});
+
+test('draws a saved stack and decoration', async () => {
+  withShelf([book('a', { title: 'Piranesi' }), book('b', { title: 'Dune' })], {
+    items: [
+      { id: 'stack-a', kind: 'stack', row: 0, offset: 0, bookIds: ['a', 'b'], topper: { decorationId: 'tea-cup' } },
+      { id: 'd1', kind: 'decoration', decorationId: 'bookend', row: 1, offset: 4, mirrored: true },
+    ],
+  });
+  await renderHome();
+  expect(screen.getByLabelText('Lying flat: Piranesi')).toBeTruthy();
+  expect(screen.getByLabelText('Lying flat: Dune')).toBeTruthy();
+  expect(screen.getByLabelText('Cup of tea')).toBeTruthy();
+  expect(screen.getByLabelText('Bookend, mirrored')).toBeTruthy();
+});
+
+test("the trailing plant's leaves don't catch taps", async () => {
+  withShelf([], { items: [{ id: 'd1', kind: 'decoration', decorationId: 'trailing-plant', row: 0, offset: 0 }] });
+  await renderHome();
+  const hang = screen.getByTestId('hang-d1');
+  expect(hang.props.pointerEvents).toBe('none');
+  expect(StyleSheet.flatten(hang.props.style).height).toBe(4 * 11);
+});
+
+test('leaves on the bottom row stop at the board', async () => {
+  withShelf([], { items: [{ id: 'd1', kind: 'decoration', decorationId: 'trailing-plant', row: 3, offset: 0 }] });
+  await renderHome();
+  expect(StyleSheet.flatten(screen.getByTestId('hang-d1').props.style).height).toBe(11);
 });
 
 test('opens on this year and switches years', async () => {
@@ -187,7 +228,7 @@ const piranesi = () =>
 
 test('draws no bookcase until it knows how much room there is', async () => {
   piranesi();
-  await renderRouter({ index: HomeScreen, add: () => null }, { initialUrl: '/' });
+  await renderRouter({ index: ShelfWithGestures, add: () => null }, { initialUrl: '/' });
   expect(screen.queryByLabelText('Piranesi, by Susanna Clarke')).toBeNull();
   await layout();
   expect(normalSpineWidth('Piranesi, by Susanna Clarke')).toBe(22);

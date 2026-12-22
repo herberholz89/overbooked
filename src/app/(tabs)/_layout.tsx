@@ -5,6 +5,7 @@ import { FooterIcon, type FooterIconName } from '@/components/FooterIcon';
 import { BooksProvider } from '@/features/books/BooksProvider';
 import { RewardBanner } from '@/features/rewards/RewardBanner';
 import { RewardsProvider } from '@/features/rewards/RewardsProvider';
+import { ShelfYearProvider } from '@/features/shelf/ShelfYear';
 import { homeIndicatorHeight, type DisplayWindow } from '@/lib/displayMode';
 import { roomFor } from '@/theme/rooms';
 
@@ -36,26 +37,29 @@ export default function TabsLayout() {
   const homeIndicator = homeIndicatorHeight(webWindow);
   return (
     <BooksProvider>
-      <RewardsProvider>
-        <Tabs
-          tabBar={(props) => <Footer {...props} />}
-          // Only replaces the real inset where iOS reports none.
-          safeAreaInsets={homeIndicator > 0 ? { bottom: homeIndicator } : undefined}
-          screenOptions={{
-            headerShown: false,
-            sceneStyle: { backgroundColor: tokens.wall },
-            tabBarStyle: { backgroundColor: tokens.wallShade, borderTopColor: tokens.shadow },
-            tabBarActiveTintColor: tokens.text,
-            tabBarInactiveTintColor: tokens.textMuted,
-          }}
-        >
-          <Tabs.Screen name="index" options={{ title: 'Shelf', tabBarIcon: icon('shelf') }} />
-          {/* Leaving Add a book closes its later pages, so coming back starts on a fresh search. */}
-          <Tabs.Screen name="add" options={{ title: 'Add a book', tabBarIcon: icon('add'), popToTopOnBlur: true }} />
-          <Tabs.Screen name="decor" options={{ title: 'Decor', tabBarIcon: icon('decor') }} />
-          <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('profile') }} />
-        </Tabs>
-      </RewardsProvider>
+      {/* The shelf's year, shared with Decor, which puts decorations on that shelf. */}
+      <ShelfYearProvider>
+        <RewardsProvider>
+          <Tabs
+            tabBar={(props) => <Footer {...props} />}
+            // Only replaces the real inset where iOS reports none.
+            safeAreaInsets={homeIndicator > 0 ? { bottom: homeIndicator } : undefined}
+            screenOptions={{
+              headerShown: false,
+              sceneStyle: { backgroundColor: tokens.wall },
+              tabBarStyle: { backgroundColor: tokens.wallShade, borderTopColor: tokens.shadow },
+              tabBarActiveTintColor: tokens.text,
+              tabBarInactiveTintColor: tokens.textMuted,
+            }}
+          >
+            <Tabs.Screen name="index" options={{ title: 'Shelf', tabBarIcon: icon('shelf') }} />
+            {/* Leaving Add a book closes its later pages, so coming back starts on a fresh search. */}
+            <Tabs.Screen name="add" options={{ title: 'Add a book', tabBarIcon: icon('add'), popToTopOnBlur: true }} />
+            <Tabs.Screen name="decor" options={{ title: 'Decor', tabBarIcon: icon('decor') }} />
+            <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('profile') }} />
+          </Tabs>
+        </RewardsProvider>
+      </ShelfYearProvider>
     </BooksProvider>
   );
 }

@@ -3,7 +3,9 @@ import { join } from 'path';
 
 import {
   DECORATIONS,
+  decorationById,
   nextDecoration,
+  sizeOf,
   unlockedDecorations,
   unlockedIds,
 } from '@/features/rewards/decorations';
@@ -81,4 +83,46 @@ describe('art', () => {
   test.each(ALL)('%s never uses the reward gold', (id) => {
     expect(svg(id).toLowerCase()).not.toContain('#e0b44c');
   });
+});
+
+describe('sizeOf', () => {
+  const dec = (id: string) => decorationById(id)!;
+
+  test('medium is the catalog size', () => {
+    for (const d of DECORATIONS) {
+      const { width, height, hang = 0 } = d.variants.m;
+      expect(sizeOf(d)).toEqual({ width, height, hang });
+      expect(sizeOf(d, 'm')).toEqual({ width, height, hang });
+    }
+  });
+
+  test.each([
+    ['bookend', 's', { width: 3, height: 5, hang: 0 }],
+    ['bookend', 'l', { width: 5, height: 8, hang: 0 }],
+    ['candlestick', 's', { width: 2, height: 5, hang: 0 }],
+    ['candlestick', 'l', { width: 3, height: 8, hang: 0 }],
+    ['tea-cup', 's', { width: 2, height: 2, hang: 0 }],
+    ['tea-cup', 'l', { width: 4, height: 4, hang: 0 }],
+    ['desk-globe', 'l', { width: 6, height: 9, hang: 0 }],
+    ['trailing-plant', 's', { width: 3, height: 4, hang: 3 }],
+    ['trailing-plant', 'l', { width: 5, height: 6, hang: 4 }],
+  ] as const)('%s %s', (id, variant, expected) => {
+    expect(sizeOf(dec(id), variant)).toEqual(expected);
+  });
+
+  test('every size is at least 1 × 1 and at most 12 high', () => {
+    for (const d of DECORATIONS) {
+      for (const v of ['s', 'm', 'l'] as const) {
+        const { width, height } = sizeOf(d, v);
+        expect(width).toBeGreaterThanOrEqual(1);
+        expect(height).toBeGreaterThanOrEqual(1);
+        expect(height).toBeLessThanOrEqual(12);
+      }
+    }
+  });
+});
+
+test('decorationById finds a decoration, and not an unknown one', () => {
+  expect(decorationById('tea-cup')?.name).toBe('Cup of tea');
+  expect(decorationById('snow-globe')).toBeUndefined();
 });
