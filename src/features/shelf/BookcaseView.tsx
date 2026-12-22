@@ -33,6 +33,8 @@ export function BookcaseView({
             {items
               .filter((item) => item.row === index)
               .map((item) => {
+                // Stacks and decorations are drawn from Task 5 of milestone 5.
+                if (item.kind !== 'book' && item.kind !== 'faceout') return null;
                 const book = booksById.get(item.bookId);
                 if (!book) return null;
                 const Piece = item.kind === 'faceout' ? FaceOutBook : Spine;

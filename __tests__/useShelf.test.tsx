@@ -141,7 +141,7 @@ test('says how many rows the bookcase itself has, so added rows can scroll', asy
 });
 
 describe('holding saves that could lose items', () => {
-  const stack = { id: 'stack-1', kind: 'stack', row: 1, offset: 0, bookIds: ['x'] } as unknown as ShelfItem;
+  const stack = { id: 'cat-1', kind: 'shelf-cat', row: 1, offset: 0 } as unknown as ShelfItem;
 
   test("never saves a shelf with a kind it doesn't know", async () => {
     const { result } = await render(2026, booksState([book('a')]));

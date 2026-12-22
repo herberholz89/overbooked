@@ -1,7 +1,7 @@
 import type { Book } from '@/features/books/types';
 
 import { canPlace, FACEOUT_WIDTH, firstFreeGap, STANDING_HEIGHT, thicknessOf } from './grid';
-import { isKnownItem, type Placed, type RowSpec, type ShelfItem } from './types';
+import { isKnownItem, type BookItem, type FaceoutItem, type Placed, type RowSpec, type ShelfItem } from './types';
 
 const byFinishDate = (a: Book, b: Book) =>
   (a.finishedAt ?? '').localeCompare(b.finishedAt ?? '') ||
@@ -31,14 +31,14 @@ export function reconcileShelf({
   const placed: Placed[] = [];
   const done = new Set<string>();
 
-  const widthOf = (item: ShelfItem): number | null => {
+  const widthOf = (item: BookItem | FaceoutItem): number | null => {
     if (item.kind === 'faceout') return item.bookId === reading?.id ? FACEOUT_WIDTH : null;
     const book = finishedById.get(item.bookId);
     return book ? thicknessOf(book.spine) : null;
   };
 
   for (const item of items) {
-    if (!isKnownItem(item)) continue;
+    if (!isKnownItem(item) || (item.kind !== 'book' && item.kind !== 'faceout')) continue;
     const width = widthOf(item);
     if (width === null || done.has(item.bookId)) continue;
     const spot = { row: item.row, offset: item.offset, width, height: STANDING_HEIGHT };
@@ -49,14 +49,14 @@ export function reconcileShelf({
   }
 
   const overflow: Book[] = [];
-  const place = (book: Book, kind: ShelfItem['kind'], width: number) => {
+  const place = (book: Book, kind: 'book' | 'faceout', width: number) => {
     if (done.has(book.id)) return;
     const gap = firstFreeGap(placed, rows, width, STANDING_HEIGHT);
     if (!gap) {
       overflow.push(book);
       return;
     }
-    kept.push({ id: `${kind}-${book.id}`, kind, bookId: book.id, ...gap });
+    kept.push({ id: `${kind}-${book.id}`, kind, bookId: book.id, ...gap } as BookItem | FaceoutItem);
     placed.push({ ...gap, width, height: STANDING_HEIGHT });
   };
 

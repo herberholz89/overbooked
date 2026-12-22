@@ -33,6 +33,7 @@ const faceoutAt = (bookId: string, row: number, offset: number): ShelfItem => ({
 });
 
 const rows = rowsFor('oak-classic');
+const bookIdOf = (i: ShelfItem) => ('bookId' in i ? i.bookId : i.id);
 const empty = { items: [] as ShelfItem[], rows, finished: [] as Book[], reading: null as Book | null };
 
 test('places new books in finish-date order from the left', () => {
@@ -53,7 +54,7 @@ test('books finished the same day go in the order they were added', () => {
     book('a', { addedAt: '2026-03-02T00:00:00.000Z' }),
     book('b', { addedAt: '2026-03-01T00:00:00.000Z' }),
   ];
-  expect(reconcileShelf({ ...empty, finished }).items.map((i) => i.bookId)).toEqual(['b', 'a']);
+  expect(reconcileShelf({ ...empty, finished }).items.map(bookIdOf)).toEqual(['b', 'a']);
 });
 
 test('keeps saved positions', () => {
@@ -115,7 +116,7 @@ test("lists books that don't fit, and places them once there's room", () => {
   const narrow = [{ width: 4, clearance: 12 }];
   const finished = [book('a'), book('b'), book('c')];
   const full = reconcileShelf({ ...empty, rows: narrow, finished, reading: reading('r') });
-  expect(full.items.map((i) => i.bookId)).toEqual(['a', 'b']);
+  expect(full.items.map(bookIdOf)).toEqual(['a', 'b']);
   expect(full.overflow.map((b) => b.id)).toEqual(['c', 'r']);
 
   const roomier = reconcileShelf({ ...empty, rows: [...narrow, ...narrow], items: full.items, finished });

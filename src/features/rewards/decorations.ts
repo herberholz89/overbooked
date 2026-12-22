@@ -1,9 +1,13 @@
+export type Variant = 's' | 'm' | 'l';
+/** How one copy on a shelf looks. Missing means medium and not mirrored. */
+export type DecorLook = { variant?: Variant; mirrored?: boolean };
+
 /** A decoration that can be unlocked and then placed any number of times. Sizes are grid units. */
 export type Decoration = {
   id: string;
   name: string;
   unlockLevel: number;
-  /** Milestone 5 adds s and l. */
+  /** Medium, as drawn. Small and large come from it (see sizeOf). */
   variants: {
     m: {
       width: number;
@@ -60,4 +64,24 @@ export function unlockedDecorations(stored: string[], level: number): Decoration
 /** The first decoration not unlocked yet, or null when there's nothing left. */
 export function nextDecoration(stored: string[], level: number): Decoration | null {
   return DECORATIONS.find((dec) => !isUnlocked(dec, stored, level)) ?? null;
+}
+
+export function decorationById(id: string): Decoration | undefined {
+  return DECORATIONS.find((dec) => dec.id === id);
+}
+
+const SCALE: Record<Variant, number> = { s: 0.75, m: 1, l: 1.25 };
+/** Hanging leaves cross the board and the air above standing books, and no further. */
+const MAX_HANG = 4;
+
+/** A size variant, in grid units: medium scaled and rounded (halves up), never under 1. */
+export function sizeOf(decoration: Decoration, variant: Variant = 'm'): { width: number; height: number; hang: number } {
+  const { width, height, hang = 0 } = decoration.variants.m;
+  const k = SCALE[variant];
+  const scale = (n: number) => Math.max(1, Math.round(n * k));
+  return {
+    width: scale(width),
+    height: scale(height),
+    hang: hang === 0 ? 0 : Math.min(MAX_HANG, scale(hang)),
+  };
 }
