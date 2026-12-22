@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { PrimaryButton } from '@/features/auth/formParts';
@@ -7,10 +7,16 @@ import { finishedBooks, localToday, yearOf } from '@/features/books/bookRules';
 import { save } from '@/features/books/save';
 import { useBooks } from '@/features/books/useBooks';
 import { totalXp } from '@/features/books/xp';
+import { decorationById, type Variant } from '@/features/rewards/decorations';
 import { ShelfStatus } from '@/features/rewards/ShelfStatus';
+import { placeDecoration, removeDecoration, setLook } from '@/features/shelf/arrange';
 import { BookcaseView } from '@/features/shelf/BookcaseView';
 import { bookcaseUnit } from '@/features/shelf/bookcaseSize';
+import { DecorationSheet } from '@/features/shelf/DecorationSheet';
+import { footprintOf } from '@/features/shelf/grid';
+import { useShelfYear } from '@/features/shelf/ShelfYear';
 import { addShelfRow } from '@/features/shelf/shelfStore';
+import type { ShelfItem } from '@/features/shelf/types';
 import { useShelf } from '@/features/shelf/useShelf';
 import { YearSwitcher } from '@/features/shelf/YearSwitcher';
 import { shelfYears } from '@/features/shelf/years';
@@ -22,6 +28,9 @@ const BLOCKED = {
   newer: 'This shelf was arranged in a newer version of Overbooked. Reload the app to arrange it.',
 };
 const MAX_WIDTH = 560;
+/** How long a decoration just placed from Decor stays lit, so it's easy to find. */
+const FRESH_MS = 2000;
+const VARIANTS: Variant[] = ['s', 'm', 'l'];
 
 /** Fits on one screen: year switcher, bookcase, then streak and level. Only added rows scroll. */
 export default function HomeScreen() {
@@ -32,21 +41,64 @@ export default function HomeScreen() {
 
   const currentYear = yearOf(localToday(new Date()));
   const years = shelfYears(books, currentYear);
-  // null follows this year, so an app left open over New Year moves to the new shelf.
-  const [pickedYear, setPickedYear] = useState<number | null>(null);
-  const year = pickedYear !== null && years.includes(pickedYear) ? pickedYear : currentYear;
 
+  const { year, pickYear, placing, donePlacing } = useShelfYear();
   const { loading, items, overflow, rows, caseRowCount, room, booksById, canArrange, arrangeBlocked, arrange } = useShelf(
     year,
     booksState,
   );
   // Why a hold didn't drag, shown from that hold until the next change or another year.
   const [blockedIn, setBlockedIn] = useState<number | null>(null);
-  const blocked = blockedIn === year && arrangeBlocked ? BLOCKED[arrangeBlocked] : null;
-  const onArrange = (next: typeof items) => {
+  // Also while a decoration from Decor waits to be placed, so the tap there isn't met with nothing.
+  const blocked = (blockedIn === year || placing) && arrangeBlocked ? BLOCKED[arrangeBlocked] : null;
+  // "No room for …" after a decoration from Decor didn't fit, until the next change.
+  const [noRoom, setNoRoom] = useState<{ year: number; name: string } | null>(null);
+  const onArrange = (next: ShelfItem[]) => {
     setBlockedIn(null);
+    setNoRoom(null);
     arrange(next);
   };
+  const layout = { items, rows, booksById };
+
+  // A decoration asked for on Decor goes in the first free spot once the shelf can be arranged.
+  const [fresh, setFresh] = useState<string | null>(null);
+  const placed = useRef(false);
+  const placeFromDecor = useEffectEvent((decorationId: string) => {
+    const next = placeDecoration(layout, decorationId);
+    donePlacing();
+    if (!next) {
+      setNoRoom({ year, name: decorationById(decorationId)?.name ?? 'decoration' });
+      return;
+    }
+    onArrange(next);
+    setFresh(next[next.length - 1].id);
+  });
+  useEffect(() => {
+    // Once per request, even if the effect runs twice before it's cleared.
+    if (!placing) placed.current = false;
+    else if (canArrange && !placed.current) {
+      placed.current = true;
+      placeFromDecor(placing);
+    }
+  }, [placing, canArrange]);
+  useEffect(() => {
+    if (!fresh) return;
+    const timer = setTimeout(() => setFresh(null), FRESH_MS);
+    return () => clearTimeout(timer);
+  }, [fresh]);
+  const freshItem = fresh ? items.find((i) => i.id === fresh) : undefined;
+  const freshSpot = freshItem ? footprintOf(freshItem, booksById) : null;
+
+  // The sheet for a tapped decoration: one on the floor, or a stack's topper (by the stack's id).
+  const [sheetFor, setSheetFor] = useState<string | null>(null);
+  const sheetItem = sheetFor ? items.find((i) => i.id === sheetFor) : undefined;
+  const sheetLook = sheetItem?.kind === 'decoration' ? sheetItem : sheetItem?.kind === 'stack' ? sheetItem.topper : undefined;
+  const sheetDecoration = sheetLook && decorationById(sheetLook.decorationId);
+  const fits = Object.fromEntries(
+    VARIANTS.map((v) => [v, !!sheetFor && setLook(layout, sheetFor, { variant: v }) !== null]),
+  ) as Record<Variant, boolean>;
+  const openSheet = (itemId: string) => (canArrange ? setSheetFor(itemId) : setBlockedIn(year));
+
   const { tokens } = room;
   const onWall = { background: tokens.text, color: tokens.wall };
   const unit = space && bookcaseUnit(space, rows.slice(0, caseRowCount));
@@ -58,7 +110,7 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: tokens.wall }]}>
-      <YearSwitcher years={years} year={year} onChange={(y) => setPickedYear(y === currentYear ? null : y)} tokens={tokens} />
+      <YearSwitcher years={years} year={year} onChange={(y) => pickYear(y === currentYear ? null : y)} tokens={tokens} />
 
       <View testID="bookcase-area" style={styles.area} onLayout={measure}>
         <ScrollView contentContainerStyle={styles.scroll}>
@@ -72,6 +124,8 @@ export default function HomeScreen() {
               canArrange={canArrange}
               onArrange={onArrange}
               onBlocked={() => setBlockedIn(year)}
+              onDecorationTap={openSheet}
+              highlight={freshSpot ? { placed: [], target: freshSpot } : undefined}
             />
           )}
         </ScrollView>
@@ -91,6 +145,9 @@ export default function HomeScreen() {
       </View>
 
       {blocked && <Text style={[styles.message, { color: tokens.text }]}>{blocked}</Text>}
+      {noRoom?.year === year && (
+        <Text style={[styles.message, { color: tokens.text }]}>{`No room for the ${noRoom.name} on this shelf.`}</Text>
+      )}
 
       {overflow.length > 0 && (
         <View style={styles.overflow}>
@@ -103,6 +160,24 @@ export default function HomeScreen() {
             {...onWall}
           />
         </View>
+      )}
+
+      {sheetFor && sheetLook && sheetDecoration && (
+        <DecorationSheet
+          visible
+          decoration={sheetDecoration}
+          look={{ variant: sheetLook.variant, mirrored: sheetLook.mirrored }}
+          fits={fits}
+          onLook={(look) => {
+            const next = setLook(layout, sheetFor, look);
+            if (next) onArrange(next);
+          }}
+          onRemove={() => {
+            onArrange(removeDecoration(layout, sheetFor));
+            setSheetFor(null);
+          }}
+          onClose={() => setSheetFor(null)}
+        />
       )}
 
       <ShelfStatus

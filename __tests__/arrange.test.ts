@@ -5,6 +5,7 @@ import {
   placeDecoration,
   removeDecoration,
   setLook,
+  stacksTaking,
   toggleLie,
   type Layout,
 } from '@/features/shelf/arrange';
@@ -270,5 +271,21 @@ describe('removeDecoration', () => {
     const [next] = removeDecoration(shelf, 's');
     expect(next).toEqual(stack('s', 0, 0, ['x']));
     expect(Object.keys(next)).not.toContain('topper');
+  });
+});
+
+describe('stacksTaking', () => {
+  test('a dragged decoration lights up only the stacks it would fit on', () => {
+    const items = [
+      stack('s', 0, 0, ['a']),
+      stack('full', 0, 6, ['k1', 'k2', 'k3', 'k4']),
+      stack('capped', 0, 12, ['b'], { decorationId: 'tea-cup' }),
+      decoration('d', 'bookend', 0, 20),
+    ];
+    expect(stacksTaking(layout(items), whole('d'))).toEqual([{ row: 0, offset: 0, width: 5, height: 2 }]);
+  });
+
+  test('a book lights up nothing', () => {
+    expect(stacksTaking(layout([stack('s', 0, 0, ['a']), standing('b', 0, 10)]), whole('book-b'))).toEqual([]);
   });
 });

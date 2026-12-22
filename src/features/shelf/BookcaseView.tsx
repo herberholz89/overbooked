@@ -6,11 +6,21 @@ import { DecorationArt } from '@/features/rewards/DecorationArt';
 import { decorationById, sizeOf } from '@/features/rewards/decorations';
 import type { RoomTokens } from '@/theme/rooms';
 
-import { applyDrop, dropTarget, grabFor, liftPiece, toggleLie, type Grab, type Layout, type Target } from './arrange';
+import {
+  applyDrop,
+  dropTarget,
+  grabFor,
+  liftPiece,
+  stacksTaking,
+  toggleLie,
+  type Grab,
+  type Layout,
+  type Target,
+} from './arrange';
 import { DecorationPiece } from './DecorationPiece';
 import { Draggable, type DragMove } from './Draggable';
 import { FaceOutBook } from './FaceOutBook';
-import { canStack, footprintOf, thicknessOf } from './grid';
+import { footprintOf, thicknessOf } from './grid';
 import { Spine } from './Spine';
 import { StackView, type StackPiece } from './StackView';
 import type { DecorationItem, Placed, RowSpec, ShelfItem, StackItem } from './types';
@@ -183,14 +193,7 @@ export function BookcaseView({
         setDrag(d);
         lastTarget.current = '';
         // A decoration lights up every stack that would take it.
-        const addition = lifted.addition;
-        const options =
-          addition?.kind === 'decoration'
-            ? lifted.rest.flatMap((i) =>
-                i.kind === 'stack' && canStack(i, addition, rows, booksById) ? (footprintOf(i, booksById) ?? []) : [],
-              )
-            : [];
-        setDragLight({ placed: options, target: null });
+        setDragLight({ placed: stacksTaking(layout, grab), target: null });
       },
       onMove: (m: DragMove) => {
         const d = dragRef.current;

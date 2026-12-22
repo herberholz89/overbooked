@@ -1,10 +1,12 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { finishedBooks, localToday, yearOf } from '@/features/books/bookRules';
 import { useBooks } from '@/features/books/useBooks';
 import { booksToNextLevel, levelProgress, totalXp } from '@/features/books/xp';
 import { DecorationArt } from '@/features/rewards/DecorationArt';
 import { useRewards } from '@/features/rewards/RewardsProvider';
+import { useShelfYear } from '@/features/shelf/ShelfYear';
 import { SERIF } from '@/theme/fonts';
 import { roomFor } from '@/theme/rooms';
 
@@ -14,6 +16,12 @@ const UNIT = 9;
 export default function DecorScreen() {
   const { books } = useBooks();
   const { unlocked, next } = useRewards();
+  // The shelf last on screen, where a decoration goes.
+  const { year, requestPlace } = useShelfYear();
+  const place = (id: string) => {
+    requestPlace(id);
+    router.navigate('/');
+  };
   const xp = totalXp(books);
   const { level, earned, needed } = levelProgress(xp);
   const thisYear = finishedBooks(books, yearOf(localToday(new Date()))).length;
@@ -58,11 +66,19 @@ export default function DecorScreen() {
               <DecorationArt decoration={d} unit={UNIT} />
             </View>
             <Text style={styles.itemName}>{d.name}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Put the ${d.name} on the ${year} shelf`}
+              onPress={() => place(d.id)}
+              style={styles.place}
+            >
+              <Text style={styles.placeText}>{`Put on the ${year} shelf`}</Text>
+            </Pressable>
           </View>
         ))}
       </View>
       <Text style={styles.muted}>Use each one as many times as you like.</Text>
-      <Text style={styles.muted}>You&apos;ll be able to arrange these on your shelves soon.</Text>
+      <Text style={styles.muted}>Tap one on a shelf to resize, mirror or take it off.</Text>
     </ScrollView>
   );
 }
@@ -82,6 +98,8 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   item: { width: 96, alignItems: 'center', gap: 4 },
   itemName: { color: tokens.text, fontSize: 13, textAlign: 'center' },
+  place: { paddingVertical: 6, paddingHorizontal: 4 },
+  placeText: { color: tokens.light, fontSize: 12, textAlign: 'center', textDecorationLine: 'underline' },
   // The bookcase back, so the art is seen as it will be on a shelf.
   case: {
     backgroundColor: tokens.caseBack,

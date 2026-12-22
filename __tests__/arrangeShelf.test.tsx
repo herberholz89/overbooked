@@ -3,9 +3,12 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
+import { useEffect } from 'react';
+
 import HomeScreen from '@/app/(tabs)/index';
 import type { Book } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
+import { ShelfYearProvider, useShelfYear } from '@/features/shelf/ShelfYear';
 import { saveShelfItems, subscribeShelf } from '@/features/shelf/shelfStore';
 import type { Shelf, ShelfItem } from '@/features/shelf/types';
 
@@ -41,11 +44,31 @@ const standing = (bookId: string, offset: number, row = 0): ShelfItem => ({
   offset,
 });
 const pile = (id: string, offset: number, bookIds: string[]): ShelfItem => ({ id, kind: 'stack', row: 0, offset, bookIds });
+const deco = (id: string, offset: number, row = 0, decorationId = 'bookend'): ShelfItem => ({
+  id,
+  kind: 'decoration',
+  decorationId,
+  row,
+  offset,
+});
+
+/** Asks for a decoration to be placed, as Decor's button does. */
+function PlaceOnMount({ id }: { id: string }) {
+  const { requestPlace } = useShelfYear();
+  useEffect(() => requestPlace(id), [id, requestPlace]);
+  return null;
+}
+/** Sends the shelf again, as Firestore would; set by renderShelf. */
+let emitShelf: (fromCache: boolean) => void = () => {};
 
 /** Unit 11 at 378 × 600 (see home.test). */
 const U = 11;
 
-async function renderShelf(books: Book[], items: ShelfItem[], { fromCache = false } = {}) {
+async function renderShelf(
+  books: Book[],
+  items: ShelfItem[],
+  { fromCache = false, placing }: { fromCache?: boolean; placing?: string } = {},
+) {
   (useBooks as jest.Mock).mockReturnValue({
     books,
     loading: false,
@@ -56,19 +79,24 @@ async function renderShelf(books: Book[], items: ShelfItem[], { fromCache = fals
   });
   (subscribeShelf as jest.Mock).mockImplementation((_db, _uid, year, onShelf) => {
     const shelf: Shelf = { year, caseId: 'oak-classic', roomId: 'evening-study', items };
+    emitShelf = (cached) => onShelf(shelf, cached);
     onShelf(shelf, fromCache);
     return () => {};
   });
   const Wrapped = () => (
-    <GestureHandlerRootView>
-      <HomeScreen />
-    </GestureHandlerRootView>
+    <ShelfYearProvider>
+      <GestureHandlerRootView>
+        {placing && <PlaceOnMount id={placing} />}
+        <HomeScreen />
+      </GestureHandlerRootView>
+    </ShelfYearProvider>
   );
   await renderRouter({ index: Wrapped, add: () => null }, { initialUrl: '/' });
   await fireEvent(screen.getByTestId('bookcase-area'), 'layout', {
     nativeEvent: { layout: { x: 0, y: 0, width: 378, height: 600 } },
   });
-  (saveShelfItems as jest.Mock).mockClear();
+  // A decoration asked for from Decor is saved while the shelf renders: keep that save.
+  if (!placing) (saveShelfItems as jest.Mock).mockClear();
 }
 
 /** A hold, then a drag by (dx, dy) points, from a touch at (x, y) inside the piece. */
@@ -84,6 +112,15 @@ async function drag(testID: string, dx: number, dy = 0, at = { x: 5, y: 5 }) {
   );
   // A drop is made two frames later (see Draggable).
   await act(() => jest.advanceTimersByTime(50));
+}
+async function tap(testID: string) {
+  await act(() =>
+    fireGestureHandler(getByGestureTestId(`${testID}-tap`), [
+      { state: State.BEGAN },
+      { state: State.ACTIVE },
+      { state: State.END },
+    ]),
+  );
 }
 async function doubleTap(testID: string) {
   await act(() =>
@@ -205,4 +242,73 @@ test('every piece keeps the browser from scrolling or zooming under it, so a hol
     const inner = screen.getByTestId(`${id}-touch`);
     expect(StyleSheet.flatten(inner.props.style)).toMatchObject({ touchAction: 'none' });
   }
+});
+
+describe('decorations', () => {
+  test('a decoration from Decor lands in the first free spot', async () => {
+    await renderShelf([book('a')], [standing('a', 0)], { placing: 'bookend' });
+    expect(saveShelfItems).toHaveBeenCalledTimes(1);
+    const placed = lastSaved().find((i) => i.kind === 'decoration');
+    expect(placed).toMatchObject({ kind: 'decoration', decorationId: 'bookend', row: 0, offset: 2 });
+    // Lit up for a moment, so it's easy to find.
+    expect(screen.getByTestId('drop-target')).toBeTruthy();
+    await act(() => jest.advanceTimersByTime(2000));
+    expect(screen.queryByTestId('drop-target')).toBeNull();
+  });
+
+  test('no room shows a message, saves nothing', async () => {
+    // Seven bookends (4 wide) fill each 30-unit row but for 2 units.
+    const full = [0, 1, 2, 3].flatMap((row) => [0, 4, 8, 12, 16, 20, 24].map((o) => deco(`d${row}-${o}`, o, row)));
+    await renderShelf([], full, { placing: 'potted-fern' });
+    expect(saveShelfItems).not.toHaveBeenCalled();
+    expect(screen.getByText('No room for the Potted fern on this shelf.')).toBeTruthy();
+  });
+
+  test('placing waits until the shelf can be arranged', async () => {
+    await renderShelf([book('a')], [standing('a', 0)], { placing: 'bookend', fromCache: true });
+    expect(saveShelfItems).not.toHaveBeenCalled();
+    // Says why nothing happened yet.
+    expect(screen.getByText('Arranging needs a connection.')).toBeTruthy();
+    await act(() => emitShelf(false));
+    expect(screen.queryByText('Arranging needs a connection.')).toBeNull();
+    expect(saveShelfItems).toHaveBeenCalledTimes(1);
+    expect(lastSaved().filter((i) => i.kind === 'decoration')).toHaveLength(1);
+  });
+
+  test('tapping a decoration opens its sheet', async () => {
+    await renderShelf([], [deco('d1', 10)]);
+    await tap('drag-d1');
+    expect(screen.getByText('Take off the shelf')).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Mirror' })).toBeTruthy();
+  });
+
+  test('Take off the shelf removes this copy only', async () => {
+    await renderShelf([], [deco('d1', 0), deco('d2', 10)]);
+    await tap('drag-d2');
+    await fireEvent.press(screen.getByText('Take off the shelf'));
+    expect(lastSaved()).toEqual([deco('d1', 0)]);
+    expect(screen.queryByText('Take off the shelf')).toBeNull();
+  });
+
+  test('a new size from the sheet is saved', async () => {
+    await renderShelf([], [deco('d1', 10)]);
+    await tap('drag-d1');
+    await fireEvent.press(screen.getByRole('button', { name: 'Large' }));
+    expect(lastSaved()).toEqual([{ ...deco('d1', 10), variant: 'l' }]);
+  });
+
+  test('a topper can be resized and taken off from the stack', async () => {
+    await renderShelf([book('c')], [{ id: 's', kind: 'stack', row: 0, offset: 0, bookIds: ['c'], topper: { decorationId: 'bookend' } }]);
+    await tap('drag-s-topper');
+    await fireEvent.press(screen.getByRole('switch', { name: 'Mirror' }));
+    expect(lastSaved()).toEqual([{ ...pile('s', 0, ['c']), topper: { decorationId: 'bookend', mirrored: true } }]);
+    await fireEvent.press(screen.getByText('Take off the shelf'));
+    expect(lastSaved()).toEqual([pile('s', 0, ['c'])]);
+  });
+
+  test('dragging a decoration onto a stack makes it the topper', async () => {
+    await renderShelf([book('c')], [pile('s', 0, ['c']), deco('d1', 20)]);
+    await drag('drag-d1', -18 * U);
+    expect(lastSaved()).toEqual([{ ...pile('s', 0, ['c']), topper: { decorationId: 'bookend' } }]);
+  });
 });

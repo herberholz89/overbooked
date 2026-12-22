@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import HomeScreen from '@/app/(tabs)/index';
 import type { Book } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
+import { ShelfYearProvider } from '@/features/shelf/ShelfYear';
 import { rowsFor } from '@/features/shelf/bookcases';
 import { addShelfRow } from '@/features/shelf/shelfStore';
 import type { ShelfItem } from '@/features/shelf/types';
@@ -61,11 +62,14 @@ function withShelf(
 const layout = async (width = 378, height = 600) =>
   fireEvent(screen.getByTestId('bookcase-area'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
 /** The app's root layout gives every screen the gesture root; this test renders the screen alone. */
+// The shelf's year lives in ShelfYearProvider, shared with Decor (see the tabs layout).
 function ShelfWithGestures() {
   return (
-    <GestureHandlerRootView>
-      <HomeScreen />
-    </GestureHandlerRootView>
+    <ShelfYearProvider>
+      <GestureHandlerRootView>
+        <HomeScreen />
+      </GestureHandlerRootView>
+    </ShelfYearProvider>
   );
 }
 const renderHome = async (size?: { width: number; height: number }) => {

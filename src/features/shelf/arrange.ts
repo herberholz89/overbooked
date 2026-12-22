@@ -140,6 +140,16 @@ export function liftPiece(
   return { width: lifted.floor.width, height: lifted.floor.height, addition: lifted.addition, rest: lifted.rest };
 }
 
+/** The stacks a grabbed decoration would fit on top of, to light up while it's dragged. */
+export function stacksTaking(layout: Layout, grab: Grab): Placed[] {
+  const lifted = lift(layout, grab);
+  const addition = lifted?.addition;
+  if (!lifted || addition?.kind !== 'decoration') return [];
+  return lifted.rest.flatMap((i) =>
+    i.kind === 'stack' && canStack(i, addition, layout.rows, layout.booksById) ? (footprintOf(i, layout.booksById) ?? []) : [],
+  );
+}
+
 /** The item in a row whose span covers x, if any. */
 function itemUnder(items: ShelfItem[], booksById: Map<string, Book>, row: number, x: number): ShelfItem | null {
   return (
