@@ -393,3 +393,7 @@ Deferred: a piece can stay hidden until the next render if the connection drops 
 2. **Double-tap:** lays books flat and stands them up as expected. Settles the open gesture decision: double-tap stays.
 3. **Tea cup:** works. The highlight around a decoration newly put on the shelf from Decor is on purpose. It marks where the copy landed for 2 seconds, and uses the drop-target look.
 4. **Trailing plant:** its leaves stayed on the row below while the plant was dragged. Now they're hidden during the drag (browser pane check mid-drag: shown before, hidden after, back after the drop). The plant wouldn't go on a stack. That's on purpose: the 2026-12-19 decision keeps it on a shelf floor, so its leaves have a row below to hang over.
+
+### Owner's iPhone, second round
+- The reading book and decorations now drag after a still hold.
+- A dragged trailing plant showed no leaves at all, because they were hidden during the drag. The owner asked to see the whole plant while dragging. Now a dragged decoration is drawn unclipped, its leaves moving with it over the rows below, and it's clipped at the floor again after the drop. Checked mid-drag in the browser pane: the leaves are clipped before the change and shown after it.

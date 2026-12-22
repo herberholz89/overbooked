@@ -139,6 +139,14 @@ describe('lying books, stacks and decorations', () => {
     );
   });
 
+  test('hanging leaves are cut off at the floor, except while the piece is dragged', async () => {
+    const style = () => StyleSheet.flatten(screen.getByLabelText('Trailing plant').props.style);
+    await render(<DecorationPiece decorationId="trailing-plant" look={{}} unit={10} />);
+    expect(style().overflow).toBe('hidden');
+    await render(<DecorationPiece decorationId="trailing-plant" look={{}} unit={10} whole />);
+    expect(style().overflow).toBe('visible');
+  });
+
   test('a mirrored decoration is flipped and says so', async () => {
     await render(<DecorationPiece decorationId="bookend" look={{ mirrored: true }} unit={10} />);
     expect(screen.getByLabelText('Bookend, mirrored')).toBeTruthy();

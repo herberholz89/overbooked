@@ -36,12 +36,15 @@ function Piece({
   tokens,
   unit,
   wrap,
+  dragging = false,
 }: {
   item: ShelfItem;
   booksById: Map<string, Book>;
   tokens: RoomTokens;
   unit: number;
   wrap: (piece: StackPiece, node: ReactNode) => ReactNode;
+  /** Being dragged: a decoration is drawn whole, hanging leaves included. */
+  dragging?: boolean;
 }) {
   switch (item.kind) {
     case 'book':
@@ -54,7 +57,7 @@ function Piece({
     case 'stack':
       return <StackView stack={item} booksById={booksById} unit={unit} tokens={tokens} wrap={wrap} />;
     case 'decoration':
-      return <DecorationPiece decorationId={item.decorationId} look={item} unit={unit} />;
+      return <DecorationPiece decorationId={item.decorationId} look={item} unit={unit} whole={dragging} />;
   }
 }
 
@@ -288,7 +291,17 @@ export function BookcaseView({
                   {item.kind === 'stack' ? (
                     <Piece item={item} booksById={booksById} tokens={tokens} unit={unit} wrap={wrapStackPiece(item)} />
                   ) : (
-                    wrapItem(item, <Piece item={item} booksById={booksById} tokens={tokens} unit={unit} wrap={(_, n) => n} />)
+                    wrapItem(
+                      item,
+                      <Piece
+                        item={item}
+                        booksById={booksById}
+                        tokens={tokens}
+                        unit={unit}
+                        wrap={(_, n) => n}
+                        dragging={drag?.grab.itemId === item.id}
+                      />,
+                    )
                   )}
                 </View>
               ))}
