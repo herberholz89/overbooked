@@ -102,6 +102,34 @@ test('draws each item on the shelf', async () => {
   expect(slot).toEqual(expect.objectContaining({ position: 'absolute', left: 3 * unit, bottom: 0 }));
 });
 
+test('draws a saved stack and decoration', async () => {
+  withShelf([book('a', { title: 'Piranesi' }), book('b', { title: 'Dune' })], {
+    items: [
+      { id: 'stack-a', kind: 'stack', row: 0, offset: 0, bookIds: ['a', 'b'], topper: { decorationId: 'tea-cup' } },
+      { id: 'd1', kind: 'decoration', decorationId: 'bookend', row: 1, offset: 4, mirrored: true },
+    ],
+  });
+  await renderHome();
+  expect(screen.getByLabelText('Lying flat: Piranesi')).toBeTruthy();
+  expect(screen.getByLabelText('Lying flat: Dune')).toBeTruthy();
+  expect(screen.getByLabelText('Cup of tea')).toBeTruthy();
+  expect(screen.getByLabelText('Bookend, mirrored')).toBeTruthy();
+});
+
+test("the trailing plant's leaves don't catch taps", async () => {
+  withShelf([], { items: [{ id: 'd1', kind: 'decoration', decorationId: 'trailing-plant', row: 0, offset: 0 }] });
+  await renderHome();
+  const hang = screen.getByTestId('hang-d1');
+  expect(hang.props.pointerEvents).toBe('none');
+  expect(StyleSheet.flatten(hang.props.style).height).toBe(4 * 11);
+});
+
+test('leaves on the bottom row stop at the board', async () => {
+  withShelf([], { items: [{ id: 'd1', kind: 'decoration', decorationId: 'trailing-plant', row: 3, offset: 0 }] });
+  await renderHome();
+  expect(StyleSheet.flatten(screen.getByTestId('hang-d1').props.style).height).toBe(11);
+});
+
 test('opens on this year and switches years', async () => {
   withShelf([book('old', { year: 2025, finishedAt: '2025-05-01' })]);
   await renderHome();

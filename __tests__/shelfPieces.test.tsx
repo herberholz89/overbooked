@@ -2,7 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import type { Book } from '@/features/books/types';
+import { DecorationPiece } from '@/features/shelf/DecorationPiece';
 import { FaceOutBook } from '@/features/shelf/FaceOutBook';
+import { LyingBook } from '@/features/shelf/LyingBook';
+import { StackView } from '@/features/shelf/StackView';
+import type { StackItem } from '@/features/shelf/types';
 import { Spine } from '@/features/shelf/Spine';
 import { roomFor } from '@/theme/rooms';
 
@@ -98,4 +102,46 @@ test('with no cover it shows the generated cover', async () => {
   await render(<FaceOutBook book={book()} unit={12} tokens={tokens} />);
   expect(screen.getByText('Piranesi')).toBeTruthy();
   expect(screen.getByText('Susanna Clarke')).toBeTruthy();
+});
+
+describe('lying books, stacks and decorations', () => {
+  const lying = (label: string) => StyleSheet.flatten(screen.getByLabelText(`Lying flat: ${label}`).props.style);
+
+  test('a lying normal book is 5 units long and 2 high, with its title', async () => {
+    await render(<LyingBook book={book()} unit={12} tokens={tokens} />);
+    expect(lying('Piranesi, by Susanna Clarke')).toEqual(expect.objectContaining({ width: 60, height: 24 }));
+    expect(screen.getByText('Piranesi')).toBeTruthy();
+  });
+
+  test('a thin lying book has no title', async () => {
+    await render(<LyingBook book={book({ spine: 'thin' })} unit={12} tokens={tokens} />);
+    expect(lying('Piranesi, by Susanna Clarke')).toEqual(expect.objectContaining({ width: 60, height: 12 }));
+    expect(screen.queryByText('Piranesi')).toBeNull();
+  });
+
+  test('a stack draws its books bottom first, with the topper above', async () => {
+    const books = ['a', 'b', 'c'].map((id) => book({ id, title: id, authors: [] }));
+    const pile: StackItem = { id: 's', kind: 'stack', row: 0, offset: 0, bookIds: ['a', 'b', 'c'], topper: { decorationId: 'tea-cup' } };
+    await render(<StackView stack={pile} booksById={new Map(books.map((b) => [b.id, b]))} unit={10} tokens={tokens} />);
+    // Drawn top to bottom: the cup, then c, b, a.
+    expect(screen.getAllByLabelText(/^(Lying flat: |Cup of tea)/).map((e) => e.props.accessibilityLabel)).toEqual([
+      'Cup of tea',
+      'Lying flat: c',
+      'Lying flat: b',
+      'Lying flat: a',
+    ]);
+  });
+
+  test('a large bookend is 5 × 8 units', async () => {
+    await render(<DecorationPiece decorationId="bookend" look={{ variant: 'l' }} unit={10} />);
+    expect(StyleSheet.flatten(screen.getByLabelText('Bookend').props.style)).toEqual(
+      expect.objectContaining({ width: 50, height: 80 }),
+    );
+  });
+
+  test('a mirrored decoration is flipped and says so', async () => {
+    await render(<DecorationPiece decorationId="bookend" look={{ mirrored: true }} unit={10} />);
+    expect(screen.getByLabelText('Bookend, mirrored')).toBeTruthy();
+    expect(StyleSheet.flatten(screen.getByTestId('decoration-bookend', { includeHiddenElements: true }).props.style).transform).toEqual([{ scaleX: -1 }]);
+  });
 });
