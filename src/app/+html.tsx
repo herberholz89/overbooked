@@ -36,6 +36,13 @@ export default function Root({ children }: PropsWithChildren) {
         {/* No pinch or double-tap zoom. Set on every element because on iOS a scrolling area doesn't
             pick it up from the page around it. */}
         <style dangerouslySetInnerHTML={{ __html: '* { touch-action: pan-x pan-y; }' }} />
+        {/* Holding still on a picture made iOS lift a copy of it and take the touch, so a cover or a
+            decoration never started its own drag. Pictures never take touches; what holds them does. */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html: 'img { -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none; }',
+          }}
+        />
         {headNodes}
       </head>
       <body {...bodyAttributes}>

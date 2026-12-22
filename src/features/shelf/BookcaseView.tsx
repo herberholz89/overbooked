@@ -296,8 +296,11 @@ export function BookcaseView({
           <View style={{ height: unit, backgroundColor: tokens.caseWood }} />
         </View>
       ))}
+      {/* A dragged plant's leaves aren't drawn here: they'd stay behind while the plant moves. */}
       {items.map((item) =>
-        item.kind === 'decoration' ? <Hang key={item.id} item={item} rows={rows} tops={tops} unit={unit} /> : null,
+        item.kind === 'decoration' && drag?.grab.itemId !== item.id ? (
+          <Hang key={item.id} item={item} rows={rows} tops={tops} unit={unit} />
+        ) : null,
       )}
     </View>
   );

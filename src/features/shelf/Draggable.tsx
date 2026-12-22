@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 /** How long a finger rests on a piece before it can be dragged. Shorter would fight scrolling and taps. */
-export const HOLD_MS = 300;
+export const HOLD_MS = 200;
 
 /** A drag so far: the translation, and where the touch started inside the piece, in points. */
 export type DragMove = { dx: number; dy: number; x: number; y: number };

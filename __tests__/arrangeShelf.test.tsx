@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import HomeScreen from '@/app/(tabs)/index';
 import type { Book } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
+import { HOLD_MS } from '@/features/shelf/Draggable';
 import { ShelfYearProvider, useShelfYear } from '@/features/shelf/ShelfYear';
 import { saveShelfItems, subscribeShelf } from '@/features/shelf/shelfStore';
 import type { Shelf, ShelfItem } from '@/features/shelf/types';
@@ -242,6 +243,11 @@ test('every piece keeps the browser from scrolling or zooming under it, so a hol
     const inner = screen.getByTestId(`${id}-touch`);
     expect(StyleSheet.flatten(inner.props.style)).toMatchObject({ touchAction: 'none' });
   }
+});
+
+// The owner's phone check found 300 ms slow to start.
+test('a drag starts after a fifth of a second', () => {
+  expect(HOLD_MS).toBe(200);
 });
 
 describe('decorations', () => {

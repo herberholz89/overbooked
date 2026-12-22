@@ -385,3 +385,11 @@ An Opus reviewer read the whole branch (813703e..ae9a69f) and found no Critical 
 - **Duplicate ids** (raised from Minor): new stacks and toppers moved to the floor never reuse an id already on the shelf.
 
 Deferred: a piece can stay hidden until the next render if the connection drops mid-drag. A Decor placement that waits offline lands on whichever year is showing when it reconnects. A size from a newer version isn't treated as unknown. A dragged trailing plant leaves its leaves behind until the drop. A drop can land on a layout that changed in the ~30 ms before it's committed.
+
+### Owner's iPhone, 2026-12-21 (first deploy of milestone 5)
+1. **Dragging:** finished books drag well, but the hold felt a little long. The reading book and decorations sometimes wouldn't drag. Holding them still showed a copy where they were that followed the finger, but couldn't be put anywhere, and letting go sprang it back.
+   - **Cause:** the reading book's cover and every decoration are web pictures (`<img>`). About 650 ms into a still hold, iOS starts its own picture drag (`dragstart`), which cancels the touch. Spines aren't pictures, so books didn't do it. Shown in the simulator with an on-screen event log: without the fix, `dragstart` then `pointercancel`; with it, the same hold drags.
+   - **Fixed:** pictures can't be dragged or take touches anywhere in the app (`img { -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none; }`). The hold is also shorter, 300 → 200 ms.
+2. **Double-tap:** lays books flat and stands them up as expected. Settles the open gesture decision: double-tap stays.
+3. **Tea cup:** works. The highlight around a decoration newly put on the shelf from Decor is on purpose. It marks where the copy landed for 2 seconds, and uses the drop-target look.
+4. **Trailing plant:** its leaves stayed on the row below while the plant was dragged. Now they're hidden during the drag (browser pane check mid-drag: shown before, hidden after, back after the drop). The plant wouldn't go on a stack. That's on purpose: the 2026-12-19 decision keeps it on a shelf floor, so its leaves have a row below to hang over.
