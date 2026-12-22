@@ -96,7 +96,13 @@ Gesture Handler and Reanimated have never run in this app, on web or in the inst
 - [ ] **Step 4:** Delete the scratch screen. Run `npm test && npm run typecheck && npx expo lint`. Expected: PASS.
 - [ ] **Step 5:** Commit: `add the gesture root view`. **If 1 or 2 fails on the simulator, stop and tell the owner before Task 2.** The fallback is a long-press menu instead of double-tap, and it changes Tasks 6 and 7.
 
-**Gesture check** *(filled in by Step 3)*:
+**Gesture check** *(2026-12-21, desktop browser pane and iOS Simulator Safari, iPhone 17, iOS 27.3)*:
+1. A hold of 300 ms then a move drags the box, and the page doesn't scroll. **A quick swipe that starts on a box doesn't scroll the page either**; one that starts on empty space does. Gesture Handler sets `touch-action: none` on every view with a gesture, and the detector's `touchAction` prop didn't change that on web. Accepted (see the ruling in Task 6): with added rows, scroll from the frame, a board or a gap. Allowing the page to pan would let iOS take over a vertical drag between rows.
+2. A double-tap fires once, with no drag, no single tap and no page zoom. A single tap arrives after the double-tap wait.
+3. The drag follows the finger; `onDeactivate` reports the translation in points (simulator: 108, −106).
+4. The shake (Reanimated `withSequence`) runs without errors on web; it is too quick to judge from screenshots, so Task 6's simulator check looks at it again on the shelf.
+5. No text selection or callout during a hold in the simulator.
+6. Used: `useExclusiveGestures(doubleTap, tap, pan)` with every callback on the JS side (`runOnJS: true`, which is all the web build has anyway), pan `activateAfterLongPress: 300`, taps `maxDistance: 10`, and `GestureHandlerRootView` around the app. Tasks 6 and 7 use exactly this.
 
 ---
 
