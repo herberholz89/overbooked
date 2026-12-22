@@ -346,7 +346,7 @@ All the arranging rules, as pure functions. No gestures here.
 
 - [ ] **Step 1:** Run `npm run test:emulator`, then `npm run build:web && npm test -- exportedHtml hostingConfig`. Expected: PASS.
 - [ ] **Step 2:** Whole-branch review (superpowers:requesting-code-review); fix what it confirms.
-- [ ] **Step 3: Simulator**, installed to the Home Screen with the emulators running. Record results in "Milestone 5 results" below:
+- [x] **Step 3: Simulator**, installed to the Home Screen with the emulators running. Record results in "Milestone 5 results" below:
   1. Every drag from Task 6's Step 5, plus the face-out book moved to another row.
   2. Two bookends, one mirrored, holding up a run of books in the middle of a row.
   3. A tea cup on a stack; adding a book under it (rises); adding one too many (shake); taking the cup off.
@@ -362,3 +362,26 @@ All the arranging rules, as pure functions. No gestures here.
 ---
 
 ## Milestone 5 results
+
+### Simulator (iPhone 17, iOS 27.3), 2026-12-21
+Run in Safari at `http://127.0.0.1:8081`, one tab, against the emulators, not in the installed app. In the installed copy, iOS's own password sheet kept covering the sign-in field. The installed app gets its turn on the owner's phone (Step 5).
+
+1. **Drags:** hold-drag, swap, double-tap to lay flat and stand up, building a stack, taking the top book off, and moving a whole stack by a lower book (to another row and along a row) all work. The face-out book moved from row 0 to row 2. A stack filled to exactly 12 units took its last book; one more shook and stayed off.
+2. **Bookends:** a second bookend from Decor landed flush against the right of the Middlemarch stack, and the large mirrored one already held its left side. The pair holds up the stack mid-row.
+3. **Tea cup:** with the cup on the Circe/Beloved stack, dropping Middlemarch on it put the book under the cup, and the cup rose. One more book would have gone past 12 units: the drop was refused and nothing changed. **Take off the shelf** in the cup's sheet removed it and left the stack.
+4. **Book nook:** it switched from Medium to Large and was drawn bigger. Dragged onto a 7-unit stack, the large nook was refused (7 + 11 > 12) and sprang back.
+5. **Trailing plant:** the leaves hang in front of the top of a stack in the row below. A hold that started on a leaf picked up the book behind it (Jazz), which landed standing.
+6. **Past year:** on 2025, **Put on the 2025 shelf** placed a bookend next to that year's one book, highlighted. Dragging the book to row 2 saved.
+7. **No connection:** a hold shows "Arranging needs a connection." and nothing moves. This was checked earlier in the run with the server unreachable, not by stopping the emulators, which were serving the rest of the checks.
+8. **Reload:** reopening the page showed everything where it was left, including the moved face-out book, the large nook and the empty cup stack.
+
+Seen along the way: a downward drag through a row was never visible mid-drag in screenshots. The final review found that on the web a dragged piece was drawn under the next row down. That's fixed in `d335521`, and the fix was checked in the browser pane by asking the page what's on top under the finger mid-drag (one and two rows down).
+
+### Final review
+An Opus reviewer read the whole branch (813703e..ae9a69f) and found no Critical issues and three Important ones, all fixed in `d335521` with tests that failed first:
+- **Lost decorations:** a decoration, or a stack with its topper, that lost its spot was deleted on the next save. It now moves to the first free gap. Stacks move before standing books, decorations after them, so books get room first.
+- **Stale hold:** a held layout could come back after its save, hiding another device's later change, or a save the server refused, and then overwrite it. The hold now ends for good once the saved shelf moves on.
+- **Drawn under the next row:** a piece dragged down a row was drawn under the next row down. That row is now lifted while it's dragged.
+- **Duplicate ids** (raised from Minor): new stacks and toppers moved to the floor never reuse an id already on the shelf.
+
+Deferred: a piece can stay hidden until the next render if the connection drops mid-drag. A Decor placement that waits offline lands on whichever year is showing when it reconnects. A size from a newer version isn't treated as unknown. A dragged trailing plant leaves its leaves behind until the drop. A drop can land on a layout that changed in the ~30 ms before it's committed.
