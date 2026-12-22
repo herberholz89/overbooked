@@ -1,6 +1,7 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { useReducer } from 'react';
 import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import HomeScreen from '@/app/(tabs)/index';
 import type { Book } from '@/features/books/types';
@@ -59,8 +60,16 @@ function withShelf(
 
 const layout = async (width = 378, height = 600) =>
   fireEvent(screen.getByTestId('bookcase-area'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+/** The app's root layout gives every screen the gesture root; this test renders the screen alone. */
+function ShelfWithGestures() {
+  return (
+    <GestureHandlerRootView>
+      <HomeScreen />
+    </GestureHandlerRootView>
+  );
+}
 const renderHome = async (size?: { width: number; height: number }) => {
-  await renderRouter({ index: HomeScreen, add: () => null }, { initialUrl: '/' });
+  await renderRouter({ index: ShelfWithGestures, add: () => null }, { initialUrl: '/' });
   await layout(size?.width, size?.height);
 };
 const normalSpineWidth = (label: string) => StyleSheet.flatten(screen.getByLabelText(label).props.style).width;
@@ -215,7 +224,7 @@ const piranesi = () =>
 
 test('draws no bookcase until it knows how much room there is', async () => {
   piranesi();
-  await renderRouter({ index: HomeScreen, add: () => null }, { initialUrl: '/' });
+  await renderRouter({ index: ShelfWithGestures, add: () => null }, { initialUrl: '/' });
   expect(screen.queryByLabelText('Piranesi, by Susanna Clarke')).toBeNull();
   await layout();
   expect(normalSpineWidth('Piranesi, by Susanna Clarke')).toBe(22);

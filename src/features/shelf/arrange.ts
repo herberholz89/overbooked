@@ -130,6 +130,16 @@ function lift({ items, booksById }: Layout, grab: Grab): Lifted | null {
   }
 }
 
+/** What a grab lifts: its floor size, what it could add to a stack, and the shelf without it. */
+export function liftPiece(
+  layout: Layout,
+  grab: Grab,
+): { width: number; height: number; addition: StackAddition | null; rest: ShelfItem[] } | null {
+  const lifted = lift(layout, grab);
+  if (!lifted) return null;
+  return { width: lifted.floor.width, height: lifted.floor.height, addition: lifted.addition, rest: lifted.rest };
+}
+
 /** The item in a row whose span covers x, if any. */
 function itemUnder(items: ShelfItem[], booksById: Map<string, Book>, row: number, x: number): ShelfItem | null {
   return (

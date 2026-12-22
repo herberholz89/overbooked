@@ -58,6 +58,11 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/tests/emulator/"
-    ]
+    ],
+    "setupFiles": [
+      "react-native-gesture-handler/jestSetup",
+      "<rootDir>/tests/jestSetup.js"
+    ],
+    "resolver": "react-native-reanimated/jest/resolver"
   }
 }

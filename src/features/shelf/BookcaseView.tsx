@@ -1,3 +1,4 @@
+import { useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { Book } from '@/features/books/types';
@@ -5,11 +6,18 @@ import { DecorationArt } from '@/features/rewards/DecorationArt';
 import { decorationById, sizeOf } from '@/features/rewards/decorations';
 import type { RoomTokens } from '@/theme/rooms';
 
+import { applyDrop, dropTarget, grabFor, liftPiece, toggleLie, type Grab, type Layout, type Target } from './arrange';
 import { DecorationPiece } from './DecorationPiece';
+import { Draggable, type DragMove } from './Draggable';
 import { FaceOutBook } from './FaceOutBook';
+import { canStack, footprintOf, thicknessOf } from './grid';
 import { Spine } from './Spine';
-import { StackView } from './StackView';
-import type { DecorationItem, Placed, RowSpec, ShelfItem } from './types';
+import { StackView, type StackPiece } from './StackView';
+import type { DecorationItem, Placed, RowSpec, ShelfItem, StackItem } from './types';
+
+/** A drag in progress: what it lifts, and where the pressed piece sat, in grid units. */
+type Drag = { key: string; grab: Grab; left: number; top: number; width: number; landWidth: number };
+type Highlight = { placed: Placed[]; target: Placed | null };
 
 /** One item, drawn where it stands in its row. */
 function Piece({
@@ -17,11 +25,13 @@ function Piece({
   booksById,
   tokens,
   unit,
+  wrap,
 }: {
   item: ShelfItem;
   booksById: Map<string, Book>;
   tokens: RoomTokens;
   unit: number;
+  wrap: (piece: StackPiece, node: ReactNode) => ReactNode;
 }) {
   switch (item.kind) {
     case 'book':
@@ -32,10 +42,26 @@ function Piece({
       return <Book book={book} unit={unit} tokens={tokens} />;
     }
     case 'stack':
-      return <StackView stack={item} booksById={booksById} unit={unit} tokens={tokens} />;
+      return <StackView stack={item} booksById={booksById} unit={unit} tokens={tokens} wrap={wrap} />;
     case 'decoration':
       return <DecorationPiece decorationId={item.decorationId} look={item} unit={unit} />;
   }
+}
+
+/** Where a stack piece sits, in grid units: its left edge, top edge and width. */
+function stackPieceBox(stack: StackItem, piece: StackPiece, floorTop: number, booksById: Map<string, Book>) {
+  const thickness = (id: string) => {
+    const book = booksById.get(id);
+    return book ? thicknessOf(book.spine) : 0;
+  };
+  const books = stack.bookIds.reduce((sum, id) => sum + thickness(id), 0);
+  if (piece.kind === 'topper') {
+    const decoration = stack.topper && decorationById(stack.topper.decorationId);
+    const { width, height } = decoration ? sizeOf(decoration, stack.topper?.variant) : { width: 0, height: 0 };
+    return { left: stack.offset + (5 - width) / 2, top: floorTop - books - height, width };
+  }
+  const below = stack.bookIds.slice(0, stack.bookIds.indexOf(piece.bookId) + 1);
+  return { left: stack.offset, top: floorTop - below.reduce((sum, id) => sum + thickness(id), 0), width: 5 };
 }
 
 /** Where each row's top edge is, in units from the top of the frame (the frame is one unit thick). */
@@ -77,14 +103,21 @@ function Hang({ item, rows, tops, unit }: { item: DecorationItem; rows: RowSpec[
   );
 }
 
-/** The bookcase, drawn from its rows, with one unit of frame around it. */
+/**
+ * The bookcase, drawn from its rows, with one unit of frame around it. Every piece can be held and
+ * dragged, and books double-tapped to lie down or stand up; each change goes to `onArrange` whole.
+ */
 export function BookcaseView({
   rows,
   items,
   booksById,
   tokens,
   unit,
-  highlight,
+  canArrange = false,
+  onArrange,
+  onBlocked,
+  onDecorationTap,
+  highlight: shown,
 }: {
   rows: RowSpec[];
   items: ShelfItem[];
@@ -92,19 +125,132 @@ export function BookcaseView({
   tokens: RoomTokens;
   /** Points per grid unit (see bookcaseUnit). */
   unit: number;
-  /** While dragging: every place that would take the piece, and the one it would land in now. */
-  highlight?: { placed: Placed[]; target: Placed | null };
+  canArrange?: boolean;
+  onArrange?: (items: ShelfItem[]) => void;
+  /** A hold while arranging is off. */
+  onBlocked?: () => void;
+  /** A tap on a floor decoration (its id) or on a stack's topper (the stack's id). */
+  onDecorationTap?: (itemId: string) => void;
+  /** Extra highlight from outside, such as a newly placed decoration. */
+  highlight?: Highlight;
 }) {
   const tops = rowTops(rows);
   const box = (spot: Placed) => ({ left: spot.offset * unit, width: spot.width * unit, height: spot.height * unit });
+  const layout: Layout = { items, rows, booksById };
+
+  // The drag lives in a ref for the gesture callbacks (which may run before a re-render), and in
+  // state for drawing.
+  const [drag, setDragState] = useState<Drag | null>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const setDrag = (d: Drag | null) => {
+    dragRef.current = d;
+    setDragState(d);
+  };
+  const [dragLight, setDragLight] = useState<Highlight | null>(null);
+  const [shake, setShake] = useState({ key: '', n: 0 });
+  const lastTarget = useRef<string>('');
+  const highlight = dragLight ?? shown;
+
+  const nope = (key: string) => setShake((was) => ({ key, n: was.n + 1 }));
+  const where = (d: Drag, m: DragMove) => {
+    const finger = { x: d.left + (m.x + m.dx) / unit, y: d.top + (m.y + m.dy) / unit };
+    // The piece that lands is centered where the pressed one is (a book off a stack lands standing).
+    const leftX = d.left + m.dx / unit + (d.width - d.landWidth) / 2;
+    return dropTarget(layout, d.grab, { leftX, finger });
+  };
+  const targetBox = (d: Drag, target: Target | null): Placed | null => {
+    if (!target) return null;
+    if (target.kind === 'floor') {
+      const lifted = liftPiece(layout, d.grab);
+      return lifted && { row: target.row, offset: target.offset, width: lifted.width, height: lifted.height };
+    }
+    const other = items.find((i) => i.id === target.itemId);
+    return other ? footprintOf(other, booksById) : null;
+  };
+
+  /** Touch handling for one pressable piece: a whole item, or one piece of a stack. */
+  const handlers = (item: ShelfItem, key: string, grab: Grab, origin: { left: number; top: number; width: number }) => {
+    const decorationId = item.kind === 'decoration' ? item.id : grab.part === 'top' && item.kind === 'stack' && item.topper ? item.id : null;
+    return {
+      testID: `drag-${key}`,
+      enabled: canArrange,
+      shakeKey: shake.key === key ? shake.n : 0,
+      onBlocked,
+      onStart: () => {
+        const lifted = liftPiece(layout, grab);
+        if (!lifted) return;
+        const d = { key, grab, ...origin, landWidth: lifted.width };
+        setDrag(d);
+        lastTarget.current = '';
+        // A decoration lights up every stack that would take it.
+        const addition = lifted.addition;
+        const options =
+          addition?.kind === 'decoration'
+            ? lifted.rest.flatMap((i) =>
+                i.kind === 'stack' && canStack(i, addition, rows, booksById) ? (footprintOf(i, booksById) ?? []) : [],
+              )
+            : [];
+        setDragLight({ placed: options, target: null });
+      },
+      onMove: (m: DragMove) => {
+        const d = dragRef.current;
+        if (!d) return;
+        const target = where(d, m);
+        const id = JSON.stringify(target);
+        if (id === lastTarget.current) return;
+        lastTarget.current = id;
+        setDragLight((was) => ({ placed: was?.placed ?? [], target: targetBox(d, target) }));
+      },
+      onDrop: (m: DragMove) => {
+        const d = dragRef.current;
+        setDrag(null);
+        setDragLight(null);
+        const target = d && where(d, m);
+        const next = target && applyDrop(layout, grab, target);
+        if (!next || !onArrange) {
+          nope(key);
+          return null;
+        }
+        return () => onArrange(next);
+      },
+      onCancel: () => {
+        setDrag(null);
+        setDragLight(null);
+      },
+      onDoubleTap:
+        item.kind === 'decoration' || (grab.part === 'top' && decorationId)
+          ? undefined
+          : () => {
+              if (!canArrange) return onBlocked?.();
+              const next = toggleLie(layout, item.id);
+              if (next && onArrange) onArrange(next);
+              else nope(key);
+            },
+      onTap: decorationId && onDecorationTap ? () => onDecorationTap(decorationId) : undefined,
+    };
+  };
+
+  const floorTop = (row: number) => tops[row] - 1 + rows[row].clearance;
+  const wrapItem = (item: ShelfItem, node: ReactNode) => {
+    const spot = footprintOf(item, booksById);
+    if (!spot) return node;
+    const origin = { left: spot.offset, top: floorTop(item.row) - spot.height, width: spot.width };
+    return <Draggable {...handlers(item, item.id, { itemId: item.id, part: 'whole' }, origin)}>{node}</Draggable>;
+  };
+  const wrapStackPiece = (stack: StackItem) =>
+    function wrapPiece(piece: StackPiece, node: ReactNode) {
+      const key = `${stack.id}-${piece.kind === 'book' ? piece.bookId : 'topper'}`;
+      const grab = grabFor(stack, piece.kind, piece.kind === 'book' ? piece.bookId : undefined);
+      const origin = stackPieceBox(stack, piece, floorTop(stack.row), booksById);
+      return <Draggable {...handlers(stack, key, grab, origin)}>{node}</Draggable>;
+    }
 
   return (
     <View style={[styles.frame, { padding: unit, paddingBottom: 0, backgroundColor: tokens.caseWoodDark }]}>
       {rows.map((row, index) => (
+        // Rows set no zIndex, so the dragged piece's own zIndex lifts it over every row.
         <View key={index}>
-          <View
-            style={{ width: row.width * unit, height: row.clearance * unit, backgroundColor: tokens.caseBack }}
-          >
+          <View style={{ width: row.width * unit, height: row.clearance * unit, backgroundColor: tokens.caseBack }}>
             {highlight?.placed
               .filter((spot) => spot.row === index)
               .map((spot, i) => (
@@ -124,8 +270,16 @@ export function BookcaseView({
             {items
               .filter((item) => item.row === index)
               .map((item) => (
-                <View key={item.id} testID={`item-${item.id}`} style={[styles.item, { left: item.offset * unit }]}>
-                  <Piece item={item} booksById={booksById} tokens={tokens} unit={unit} />
+                <View
+                  key={item.id}
+                  testID={`item-${item.id}`}
+                  style={[styles.item, { left: item.offset * unit, zIndex: drag?.grab.itemId === item.id ? 1 : 0 }]}
+                >
+                  {item.kind === 'stack' ? (
+                    <Piece item={item} booksById={booksById} tokens={tokens} unit={unit} wrap={wrapStackPiece(item)} />
+                  ) : (
+                    wrapItem(item, <Piece item={item} booksById={booksById} tokens={tokens} unit={unit} wrap={(_, n) => n} />)
+                  )}
                 </View>
               ))}
           </View>
@@ -140,7 +294,8 @@ export function BookcaseView({
 }
 
 const styles = StyleSheet.create({
-  frame: { alignSelf: 'center', borderRadius: 4 },
+  // A hold drags; on iOS it would also start selecting the art under the finger.
+  frame: { alignSelf: 'center', borderRadius: 4, userSelect: 'none' },
   item: { position: 'absolute', bottom: 0 },
   option: { borderWidth: 1, borderRadius: 2, opacity: 0.6 },
   target: { opacity: 0.3, borderRadius: 2 },

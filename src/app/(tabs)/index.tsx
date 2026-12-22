@@ -17,6 +17,10 @@ import { shelfYears } from '@/features/shelf/years';
 import { db } from '@/lib/firebase';
 
 const PADDING = 12;
+const BLOCKED = {
+  offline: 'Arranging needs a connection.',
+  newer: 'This shelf was arranged in a newer version of Overbooked. Reload the app to arrange it.',
+};
 const MAX_WIDTH = 560;
 
 /** Fits on one screen: year switcher, bookcase, then streak and level. Only added rows scroll. */
@@ -32,7 +36,17 @@ export default function HomeScreen() {
   const [pickedYear, setPickedYear] = useState<number | null>(null);
   const year = pickedYear !== null && years.includes(pickedYear) ? pickedYear : currentYear;
 
-  const { loading, items, overflow, rows, caseRowCount, room, booksById } = useShelf(year, booksState);
+  const { loading, items, overflow, rows, caseRowCount, room, booksById, canArrange, arrangeBlocked, arrange } = useShelf(
+    year,
+    booksState,
+  );
+  // Why a hold didn't drag, shown from that hold until the next change or another year.
+  const [blockedIn, setBlockedIn] = useState<number | null>(null);
+  const blocked = blockedIn === year && arrangeBlocked ? BLOCKED[arrangeBlocked] : null;
+  const onArrange = (next: typeof items) => {
+    setBlockedIn(null);
+    arrange(next);
+  };
   const { tokens } = room;
   const onWall = { background: tokens.text, color: tokens.wall };
   const unit = space && bookcaseUnit(space, rows.slice(0, caseRowCount));
@@ -48,7 +62,18 @@ export default function HomeScreen() {
 
       <View testID="bookcase-area" style={styles.area} onLayout={measure}>
         <ScrollView contentContainerStyle={styles.scroll}>
-          {unit !== null && <BookcaseView rows={rows} items={items} booksById={booksById} tokens={tokens} unit={unit} />}
+          {unit !== null && (
+            <BookcaseView
+              rows={rows}
+              items={items}
+              booksById={booksById}
+              tokens={tokens}
+              unit={unit}
+              canArrange={canArrange}
+              onArrange={onArrange}
+              onBlocked={() => setBlockedIn(year)}
+            />
+          )}
         </ScrollView>
         {/* Over the bookcase, so nothing resizes when they go. */}
         {loading && (
@@ -64,6 +89,8 @@ export default function HomeScreen() {
           </View>
         )}
       </View>
+
+      {blocked && <Text style={[styles.message, { color: tokens.text }]}>{blocked}</Text>}
 
       {overflow.length > 0 && (
         <View style={styles.overflow}>

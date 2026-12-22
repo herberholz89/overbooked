@@ -3,6 +3,9 @@ import { readFileSync } from 'fs';
 import { doc, getDoc, Timestamp, type Firestore } from 'firebase/firestore';
 import { join } from 'path';
 
+import type { Book } from '@/features/books/types';
+import { applyDrop, placeDecoration, setLook, toggleLie, type Layout } from '@/features/shelf/arrange';
+import { rowsFor } from '@/features/shelf/bookcases';
 import { addShelfRow, saveShelfItems, subscribeShelf } from '@/features/shelf/shelfStore';
 import type { Shelf, ShelfItem } from '@/features/shelf/types';
 
@@ -67,4 +70,44 @@ test("another reader can't read or write this shelf", async () => {
   const bob = dbFor('bob');
   await assertFails(getDoc(doc(bob, 'users/alice/shelves/2026')));
   await assertFails(saveShelfItems(bob, 'alice', 2026, [], look));
+});
+
+test('saves stacks and decorations and reads them back', async () => {
+  const db = dbFor('alice');
+  const book = (id: string): Book => ({
+    id,
+    title: id,
+    authors: [],
+    source: 'manual',
+    format: 'print',
+    status: 'finished',
+    spine: 'normal',
+    finishedAt: '2026-03-01',
+    year: 2026,
+    addedAt: '2026-03-01T00:00:00.000Z',
+  });
+  const booksById = new Map(['a', 'b'].map((id) => [id, book(id)]));
+  const rows = rowsFor('oak-classic');
+  const at = (items: ShelfItem[]): Layout => ({ items, rows, booksById });
+
+  // Built with the same functions the shelf uses, so a field left undefined would make the save fail.
+  let items: ShelfItem[] = [
+    { id: 'book-a', kind: 'book', bookId: 'a', row: 0, offset: 0 },
+    { id: 'book-b', kind: 'book', bookId: 'b', row: 0, offset: 10 },
+  ];
+  items = toggleLie(at(items), 'book-a')!;
+  items = applyDrop(at(items), { itemId: 'book-b', part: 'whole' }, { kind: 'stack', itemId: 'stack-a' })!;
+  items = placeDecoration(at(items), 'bookend')!;
+  const bookend = items.find((i) => i.kind === 'decoration')!;
+  items = setLook(at(items), bookend.id, { variant: 'm', mirrored: true })!;
+  items = placeDecoration(at(items), 'tea-cup')!;
+  const cup = items.find((i) => i.kind === 'decoration' && i.decorationId === 'tea-cup')!;
+  items = applyDrop(at(items), { itemId: cup.id, part: 'whole' }, { kind: 'stack', itemId: 'stack-a' })!;
+
+  await saveShelfItems(db, 'alice', 2026, items, look);
+  const saved = await nextShelf(db, (s) => s !== null);
+  expect(saved?.items).toEqual([
+    { id: 'stack-a', kind: 'stack', row: 0, offset: 0, bookIds: ['a', 'b'], topper: { decorationId: 'tea-cup' } },
+    { id: bookend.id, kind: 'decoration', decorationId: 'bookend', row: bookend.row, offset: bookend.offset, mirrored: true },
+  ]);
 });
