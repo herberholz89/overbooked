@@ -1,6 +1,6 @@
 import { YoungSerif_400Regular } from '@expo-google-fonts/young-serif/400Regular';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -9,6 +9,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { BooksProvider } from '@/features/books/BooksProvider';
 import { RewardsProvider } from '@/features/rewards/RewardsProvider';
 import { ShelfYearProvider } from '@/features/shelf/ShelfYear';
+import { useReloadOnUpdate } from '@/lib/appUpdate';
 import { statusBarHeight, type DisplayWindow } from '@/lib/displayMode';
 import { SERIF } from '@/theme/fonts';
 import { wallHeader, webHeaderGap } from '@/theme/headers';
@@ -23,6 +24,7 @@ const { tokens } = roomFor();
 export default function RootLayout() {
   const { user, loading } = useAuth();
   const [fontsLoaded, fontError] = useFonts({ [SERIF]: YoungSerif_400Regular });
+  useReloadOnUpdate(usePathname());
 
   // If the font can't load, the app carries on with system fonts.
   if (loading || (!fontsLoaded && !fontError)) {

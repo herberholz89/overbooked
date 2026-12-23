@@ -76,6 +76,8 @@ describe('deploy scripts', () => {
 
   test('the web build ends by generating the service worker from dist', () => {
     expect(scripts['build:web']).toMatch(/&& workbox generateSW workbox-config\.js$/);
+    // The worker's offline copy of the app page, made before the worker is generated.
+    expect(scripts['build:web']).toContain('&& cp dist/index.html dist/offline.html && workbox generateSW');
   });
 
   test('deploy checks the project config, builds, then ships hosting and rules', () => {
