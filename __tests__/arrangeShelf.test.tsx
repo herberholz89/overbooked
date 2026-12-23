@@ -162,6 +162,14 @@ test('two same-thickness books swap', async () => {
   expect(savedItem('book-b')).toEqual(standing('b', 0));
 });
 
+// A single tap opens the book only once a second tap can no longer come, so this gap is the wait
+// before a book's page opens. The gesture library's default, 500 ms, felt slow on the phone.
+test('a second tap must come within 250 ms to count as a double-tap', async () => {
+  await renderShelf([book('a')], [standing('a', 3)]);
+  const { config } = getByGestureTestId('drag-book-a-double-tap') as unknown as { config: { maxDelayMs?: number } };
+  expect(config.maxDelayMs).toBe(250);
+});
+
 test('a double-tap lays a book flat, and another stands it up', async () => {
   await renderShelf([book('a')], [standing('a', 3)]);
   await doubleTap('drag-book-a');

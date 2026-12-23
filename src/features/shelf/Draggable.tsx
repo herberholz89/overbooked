@@ -5,6 +5,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } 
 
 /** How long a finger rests on a piece before it can be dragged. Shorter would fight scrolling and taps. */
 export const HOLD_MS = 200;
+// A single tap waits this long for a second one before it counts (500 ms by default felt slow).
+export const DOUBLE_TAP_MS = 250;
 
 /** A drag so far: the translation, and where the touch started inside the piece, in points. */
 export type DragMove = { dx: number; dy: number; x: number; y: number };
@@ -111,6 +113,7 @@ export function Draggable({
     testID: `${testID}-double-tap`,
     runOnJS: true,
     numberOfTaps: 2,
+    maxDelay: DOUBLE_TAP_MS,
     maxDistance: 10,
     enabled: onDoubleTap !== undefined,
     onActivate: () => onDoubleTap?.(),
