@@ -1,6 +1,6 @@
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'fs';
-import { collection, doc, getDocs, setDoc, type Firestore } from 'firebase/firestore';
+import { collection, disableNetwork, doc, getDocs, setDoc, type Firestore } from 'firebase/firestore';
 import { join } from 'path';
 
 import { addFinishedBook, addReadingBook } from '@/features/books/bookStore';
@@ -66,4 +66,14 @@ test('a new reader gets empty lists', async () => {
 
 test('names the file by local date', () => {
   expect(backupFileName(new Date(2026, 11, 31, 23, 30))).toBe('overbooked-2026-12-31.json');
+});
+
+test('with no connection it fails, even with books and shelves on the device', async () => {
+  const db = aliceDb();
+  await ensureUserProfile(db, 'alice', 'Alice');
+  await addFinishedBook(db, 'alice', book('Dune'), { format: 'print', finishedAt: '2025-03-01' });
+  await saveShelfItems(db, 'alice', 2025, [], look);
+  await readBackup(db, 'alice', now);
+  await disableNetwork(db);
+  await expect(readBackup(db, 'alice', now)).rejects.toThrow();
 });

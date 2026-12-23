@@ -1,4 +1,4 @@
-import { isStandalone, type DisplayWindow } from './displayMode';
+import type { DisplayWindow } from './displayMode';
 
 /** Object URLs are kept this long, so the browser has time to read the file. */
 const URL_LIFETIME_MS = 60_000;
@@ -15,7 +15,9 @@ export function canSaveFiles(): boolean {
  */
 export async function saveFile(name: string, text: string): Promise<'done' | 'cancelled'> {
   const file = new File([text], name, { type: 'application/json' });
-  if (isStandalone(window as unknown as DisplayWindow) && navigator.canShare?.({ files: [file] })) {
+  // Only iOS sets navigator.standalone, so an app installed on a computer still downloads.
+  const iphoneApp = (window as unknown as DisplayWindow).navigator?.standalone === true;
+  if (iphoneApp && navigator.canShare?.({ files: [file] })) {
     try {
       // Only the file: a title or text could be saved as a second item.
       await navigator.share({ files: [file] });

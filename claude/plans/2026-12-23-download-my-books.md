@@ -168,3 +168,7 @@ After `'done'` it returns to Start, with no "Saved" message: a closed share shee
 **Found and fixed:** with the database frozen mid-read, "Getting your books…" stayed for as long as the stall (55 seconds), with no way to retry. Reads now give up after 15 seconds with the usual message (`READ_LIMIT_MS`).
 
 **Left for the owner's iPhone:** saving to Files, and the message in Airplane Mode.
+
+**Review:** one whole-branch review (fresh reviewer): nothing critical or important. Two of its minor points were raised and fixed: apps installed on a computer now download instead of opening a share sheet, and an emulator test proves a read with no connection fails rather than returning the device's copy. The README says a connection is needed. Deferred: a quick double-click on **Save the file** in a browser can start a second read; if sign-up never managed to save a name, the profile's name is the reader's email, so that would be in the file.
+
+**Checks:** `npm test` 701/701, `npm run test:emulator` 36/36, typecheck and lint clean, `npm run build:web` and its tests pass.

@@ -9,11 +9,14 @@ const setGlobal = (name: string, value: unknown) =>
 
 const link = { href: '', download: '', click: jest.fn(), remove: jest.fn() };
 
-/** A browser: `standalone` is the installed app; `share` left out means it can't share files. */
-function browser({ standalone, share }: { standalone: boolean; share?: jest.Mock }) {
+/** `iphoneApp` is the installed iPhone app, `desktopApp` one installed on a computer; no `share` means it can't share files. */
+function browser({ iphoneApp = false, desktopApp = false, share }: { iphoneApp?: boolean; desktopApp?: boolean; share?: jest.Mock }) {
   setGlobal('document', { createElement: () => link, body: { appendChild: jest.fn() } });
-  setGlobal('matchMedia', () => ({ matches: standalone }));
-  setGlobal('navigator', share ? { share, canShare: () => true } : {});
+  setGlobal('matchMedia', () => ({ matches: iphoneApp || desktopApp }));
+  setGlobal('navigator', {
+    ...(iphoneApp && { standalone: true }),
+    ...(share && { share, canShare: () => true }),
+  });
 }
 
 const failure = (name: string) => Object.assign(new Error(name), { name });
@@ -37,7 +40,7 @@ afterEach(() => {
 
 test('the installed app opens the share sheet', async () => {
   const share = jest.fn().mockResolvedValue(undefined);
-  browser({ standalone: true, share });
+  browser({ iphoneApp: true, share });
   expect(await saveFile('books.json', '{"a":"é"}')).toBe('done');
   expect(share).toHaveBeenCalledTimes(1);
   const shared = share.mock.calls[0][0];
@@ -50,25 +53,25 @@ test('the installed app opens the share sheet', async () => {
 
 test('the share sheet opens in the same tap', () => {
   const share = jest.fn().mockResolvedValue(undefined);
-  browser({ standalone: true, share });
+  browser({ iphoneApp: true, share });
   void saveFile('books.json', '{}');
   // Safari refuses the sheet once anything has been waited for.
   expect(share).toHaveBeenCalledTimes(1);
 });
 
 test('closing the share sheet is not an error', async () => {
-  browser({ standalone: true, share: jest.fn().mockRejectedValue(failure('AbortError')) });
+  browser({ iphoneApp: true, share: jest.fn().mockRejectedValue(failure('AbortError')) });
   expect(await saveFile('books.json', '{}')).toBe('cancelled');
 });
 
 test('any other share failure is passed on', async () => {
-  browser({ standalone: true, share: jest.fn().mockRejectedValue(failure('NotAllowedError')) });
+  browser({ iphoneApp: true, share: jest.fn().mockRejectedValue(failure('NotAllowedError')) });
   await expect(saveFile('books.json', '{}')).rejects.toThrow('NotAllowedError');
 });
 
 test('a browser tab downloads the file', async () => {
   const share = jest.fn();
-  browser({ standalone: false, share });
+  browser({ share });
   expect(await saveFile('books.json', '{}')).toBe('done');
   expect(link).toMatchObject({ href: 'blob:file', download: 'books.json' });
   expect(link.click).toHaveBeenCalledTimes(1);
@@ -79,14 +82,22 @@ test('a browser tab downloads the file', async () => {
   expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:file');
 });
 
+test('an app installed on a computer downloads the file', async () => {
+  const share = jest.fn();
+  browser({ desktopApp: true, share });
+  expect(await saveFile('books.json', '{}')).toBe('done');
+  expect(link.click).toHaveBeenCalledTimes(1);
+  expect(share).not.toHaveBeenCalled();
+});
+
 test("an installed app that can't share files downloads instead", async () => {
-  browser({ standalone: true });
+  browser({ iphoneApp: true });
   expect(await saveFile('books.json', '{}')).toBe('done');
   expect(link.click).toHaveBeenCalledTimes(1);
 });
 
 test("can't save files without a document", () => {
   expect(canSaveFiles()).toBe(false);
-  browser({ standalone: false });
+  browser({});
   expect(canSaveFiles()).toBe(true);
 });
