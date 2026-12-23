@@ -130,6 +130,7 @@ export function BookcaseView({
   onArrange,
   onBlocked,
   onDecorationTap,
+  onBookTap,
   highlight: shown,
 }: {
   rows: RowSpec[];
@@ -144,6 +145,8 @@ export function BookcaseView({
   onBlocked?: () => void;
   /** A tap on a floor decoration (its id) or on a stack's topper (the stack's id). */
   onDecorationTap?: (itemId: string) => void;
+  /** A tap on a book: standing, face out, or any book in a stack (its own id). Works while arranging is off. */
+  onBookTap?: (bookId: string) => void;
   /** Extra highlight from outside, such as a newly placed decoration. */
   highlight?: Highlight;
 }) {
@@ -181,8 +184,14 @@ export function BookcaseView({
     return other ? footprintOf(other, booksById) : null;
   };
 
-  /** Touch handling for one pressable piece: a whole item, or one piece of a stack. */
-  const handlers = (item: ShelfItem, key: string, grab: Grab, origin: { left: number; top: number; width: number }) => {
+  /** Touch handling for one pressable piece: a whole item, or one piece of a stack (`bookId`: the book pressed). */
+  const handlers = (
+    item: ShelfItem,
+    key: string,
+    grab: Grab,
+    origin: { left: number; top: number; width: number },
+    bookId?: string,
+  ) => {
     const decorationId = item.kind === 'decoration' ? item.id : grab.part === 'top' && item.kind === 'stack' && item.topper ? item.id : null;
     return {
       testID: `drag-${key}`,
@@ -232,7 +241,11 @@ export function BookcaseView({
               if (next && onArrange) onArrange(next);
               else nope(key);
             },
-      onTap: decorationId && onDecorationTap ? () => onDecorationTap(decorationId) : undefined,
+      onTap: decorationId
+        ? onDecorationTap && (() => onDecorationTap(decorationId))
+        : bookId && onBookTap
+          ? () => onBookTap(bookId)
+          : undefined,
     };
   };
 
@@ -242,14 +255,16 @@ export function BookcaseView({
     const spot = footprintOf(item, booksById);
     if (!spot) return node;
     const origin = { left: spot.offset, top: floorTop(item.row) - spot.height, width: spot.width };
-    return <Draggable {...handlers(item, item.id, { itemId: item.id, part: 'whole' }, origin)}>{node}</Draggable>;
+    const bookId = item.kind === 'book' || item.kind === 'faceout' ? item.bookId : undefined;
+    return <Draggable {...handlers(item, item.id, { itemId: item.id, part: 'whole' }, origin, bookId)}>{node}</Draggable>;
   };
   const wrapStackPiece = (stack: StackItem) =>
     function wrapPiece(piece: StackPiece, node: ReactNode) {
       const key = `${stack.id}-${piece.kind === 'book' ? piece.bookId : 'topper'}`;
       const grab = grabFor(stack, piece.kind, piece.kind === 'book' ? piece.bookId : undefined);
       const origin = stackPieceBox(stack, piece, floorTop(stack.row), booksById);
-      return <Draggable {...handlers(stack, key, grab, origin)}>{node}</Draggable>;
+      const bookId = piece.kind === 'book' ? piece.bookId : undefined;
+      return <Draggable {...handlers(stack, key, grab, origin, bookId)}>{node}</Draggable>;
     }
 
   return (

@@ -48,7 +48,7 @@ export default function AddScreen() {
 function SearchPage() {
   const router = useRouter();
   const { pick } = useAddBookDraft();
-  const { books, readingBook } = useBooks();
+  const { books } = useBooks();
   const [query, setQuery] = useState('');
   const [search, setSearch] = useState<SearchState>({ kind: 'idle' });
   const [manual, setManual] = useState(false);
@@ -126,7 +126,7 @@ function SearchPage() {
         <TextButton title="Enter it by hand" onPress={() => setManual(true)} />
       )}
 
-      <SetAsideList books={books} readingBook={readingBook} />
+      <SetAsideList books={books} />
     </ScrollView>
   );
 }

@@ -211,6 +211,16 @@ test('adding a second book works the same way', async () => {
   expect(screen).toHavePathname('/');
 });
 
+test('back from a set-aside book shows Add a book', async () => {
+  mockBooks = [{ ...piranesi, status: 'setAside' }];
+  await openAdd();
+  await fireEvent.press(screen.getByRole('button', { name: 'Piranesi, set aside' }));
+  expect(screen).toHavePathname('/book/p1');
+  await act(() => router.back());
+  expect(screen).toHavePathname('/add');
+  expect(searchField()).toBeTruthy();
+});
+
 test.each(['/add/confirm', '/add/swap'])('opening %s with nothing picked goes to search', async (url) => {
   await renderRouter('./src/app', { initialUrl: url });
   expect(screen).toHavePathname('/add');
