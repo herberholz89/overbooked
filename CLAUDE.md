@@ -18,6 +18,10 @@ Read these when they apply:
 - Default to native execution (superpowers:executing-plans), then one whole-branch review.
 - Small fixes don't need a full plan, but do need a regression test.
 
+## Working style
+- During brainstorming and planning, challenge requirements that seem wrong or overbuilt, even if I've already specified them. Say what you'd cut.
+- Don't add a dependency without saying why existing packages won't do. Get my OK first.
+
 ## Keeping docs current
 These files are the working copies. When a decision changes, update the technical plan and add a dated line to `claude/decisions.md` in the same commit as the code.
 
