@@ -2,6 +2,7 @@ import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html
 import { type PropsWithChildren } from 'react';
 
 import { roomFor } from '@/theme/rooms';
+import { STARTUP_SCREENS, startupImagePath, startupMedia } from '@/theme/startupImages';
 
 // Web-only root HTML, rendered in Node.js during static export (no DOM access here).
 // Adds the manifest and the iOS tags that let Overbooked install to the home screen
@@ -21,6 +22,11 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-title" content="Overbooked" />
+        {/* Shown while the installed app starts, instead of a white screen. iOS reads them only
+            when the app is added to the Home Screen. */}
+        {STARTUP_SCREENS.map((screen) => (
+          <link key={startupImagePath(screen)} rel="apple-touch-startup-image" media={startupMedia(screen)} href={startupImagePath(screen)} />
+        ))}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         {/* The page runs behind the clock, which iOS draws in white. The root layout leaves room
             for it (statusBarHeight) with the wall color behind. iOS reads this only when the app

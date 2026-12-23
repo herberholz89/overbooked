@@ -32,4 +32,14 @@ if (!exported) {
     expect(html.indexOf('@media (display-mode: standalone) { html, body, #root { height: 100lvh; } }')).toBeGreaterThan(reset);
     expect(reset).toBeGreaterThan(-1);
   });
+
+  // iOS shows these while the installed app starts, instead of a white screen.
+  it('has a startup image for each iPhone size', () => {
+    const links = [...html.matchAll(/<link rel="apple-touch-startup-image" media="([^"]+)" href="([^"]+)"/g)];
+    expect(links).toHaveLength(11);
+    for (const [, media, href] of links) {
+      expect(media).toMatch(/^screen and \(device-width: \d+px\) and \(device-height: \d+px\) and \(-webkit-device-pixel-ratio: [23]\) and \(orientation: portrait\)$/);
+      expect(existsSync(join(__dirname, '../dist', href))).toBe(true);
+    }
+  });
 });

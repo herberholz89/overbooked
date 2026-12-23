@@ -4,6 +4,7 @@ import { Stack } from 'expo-router';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { BrandMark } from '@/components/BrandMark';
 import { useAuth } from '@/features/auth/useAuth';
 import { BooksProvider } from '@/features/books/BooksProvider';
 import { RewardsProvider } from '@/features/rewards/RewardsProvider';
@@ -25,7 +26,15 @@ export default function RootLayout() {
 
   // If the font can't load, the app carries on with system fonts.
   if (loading || (!fontsLoaded && !fontError)) {
-    return <View testID="auth-splash" style={{ flex: 1, backgroundColor: tokens.wall }} />;
+    // Static export renders this into every page, so the mark shows before JavaScript runs too.
+    return (
+      <View
+        testID="auth-splash"
+        style={{ flex: 1, backgroundColor: tokens.wall, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <BrandMark width={96} />
+      </View>
+    );
   }
 
   const signedIn = user !== null;

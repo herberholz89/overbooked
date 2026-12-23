@@ -1,6 +1,7 @@
 import { useFonts } from 'expo-font';
 import { Slot } from 'expo-router';
 import { renderRouter, screen } from 'expo-router/testing-library';
+import { within } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 
 import RootLayout from '@/app/_layout';
@@ -60,12 +61,12 @@ test('signed in at /sign-in → sent home', async () => {
   expect(screen).toHavePathname('/');
 });
 
-test('loading → neither, just a blank splash', async () => {
+test('loading → the mark on the wall', async () => {
   mockUseAuth.mockReturnValue({ user: null, loading: true });
   await renderRouter(routes, { initialUrl: '/' });
   expect(screen.queryByText('Home screen')).toBeNull();
   expect(screen.queryByText('Sign-in screen')).toBeNull();
-  expect(screen.getByTestId('auth-splash')).toBeTruthy();
+  expect(within(screen.getByTestId('auth-splash')).getByTestId('brand-mark')).toBeTruthy();
 });
 
 test('signed out at /add → sent to sign-in', async () => {

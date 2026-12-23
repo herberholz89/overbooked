@@ -21,3 +21,14 @@ for spec in "512 public/icons/icon-512.png" "192 public/icons/icon-192.png" \
   sips -g pixelWidth -g pixelHeight "$2" | tr '\n' ' '; echo
 done
 render assets/brand/mark.svg 512 assets/images/splash-mark.png
+
+# Startup images: the mark, 96 pt wide, in the middle of the wall, for each screen in
+# src/theme/startupImages.ts (keep the two lists the same; a test checks every file exists).
+mkdir -p public/startup
+for screen in 440x956x3 402x874x3 420x912x3 430x932x3 393x852x3 428x926x3 390x844x3 375x812x3 414x896x3 414x896x2 375x667x2; do
+  IFS=x read -r w h r <<<"$screen"
+  out="public/startup/$((w * r))x$((h * r)).png"
+  render assets/brand/startup.svg $((96 * r)) "$out" >/dev/null
+  sips -p $((h * r)) $((w * r)) --padColor 1F3B3A "$out" >/dev/null 2>&1
+  sips -g pixelWidth -g pixelHeight "$out" | tr '\n' ' '; echo
+done
