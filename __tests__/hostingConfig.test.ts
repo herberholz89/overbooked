@@ -3,7 +3,13 @@ import { join } from 'path';
 
 type HeaderRule = { source?: string; regex?: string; headers: { key: string; value: string }[] };
 type FirebaseJson = {
-  hosting: { public: string; ignore?: string[]; cleanUrls?: boolean; headers?: HeaderRule[] };
+  hosting: {
+    public: string;
+    ignore?: string[];
+    cleanUrls?: boolean;
+    headers?: HeaderRule[];
+    rewrites?: { source: string; destination: string }[];
+  };
   firestore: { rules: string };
 };
 
@@ -33,6 +39,12 @@ test('page URLs without .html (/, /sign-in) are revalidated too', () => {
 
 test('routes like /sign-in serve their exported .html file', () => {
   expect(config.hosting.cleanUrls).toBe(true);
+});
+
+// Taps open a book inside the page, but a reload (or iOS reopening the installed app) asks the
+// server for /book/<id>, and the export only has book/[id].html.
+test("a book's page URL serves the exported book page", () => {
+  expect(config.hosting.rewrites).toContainEqual({ source: '/book/*', destination: '/book/[id].html' });
 });
 
 test('the manifest is revalidated on every launch', () => {
