@@ -318,11 +318,12 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-21: A stack or decoration that loses its spot moves to the first free gap (stacks before standing books, decorations after) instead of being deleted.
 - 2026-12-21: Drags start after a 200 ms hold (300 ms felt slow on the phone). Pictures in the app never take touches or drag: on iOS a still hold on a picture started Safari's own image drag and cancelled the app's.
 - 2026-12-21: Milestone 5 done.
-- 2026-12-22: A book's page (`/book/{id}`) opens over the footer screens, so back (and the iPhone's swipe back) returns to where it was opened. A single tap opens a book anywhere on the shelf, a lying book in a stack included, and works offline; it waits about 250 ms for a possible double-tap. The footer isn't shown on it.
+- 2026-12-22: A book's page (`/book/{id}`) opens over the footer screens, so back (and the iPhone's swipe back) returns to where it was opened. A single tap opens a book anywhere on the shelf, a lying book in a stack included, and works offline; it waits for a possible double-tap, whose second tap must come within 250 ms (the gesture library's 500 ms felt slow on the phone). The footer isn't shown on it.
 - 2026-12-22: The books, shelf-year and rewards providers moved from the footer screens' layout to the root layout, so the book page shares them. The shelf-year state is reset for each reader who signs in.
 - 2026-12-22: The cover turns from edge-on to face the reader over 350 ms when a book's page opens, using React Native's `Animated` (Reanimated's animations don't run under the app's tests). Reduce Motion skips it.
 - 2026-12-22: Edits on a book's page save as they're made, with no Save button: a format on tap, a custom name when its field is left or on Return, a finish date when its field is left. On the iPhone the date popover changes the field on every pick, and saving each one would have moved the book between years mid-edit. A blank custom name, or one that matches the original, clears it.
 - 2026-12-22: The reading book's page also has **Set it aside**. Finishing, setting aside, picking up or removing a book goes back to the shelf; after Finished it the shelf shows the finish year, where the reward banner shows.
+- 2026-12-22: The shelf keeps its last size while a book's page covers it. Hidden screens measure 0 × 0 on the web, which dropped the bookcase and made the shelf blink on the way back.
 - 2026-12-22: The Set aside list on Add a book is a list of books to tap; its actions moved to the book page. Page count isn't editable on a book's page.
 
 ## Open decisions

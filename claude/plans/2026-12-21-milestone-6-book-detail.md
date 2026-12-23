@@ -258,5 +258,9 @@ Deferred: a typed custom name is dropped if the page closes without the field lo
 ### Deploy, 2026-12-22
 The first deploy served 404 for `/book/<id>` loaded directly (a reload, or iOS reopening the installed app on a book page): the export only has `book/[id].html`. Hosting now rewrites `/book/*` to it (`firebase.json`, with a test); redeployed, `/book/abc` gives 200 and unknown paths still 404.
 
-### Owner's iPhone
-*(next: items 1, 2, 5 and 8 above, the flip, and whether the wait before a tap opens a book feels slow)*
+### Owner's iPhone, 2026-12-22
+- **Taps, the flip, custom name, Finished it and swipe back** all work.
+- **The wait before a tap opens a book felt a little slow** (not a dealbreaker). The real wait was about 500 ms, not the 250 ms planned: the gesture library waits up to 500 ms for a second tap by default. A double-tap's second tap now has to come within 250 ms, so a book opens about 290 ms after the finger lifts (measured in the browser pane). A double-tap still lays a book flat.
+- **The shelf blinked after swiping back.** While a book's page was open, the hidden shelf measured 0 × 0 and dropped the bookcase, then drew it again from scratch on the way back. The shelf now keeps its last real size while it's hidden; in the browser pane nothing in the bookcase changes when a book page opens and closes.
+
+Both fixes have tests that failed first (602 tests pass). *(Next: deploy, and a second look on the phone at the tap wait and swipe back.)*
