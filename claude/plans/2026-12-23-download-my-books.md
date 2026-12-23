@@ -167,8 +167,16 @@ After `'done'` it returns to Start, with no "Saved" message: a closed share shee
 
 **Found and fixed:** with the database frozen mid-read, "Getting your books…" stayed for as long as the stall (55 seconds), with no way to retry. Reads now give up after 15 seconds with the usual message (`READ_LIMIT_MS`).
 
-**Left for the owner's iPhone:** saving to Files, and the message in Airplane Mode.
-
 **Review:** one whole-branch review (fresh reviewer): nothing critical or important. Two of its minor points were raised and fixed: apps installed on a computer now download instead of opening a share sheet, and an emulator test proves a read with no connection fails rather than returning the device's copy. The README says a connection is needed. Deferred: a quick double-click on **Save the file** in a browser can start a second read; if sign-up never managed to save a name, the profile's name is the reader's email, so that would be in the file.
 
 **Checks:** `npm test` 701/701, `npm run test:emulator` 36/36, typecheck and lint clean, `npm run build:web` and its tests pass.
+
+**Deployed 2026-12-23** from `main` (`f060ced`, build `2026-12-23T21:16:24Z`); the live files matched the build.
+
+**The owner's iPhone (2026-12-23), all passed:**
+1. The new build showed after closing and reopening the app.
+2. **Download my books**, then **Save the file**, opened the share sheet, and Save to Files worked. This also confirms the installed-app check that changed after the simulator run.
+3. The saved file opened in Files with the owner's books in it.
+4. In Airplane Mode, the button said "Downloading needs a connection."
+
+**Done.**
