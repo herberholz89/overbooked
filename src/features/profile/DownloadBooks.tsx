@@ -17,6 +17,9 @@ type State =
   | { step: 'reading' }
   | { step: 'ready'; name: string; text: string; message?: string };
 
+/** How long a read may take. On a stalled connection Firestore waits as long as the stall lasts. */
+export const READ_LIMIT_MS = 15_000;
+
 const START: State = { step: 'start' };
 
 /**
@@ -54,13 +57,19 @@ export function DownloadBooks({ uid }: { uid: string }) {
     }
     const show = showWhileHere();
     setState({ step: 'reading' });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Took too long')), READ_LIMIT_MS);
+    });
     try {
       const now = new Date();
-      const backup = await readBackup(db, uid, now);
+      const backup = await Promise.race([readBackup(db, uid, now), limit]);
       show({ step: 'ready', name: backupFileName(now), text: JSON.stringify(backup, null, 2) });
     } catch (e) {
       console.error('Reading the books to download failed', e);
       show({ step: 'start', message: "Couldn't get your books. Try again in a moment." });
+    } finally {
+      clearTimeout(timer);
     }
   }
 

@@ -160,3 +160,11 @@ After `'done'` it returns to Start, with no "Saved" message: a closed share shee
 
 ## Results
 **Share sheet check (2026-12-23, iPhone 17 simulator, iOS 27.3, installed app):** `canShare` accepts a `.json` file, the sheet offers Save to Files, and the file arrives unchanged. JSON it is; no `.txt` fallback needed.
+
+**Browser pane (emulators, a reader with 4 books over 2 years and a bookend):** the download started with the right name, and its contents had all 4 books and both shelves. With the browser reporting no connection: "Downloading needs a connection."
+
+**Simulator, installed app:** the share sheet opened with `overbooked-2026-12-23.json`. Closing it kept **Save the file**; saving to Files wrote the full file, accents and emoji intact.
+
+**Found and fixed:** with the database frozen mid-read, "Getting your books…" stayed for as long as the stall (55 seconds), with no way to retry. Reads now give up after 15 seconds with the usual message (`READ_LIMIT_MS`).
+
+**Left for the owner's iPhone:** saving to Files, and the message in Airplane Mode.

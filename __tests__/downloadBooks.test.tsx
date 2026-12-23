@@ -4,7 +4,7 @@ import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-librar
 import { Text } from 'react-native';
 
 import { readBackup, type Backup } from '@/features/profile/backup';
-import { DownloadBooks } from '@/features/profile/DownloadBooks';
+import { DownloadBooks, READ_LIMIT_MS } from '@/features/profile/DownloadBooks';
 import { isOffline } from '@/lib/network';
 import { canSaveFiles, saveFile } from '@/lib/saveFile';
 
@@ -93,6 +93,27 @@ test('a failed read can be tried again', async () => {
   await press('Download my books');
   expect(button('Save the file')).toBeTruthy();
   expect(screen.queryByText(/Couldn't/)).toBeNull();
+});
+
+test('a read that stalls gives up, and can be tried again', async () => {
+  let finish!: (b: Backup) => void;
+  jest.mocked(readBackup).mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+  await show();
+  jest.useFakeTimers();
+  try {
+    await press('Download my books');
+    await act(async () => jest.advanceTimersByTime(READ_LIMIT_MS - 1));
+    expect(screen.getByText('Getting your books…')).toBeTruthy();
+    await act(async () => jest.advanceTimersByTime(1));
+    expect(screen.getByText("Couldn't get your books. Try again in a moment.")).toBeTruthy();
+    // The stalled read coming back later changes nothing.
+    await act(async () => finish(backup));
+    expect(button('Save the file')).toBeNull();
+    await press('Download my books');
+    expect(button('Save the file')).toBeTruthy();
+  } finally {
+    jest.useRealTimers();
+  }
 });
 
 test('closing the share sheet keeps the file ready', async () => {
