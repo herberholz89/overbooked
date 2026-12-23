@@ -22,7 +22,7 @@ async function renderCover(url: string) {
 test('asks for a picture sized for the screen', async () => {
   await renderCover(saved);
   expect(uri()).toContain('fife=w500');
-  expect(uri()).not.toContain('zoom=');
+  expect(uri()).not.toContain('edge=curl');
 });
 
 test('falls back to the saved picture, then the generated cover', async () => {

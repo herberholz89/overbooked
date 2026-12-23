@@ -3,9 +3,17 @@ import { sizedCoverUrl } from '@/components/coverUrl';
 const google =
   'https://books.google.com/books/content?id=B1hSG45JCX4C&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api';
 
-test('a Google thumbnail asks for the width', () => {
+// zoom=1 stays: without it Google sends "image not available", or a thin strip, for some books that
+// have a real cover at zoom=1 (checked 2026-12-22 on 15 results for "dune frank herbert").
+test('a Google thumbnail asks for the width, keeping zoom=1', () => {
   expect(sizedCoverUrl(google, 480)).toBe(
-    'https://books.google.com/books/content?id=B1hSG45JCX4C&printsec=frontcover&img=1&source=gbs_api&fife=w500',
+    'https://books.google.com/books/content?id=B1hSG45JCX4C&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w500',
+  );
+});
+
+test('a Google address without zoom gets zoom=1', () => {
+  expect(sizedCoverUrl('https://books.google.com/books/content?id=x&img=1', 480)).toBe(
+    'https://books.google.com/books/content?id=x&img=1&zoom=1&fife=w500',
   );
 });
 
@@ -16,7 +24,7 @@ test('widths round up to a hundred', () => {
 
 test('a googleusercontent publisher cover is sized too', () => {
   expect(sizedCoverUrl('https://books.googleusercontent.com/books/publisher/content?id=x&zoom=1', 480)).toBe(
-    'https://books.googleusercontent.com/books/publisher/content?id=x&fife=w500',
+    'https://books.googleusercontent.com/books/publisher/content?id=x&zoom=1&fife=w500',
   );
 });
 
