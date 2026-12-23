@@ -5,8 +5,12 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useAuth } from '@/features/auth/useAuth';
+import { BooksProvider } from '@/features/books/BooksProvider';
+import { RewardsProvider } from '@/features/rewards/RewardsProvider';
+import { ShelfYearProvider } from '@/features/shelf/ShelfYear';
 import { statusBarHeight, type DisplayWindow } from '@/lib/displayMode';
 import { SERIF } from '@/theme/fonts';
+import { wallHeader, webHeaderGap } from '@/theme/headers';
 import { roomFor } from '@/theme/rooms';
 
 // navigator.standalone is iOS-only, so it's missing from the DOM types.
@@ -33,17 +37,36 @@ export default function RootLayout() {
         testID="app-frame"
         style={{ flex: 1, paddingTop: statusBarHeight(webWindow), backgroundColor: tokens.wall }}
       >
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={signedIn}>
-            {/* The footer screens. Leaving them (signing out) forgets everything in them. */}
-            <Stack.Screen name="(tabs)" options={{ title: 'Overbooked', contentStyle: { backgroundColor: tokens.wall } }} />
-          </Stack.Protected>
-          <Stack.Protected guard={!signedIn}>
-            {/* On the wall too, so iOS's blur under the clock has nothing light to smear. */}
-            <Stack.Screen name="sign-in" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
-            <Stack.Screen name="sign-up" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
-          </Stack.Protected>
-        </Stack>
+        {/* The reader's books, the shelf year and rewards, shared by the footer screens and the book page. */}
+        <BooksProvider>
+          <ShelfYearProvider>
+            <RewardsProvider>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Protected guard={signedIn}>
+                  {/* The footer screens. Leaving them (signing out) forgets everything in them. */}
+                  <Stack.Screen name="(tabs)" options={{ title: 'Overbooked', contentStyle: { backgroundColor: tokens.wall } }} />
+                  {/* A book's page, over the footer screens, so back returns to wherever it was opened from. */}
+                  <Stack.Screen
+                    name="book/[id]"
+                    options={{
+                      ...webHeaderGap,
+                      ...wallHeader,
+                      headerShown: true,
+                      title: 'Book',
+                      headerBackTitle: 'Back',
+                      contentStyle: { backgroundColor: tokens.wall },
+                    }}
+                  />
+                </Stack.Protected>
+                <Stack.Protected guard={!signedIn}>
+                  {/* On the wall too, so iOS's blur under the clock has nothing light to smear. */}
+                  <Stack.Screen name="sign-in" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
+                  <Stack.Screen name="sign-up" options={{ contentStyle: { backgroundColor: tokens.wall } }} />
+                </Stack.Protected>
+              </Stack>
+            </RewardsProvider>
+          </ShelfYearProvider>
+        </BooksProvider>
       </View>
     </GestureHandlerRootView>
   );

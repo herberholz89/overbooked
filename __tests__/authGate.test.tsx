@@ -5,10 +5,14 @@ import { StyleSheet, Text } from 'react-native';
 
 import RootLayout from '@/app/_layout';
 import { useAuth } from '@/features/auth/useAuth';
+import { subscribeBooks } from '@/features/books/bookStore';
+import { subscribeUnlocks } from '@/features/profile/userProfile';
 
 jest.mock('@/features/auth/useAuth', () => ({ useAuth: jest.fn() }));
 jest.mock('@/lib/firebase', () => ({ db: {} }));
 jest.mock('@/features/books/bookStore', () => ({ subscribeBooks: jest.fn(() => () => {}), syncProfileXp: jest.fn() }));
+// The rewards provider is in the root layout now, so signed-in tests start its unlocks subscription.
+jest.mock('@/features/profile/userProfile', () => ({ subscribeUnlocks: jest.fn(() => () => {}) }));
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn() }));
 
@@ -33,6 +37,13 @@ test('signed out → sign-in is shown', async () => {
   expect(screen.getByText('Sign-in screen')).toBeTruthy();
   expect(screen.queryByText('Home screen')).toBeNull();
   expect(screen).toHavePathname('/sign-in');
+});
+
+test('signed out → no books or unlocks are read', async () => {
+  mockUseAuth.mockReturnValue({ user: null, loading: false });
+  await renderRouter(routes, { initialUrl: '/' });
+  expect(subscribeBooks).not.toHaveBeenCalled();
+  expect(subscribeUnlocks).not.toHaveBeenCalled();
 });
 
 test('signed in → home is shown', async () => {
