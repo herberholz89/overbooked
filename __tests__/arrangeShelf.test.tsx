@@ -92,7 +92,7 @@ async function renderShelf(
       </GestureHandlerRootView>
     </ShelfYearProvider>
   );
-  await renderRouter({ index: Wrapped, add: () => null }, { initialUrl: '/' });
+  await renderRouter({ index: Wrapped, add: () => null, 'book/[id]': () => null }, { initialUrl: '/' });
   await fireEvent(screen.getByTestId('bookcase-area'), 'layout', {
     nativeEvent: { layout: { x: 0, y: 0, width: 378, height: 600 } },
   });
@@ -160,6 +160,14 @@ test('two same-thickness books swap', async () => {
   await drag('drag-book-a', 6 * U);
   expect(savedItem('book-a')).toEqual(standing('a', 6));
   expect(savedItem('book-b')).toEqual(standing('b', 0));
+});
+
+// A single tap opens the book only once a second tap can no longer come, so this gap is the wait
+// before a book's page opens. The gesture library's default, 500 ms, felt slow on the phone.
+test('a second tap must come within 250 ms to count as a double-tap', async () => {
+  await renderShelf([book('a')], [standing('a', 3)]);
+  const { config } = getByGestureTestId('drag-book-a-double-tap') as unknown as { config: { maxDelayMs?: number } };
+  expect(config.maxDelayMs).toBe(250);
 });
 
 test('a double-tap lays a book flat, and another stands it up', async () => {
@@ -316,5 +324,45 @@ describe('decorations', () => {
     await renderShelf([book('c')], [pile('s', 0, ['c']), deco('d1', 20)]);
     await drag('drag-d1', -18 * U);
     expect(lastSaved()).toEqual([{ ...pile('s', 0, ['c']), topper: { decorationId: 'bookend' } }]);
+  });
+});
+
+describe('opening a book', () => {
+  test('tapping a spine opens its page', async () => {
+    await renderShelf([book('a')], [standing('a', 0)]);
+    await tap('drag-book-a');
+    expect(screen).toHavePathname('/book/a');
+  });
+
+  test('tapping a book in a stack opens that book', async () => {
+    await renderShelf([book('a'), book('b'), book('c')], [pile('s', 0, ['a', 'b', 'c'])]);
+    await tap('drag-s-b');
+    expect(screen).toHavePathname('/book/b');
+  });
+
+  test('tapping the face-out book opens it', async () => {
+    await renderShelf([book('r', { status: 'reading', finishedAt: undefined, year: undefined })], []);
+    await tap('drag-faceout-r');
+    expect(screen).toHavePathname('/book/r');
+  });
+
+  test('a tap opens the page while offline', async () => {
+    await renderShelf([book('a')], [standing('a', 0)], { fromCache: true });
+    await tap('drag-book-a');
+    expect(screen).toHavePathname('/book/a');
+  });
+
+  test('tapping a decoration still opens its sheet', async () => {
+    await renderShelf([book('a')], [standing('a', 0), deco('d', 10)]);
+    await tap('drag-d');
+    expect(screen).toHavePathname('/');
+    expect(screen.getByText('Take off the shelf')).toBeTruthy();
+  });
+
+  test('a double-tap still lays a book flat and opens nothing', async () => {
+    await renderShelf([book('a')], [standing('a', 3)]);
+    await doubleTap('drag-book-a');
+    expect(screen).toHavePathname('/');
+    expect(savedItem('stack-a')).toEqual(pile('stack-a', 3, ['a']));
   });
 });

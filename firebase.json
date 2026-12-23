@@ -9,6 +9,12 @@
       "**/.*"
     ],
     "cleanUrls": true,
+    "rewrites": [
+      {
+        "source": "/book/*",
+        "destination": "/book/[id].html"
+      }
+    ],
     "headers": [
       {
         "source": "**/*.html",

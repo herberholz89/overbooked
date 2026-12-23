@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
@@ -34,6 +35,7 @@ const VARIANTS: Variant[] = ['s', 'm', 'l'];
 
 /** Fits on one screen: year switcher, bookcase, then streak and level. Only added rows scroll. */
 export default function HomeScreen() {
+  const router = useRouter();
   const { user } = useAuth();
   const booksState = useBooks();
   const { books } = booksState;
@@ -105,6 +107,9 @@ export default function HomeScreen() {
 
   const measure = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
+    // Hidden under a book's page, the screen measures 0 × 0 on the web. Keep the last real size, or
+    // the bookcase is dropped and drawn again from scratch on the way back, and the shelf blinks.
+    if (width === 0 || height === 0) return;
     setSpace((was) => (was?.width === width && was.height === height ? was : { width, height }));
   };
 
@@ -125,6 +130,7 @@ export default function HomeScreen() {
               onArrange={onArrange}
               onBlocked={() => setBlockedIn(year)}
               onDecorationTap={openSheet}
+              onBookTap={(bookId) => router.push(`/book/${bookId}`)}
               highlight={freshSpot ? { placed: [], target: freshSpot } : undefined}
             />
           )}

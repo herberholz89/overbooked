@@ -234,6 +234,15 @@ test('draws no bookcase until it knows how much room there is', async () => {
   expect(normalSpineWidth('Piranesi, by Susanna Clarke')).toBe(22);
 });
 
+// On the web, a screen hidden under a book's page measures 0 × 0. Dropping the bookcase then
+// redrew it from scratch on the way back, and the shelf blinked.
+test('keeps the bookcase while the screen is hidden under another page', async () => {
+  piranesi();
+  await renderHome();
+  await layout(0, 0);
+  expect(normalSpineWidth('Piranesi, by Susanna Clarke')).toBe(22);
+});
+
 test('the bookcase shrinks to fit a short screen', async () => {
   piranesi();
   await renderHome({ width: 351, height: 420 });
