@@ -8,11 +8,10 @@ import type { DateFieldProps } from './DateField';
 const { tokens } = roomFor();
 
 /** Web: a real date input, so iOS Safari shows its date wheel. */
-export function DateField({ label, value, onChange, max, tone, onBlur }: DateFieldProps) {
-  const onWall = tone === 'wall';
+export function DateField({ label, value, onChange, max, onBlur }: DateFieldProps) {
   return (
     <>
-      <Text style={[styles.label, onWall && { color: tokens.text }]}>{label}</Text>
+      <Text style={styles.label}>{label}</Text>
       <input
         type="date"
         aria-label={label}
@@ -21,19 +20,19 @@ export function DateField({ label, value, onChange, max, tone, onBlur }: DateFie
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
         style={{
-          border: `1px solid ${onWall ? tokens.textMuted : '#999'}`,
+          border: `1px solid ${tokens.textMuted}`,
           borderRadius: 8,
           padding: 12,
           fontSize: 16,
           fontFamily: SYSTEM_WEB,
-          background: onWall ? tokens.wallShade : 'transparent',
-          color: onWall ? tokens.text : 'inherit',
+          background: tokens.wallShade,
+          color: tokens.text,
           // The date wheel and calendar icon in the wall's dark look.
-          colorScheme: onWall ? 'dark' : undefined,
+          colorScheme: 'dark',
         }}
       />
     </>
   );
 }
 
-const styles = StyleSheet.create({ label: { fontSize: 14, marginTop: 8 } });
+const styles = StyleSheet.create({ label: { fontSize: 14, marginTop: 8, color: tokens.text } });

@@ -4,16 +4,15 @@ import { roomFor } from '@/theme/rooms';
 
 const { tokens } = roomFor();
 
-/** `tone="wall"`: drawn for a page on the room's wall (sign-in and sign-up). */
-export function Field({ label, tone, ...props }: TextInputProps & { label: string; tone?: 'wall' }) {
-  const onWall = tone === 'wall';
+/** A labelled text field, drawn on the room's wall like every page. */
+export function Field({ label, style, ...props }: TextInputProps & { label: string }) {
   return (
     <>
-      <Text style={[styles.label, onWall && wallStyles.text]}>{label}</Text>
+      <Text style={styles.label}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        style={[styles.input, onWall && wallStyles.input]}
-        placeholderTextColor={onWall ? tokens.textMuted : undefined}
+        style={[styles.input, style]}
+        placeholderTextColor={tokens.textMuted}
         autoCorrect={false}
         {...props}
       />
@@ -31,7 +30,7 @@ export function PrimaryButton({
   title: string;
   onPress: () => void;
   disabled?: boolean;
-  /** Colors for a button on a room's wall. */
+  /** Other colors than the lamplight button with wall-colored text. */
   background?: string;
   color?: string;
 }) {
@@ -58,16 +57,15 @@ export function TextButton({ title, onPress, color }: { title: string; onPress: 
 
 export const formStyles = StyleSheet.create({
   screen: { flex: 1, justifyContent: 'center', padding: 24, gap: 8, maxWidth: 420, width: '100%', alignSelf: 'center' },
-  title: { fontSize: 28, fontWeight: '600', marginBottom: 16 },
-  error: { color: '#b3261e', marginTop: 8 },
-  notice: { marginTop: 8 },
+  title: { fontSize: 28, fontWeight: '600', marginBottom: 16, color: tokens.text },
+  error: { color: tokens.error, marginTop: 8 },
+  notice: { color: tokens.text, marginTop: 8 },
   row: { flexDirection: 'row', justifyContent: 'center', marginTop: 16 },
 });
 
-/** Colors for a sign-in or sign-up page on the room's wall. */
+/** Text on the room's wall. */
 export const wallStyles = StyleSheet.create({
   text: { color: tokens.text },
-  input: { backgroundColor: tokens.wallShade, borderColor: tokens.textMuted, color: tokens.text },
   error: { color: tokens.error },
 });
 
@@ -75,11 +73,19 @@ export const wallStyles = StyleSheet.create({
 export const wallButton = { background: tokens.light, color: tokens.wall };
 
 const styles = StyleSheet.create({
-  label: { fontSize: 14, marginTop: 8 },
-  input: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, fontSize: 16 },
-  button: { backgroundColor: '#1f3b3a', borderRadius: 8, padding: 14, alignItems: 'center', marginTop: 16 },
+  label: { fontSize: 14, marginTop: 8, color: tokens.text },
+  input: {
+    borderWidth: 1,
+    borderColor: tokens.textMuted,
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 16,
+    backgroundColor: tokens.wallShade,
+    color: tokens.text,
+  },
+  button: { backgroundColor: tokens.light, borderRadius: 8, padding: 14, alignItems: 'center', marginTop: 16 },
   buttonDisabled: { opacity: 0.5 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  buttonText: { color: tokens.wall, fontSize: 16, fontWeight: '600' },
   textButton: { paddingVertical: 8, alignSelf: 'flex-start' },
-  link: { color: '#1f3b3a', textDecorationLine: 'underline', fontSize: 15 },
+  link: { color: tokens.text, textDecorationLine: 'underline', fontSize: 15 },
 });

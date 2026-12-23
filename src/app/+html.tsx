@@ -35,7 +35,7 @@ export default function Root({ children }: PropsWithChildren) {
             for it (statusBarHeight) with the wall color behind. iOS reads this only when the app
             is added to the Home Screen. */}
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="theme-color" content="#1f3b3a" />
+        <meta name="theme-color" content={roomFor().tokens.wall} />
         <ScrollViewStyleReset />
         {/* iOS tints the area behind the clock with the page background, so it's the wall on every screen. */}
         <style dangerouslySetInnerHTML={{ __html: `html, body { background-color: ${roomFor().tokens.wall}; }` }} />

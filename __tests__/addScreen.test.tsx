@@ -1,9 +1,11 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { StyleSheet } from 'react-native';
 
 import AddLayout from '@/app/(tabs)/add/_layout';
 import ConfirmScreen from '@/app/(tabs)/add/confirm';
 import AddScreen from '@/app/(tabs)/add/index';
 import { searchBooks } from '@/features/search/searchBooks';
+import { roomFor } from '@/theme/rooms';
 
 jest.mock('@/features/search/searchBooks', () => ({
   ...jest.requireActual('@/features/search/searchBooks'),
@@ -43,6 +45,12 @@ test('searches when the reader submits', async () => {
   expect(mockSearch).toHaveBeenCalledWith('dune', expect.objectContaining({ fetch: expect.any(Function) }));
   expect(await screen.findByText('Dune')).toBeTruthy();
   expect(screen.getByText('Frank Herbert')).toBeTruthy();
+});
+
+test('the search page is on the wall', async () => {
+  await renderRouter(addRoutes, { initialUrl: '/add' });
+  const page = screen.getByTestId('add-search');
+  expect(StyleSheet.flatten(page.props.style).backgroundColor).toBe(roomFor().tokens.wall);
 });
 
 test('does not search on every keystroke', async () => {

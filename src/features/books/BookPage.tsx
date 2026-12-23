@@ -90,7 +90,7 @@ function Actions({ book, uid }: { book: Book; uid: string }) {
   const other = readingBook && readingBook.id !== book.id ? readingBook : null;
   const link = { color: tokens.text };
 
-  if (mode === 'finish') return <FinishForm tone="wall" onSave={finish} onCancel={() => setMode(null)} />;
+  if (mode === 'finish') return <FinishForm onSave={finish} onCancel={() => setMode(null)} />;
   if (mode === 'swap' && other) {
     return (
       <SwapPrompt
@@ -98,7 +98,6 @@ function Actions({ book, uid }: { book: Book; uid: string }) {
         onFinish={(date) => pickUp({ bookId: other.id, action: 'finish', finishedAt: date })}
         onSetAside={() => pickUp({ bookId: other.id, action: 'setAside' })}
         onCancel={() => setMode(null)}
-        tone="wall"
       />
     );
   }
@@ -169,7 +168,6 @@ export function BookPage({ book }: { book: Book }) {
       <Text style={styles.text}>{statusLine(book)}</Text>
 
       <Field
-        tone="wall"
         label="Custom name"
         value={name}
         onChangeText={setName}
@@ -184,11 +182,11 @@ export function BookPage({ book }: { book: Book }) {
       )}
 
       <Text style={[styles.label, styles.text]}>Format</Text>
-      <FormatOptions value={book.format} onChange={(format) => format !== book.format && edit({ format })} tone="wall" />
+      <FormatOptions value={book.format} onChange={(format) => format !== book.format && edit({ format })} />
 
       {book.status === 'finished' && (
         <>
-          <DateField tone="wall" label="Finished on" value={date} onChange={changeDate} onBlur={saveDate} max={today} />
+          <DateField label="Finished on" value={date} onChange={changeDate} onBlur={saveDate} max={today} />
           {dateError && <Text style={wallStyles.error}>{dateError}</Text>}
         </>
       )}

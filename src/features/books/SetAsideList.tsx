@@ -1,8 +1,12 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { roomFor } from '@/theme/rooms';
+
 import { displayTitle } from './bookRules';
 import type { Book } from './types';
+
+const { tokens } = roomFor();
 
 /** Books set aside, on Add a book only. Tapping one opens its page, where it can be picked back up. */
 export function SetAsideList({ books }: { books: Book[] }) {
@@ -31,8 +35,8 @@ export function SetAsideList({ books }: { books: Book[] }) {
 
 const styles = StyleSheet.create({
   section: { marginTop: 24, gap: 8 },
-  heading: { fontSize: 18, fontWeight: '600' },
-  row: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: '#999' },
-  title: { fontSize: 16 },
-  small: { fontSize: 13, opacity: 0.7 },
+  heading: { fontSize: 18, fontWeight: '600', color: tokens.text },
+  row: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: tokens.shadow },
+  title: { fontSize: 16, color: tokens.text },
+  small: { fontSize: 13, color: tokens.textMuted },
 });

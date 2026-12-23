@@ -142,9 +142,21 @@ export default function HomeScreen() {
           </View>
         )}
         {!loading && books.length === 0 && (
+          // box-none: the bookcase behind still takes touches, the button takes its own.
+          <View pointerEvents="box-none" style={styles.over}>
+            <View style={[styles.onCase, styles.emptyCard, { backgroundColor: tokens.wallShade }]}>
+              <Text style={[styles.message, { color: tokens.text }]}>
+                Your shelf is empty. Add a book you&apos;ve finished, or the one you&apos;re reading now.
+              </Text>
+              <PrimaryButton title="Add a book" onPress={() => router.navigate('/add')} />
+            </View>
+          </View>
+        )}
+        {/* No button: a past year with nothing on it shouldn't nag. */}
+        {!loading && books.length > 0 && items.length === 0 && (
           <View pointerEvents="none" style={styles.over}>
             <Text style={[styles.message, styles.onCase, { color: tokens.text, backgroundColor: tokens.wallShade }]}>
-              Your shelf is empty. Add a book you&apos;ve finished, or the one you&apos;re reading now.
+              {`Nothing on the ${year} shelf yet.`}
             </Text>
           </View>
         )}
@@ -210,6 +222,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: 'center' },
   over: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center', padding: 24 },
   onCase: { borderRadius: 8, padding: 12, overflow: 'hidden' },
+  emptyCard: { maxWidth: 360 },
   overflow: { gap: 8 },
   message: { fontSize: 16, textAlign: 'center' },
 });

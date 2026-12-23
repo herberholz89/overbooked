@@ -38,9 +38,8 @@ export default function SignUpScreen() {
       <Text accessibilityRole="header" style={[formStyles.title, wallStyles.text]}>
         Create an account
       </Text>
-      <Field tone="wall" label="Name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
+      <Field label="Name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
       <Field
-        tone="wall"
         label="Email"
         value={email}
         onChangeText={setEmail}
@@ -50,7 +49,6 @@ export default function SignUpScreen() {
         textContentType="emailAddress"
       />
       <Field
-        tone="wall"
         label="Password"
         value={password}
         onChangeText={setPassword}
