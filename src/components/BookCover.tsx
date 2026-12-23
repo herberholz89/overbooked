@@ -1,8 +1,13 @@
 import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { PixelRatio, StyleSheet, View } from 'react-native';
 
-/** A book's cover picture, or the fallback when there's none or it won't load. */
+import { sizedCoverUrl } from './coverUrl';
+
+/**
+ * A book's cover picture, asked for at the size it's shown. If that won't load, the saved picture;
+ * if that won't either (or there's none), the fallback.
+ */
 export function BookCover({
   url,
   width,
@@ -17,16 +22,18 @@ export function BookCover({
   background: string;
   fallback: ReactNode;
 }) {
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string[]>([]);
+  const tries = url ? [...new Set([sizedCoverUrl(url, Math.ceil(width * PixelRatio.get())), url])] : [];
+  const current = tries.find((t) => !failed.includes(t));
 
   return (
     <View style={[styles.cover, { width, height }]}>
-      {url && url !== failedUrl ? (
+      {current ? (
         <Image
           testID="cover-image"
-          source={{ uri: url }}
+          source={{ uri: current }}
           contentFit="cover"
-          onError={() => setFailedUrl(url)}
+          onError={() => setFailed((was) => [...was, current])}
           style={{ width, height, backgroundColor: background }}
         />
       ) : (
