@@ -155,6 +155,36 @@ describe('editing', () => {
     expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { customTitle: 'Spice' });
   });
 
+  test('a custom name saves when the page closes with the field still in use', async () => {
+    await renderRouter('./src/app', { initialUrl: '/' });
+    await act(() => router.push('/book/d1'));
+    await fireEvent.changeText(nameField(), 'Spice');
+    expect(updateBook).not.toHaveBeenCalled();
+    await act(() => router.back());
+    expect(screen).toHavePathname('/');
+    expect(updateBook).toHaveBeenCalledTimes(1);
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { customTitle: 'Spice' });
+  });
+
+  test('closing the page with nothing typed saves nothing', async () => {
+    await renderRouter('./src/app', { initialUrl: '/' });
+    await act(() => router.push('/book/d1'));
+    await act(() => router.back());
+    expect(updateBook).not.toHaveBeenCalled();
+  });
+
+  test("a half-typed name isn't saved to a book being removed", async () => {
+    (removeBook as jest.Mock).mockImplementationOnce(async () => mockEmit?.([]));
+    await renderRouter('./src/app', { initialUrl: '/' });
+    await act(() => router.push('/book/d1'));
+    await fireEvent.changeText(nameField(), 'Spice');
+    await press('Remove');
+    await press('Remove');
+    expect(removeBook).toHaveBeenCalledTimes(1);
+    expect(screen).toHavePathname('/');
+    expect(updateBook).not.toHaveBeenCalled();
+  });
+
   test('clearing the name restores the original', async () => {
     mockBooks = [{ ...dune, customTitle: 'Spice' }];
     await open('d1');

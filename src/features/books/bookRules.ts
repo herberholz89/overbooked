@@ -43,8 +43,14 @@ function isRealDate(date: string): boolean {
   return parsed.getFullYear() === y && parsed.getMonth() === m - 1 && parsed.getDate() === d;
 }
 
+/** The earliest finish date. A slip like 0202 would give the year switcher every year since. */
+export const EARLIEST_FINISH = '1900-01-01';
+
 /** null when the finish date is usable; otherwise a message for the reader. */
 export function checkFinishDate(date: string, today: string): string | null {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date < EARLIEST_FINISH) {
+    return `Check the year. The earliest date is ${EARLIEST_FINISH}.`;
+  }
   if (!isRealDate(date)) return "That isn't a date. Use the format 2026-12-17.";
   if (date > today) return "That date hasn't happened yet.";
   return null;

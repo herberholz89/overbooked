@@ -47,7 +47,7 @@ function FakeShelf() {
       <Pressable onPress={() => pickYear(2025)}>
         <Text>Show 2025</Text>
       </Pressable>
-      <Text>{`Shelf ${year}, placing ${placing ?? 'nothing'}`}</Text>
+      <Text>{`Shelf ${year}, placing ${placing ? `${placing.decorationId} in ${placing.year}` : 'nothing'}`}</Text>
     </>
   );
 }
@@ -115,7 +115,7 @@ test('each decoration you have can go on the shelf you were looking at', async (
   expect(screen.getAllByText('Put on the 2025 shelf')).toHaveLength(2);
   await fireEvent.press(screen.getByLabelText('Put the Potted fern on the 2025 shelf'));
   expect(screen).toHavePathname('/');
-  expect(screen.getByText('Shelf 2025, placing potted-fern')).toBeTruthy();
+  expect(screen.getByText('Shelf 2025, placing potted-fern in 2025')).toBeTruthy();
 });
 
 test('the button names this year while the shelf follows it', async () => {

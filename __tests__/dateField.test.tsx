@@ -17,3 +17,8 @@ test('the web field shows its date in the system font', async () => {
   await render(<WebDateField label="Finished on" value="2026-12-17" onChange={jest.fn()} max="2026-12-17" />);
   expect(screen.getByLabelText('Finished on').props.style.fontFamily).toMatch(/^-apple-system,/);
 });
+
+test("the web field's picker starts at the earliest finish date", async () => {
+  await render(<WebDateField label="Finished on" value="2026-12-17" onChange={jest.fn()} max="2026-12-17" />);
+  expect(screen.getByLabelText('Finished on').props.min).toBe('1900-01-01');
+});

@@ -19,7 +19,7 @@ export default function DecorScreen() {
   // The shelf last on screen, where a decoration goes.
   const { year, requestPlace } = useShelfYear();
   const place = (id: string) => {
-    requestPlace(id);
+    requestPlace(id, year);
     router.navigate('/');
   };
   const xp = totalXp(books);

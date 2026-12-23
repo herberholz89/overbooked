@@ -336,6 +336,9 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-22: On the web the launch mark is a plain picture from `public/brand/mark.svg` (a copy of `assets/brand/mark.svg`; a test checks they match), so the first page shows it before any script runs. With expo-image it was blank until scripts ran, and the mark blinked between iOS's startup image and the app.
 - 2026-12-23: Small and large decorations stand on the shelf. Their sizes are rounded to whole units, and the art was centered in the rounded space, which left a gap under it. The art now keeps its shape with its floor line on the shelf (`artBox`); saved sizes and layouts don't change.
 - 2026-12-23: The sheet for a decoration on a shelf (size, mirror, take off) closes with a swipe down, as well as Done and a tap above it. A swipe that starts on a button never presses it.
+- 2026-12-23: The earliest finish date is 1 January 1900. A mistyped year like 0202 used to give the year switcher about 1,800 empty years.
+- 2026-12-23: A custom name still being typed is saved when the book's page closes, since going back doesn't always leave the field first. Not when the book was just removed.
+- 2026-12-23: A decoration asked for on Decor goes only on the year its button named. If it had to wait for a connection and another year is on screen by then, it waits until that year is shown again.
 
 ## Open decisions
 - None right now.

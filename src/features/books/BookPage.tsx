@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { DateField } from '@/components/DateField';
@@ -69,7 +69,7 @@ type Mode = 'finish' | 'swap' | 'remove' | null;
  * What can happen to the book next: finish, set aside, pick back up or remove it. Each goes back to
  * the shelf, and only the first tap counts (a second can land before the page closes).
  */
-function Actions({ book, uid }: { book: Book; uid: string }) {
+function Actions({ book, uid, onRemove }: { book: Book; uid: string; onRemove: () => void }) {
   const router = useRouter();
   const { readingBook } = useBooks();
   const { pickYear } = useShelfYear();
@@ -84,6 +84,10 @@ function Actions({ book, uid }: { book: Book; uid: string }) {
     save(op());
     if (year !== undefined) pickYear(year);
     router.dismissTo('/');
+  };
+  const remove = () => {
+    onRemove();
+    act(() => removeBook(db, uid, book.id));
   };
   const finish = (date: string) => act(() => finishBook(db, uid, book.id, date), yearOf(date) === thisYear ? null : yearOf(date));
   const pickUp = (swap?: Swap) => act(() => pickBackUp(db, uid, book.id, swap), null);
@@ -106,7 +110,7 @@ function Actions({ book, uid }: { book: Book; uid: string }) {
       <View>
         <Text style={styles.text}>Remove {displayTitle(book)}? This can&apos;t be undone.</Text>
         <View style={styles.actions}>
-          <TextButton title="Remove" onPress={() => act(() => removeBook(db, uid, book.id))} {...link} />
+          <TextButton title="Remove" onPress={remove} {...link} />
           <TextButton title="Keep it" onPress={() => setMode(null)} {...link} />
         </View>
       </View>
@@ -147,6 +151,12 @@ export function BookPage({ book }: { book: Book }) {
     const next = cleanCustomTitle(text, book.title);
     if (next !== (book.customTitle?.trim() || null)) edit({ customTitle: next });
   };
+  // Going back with the field still in use closes the page without a blur, so save the name then too.
+  const removed = useRef(false);
+  const saveNameOnClose = useEffectEvent(() => {
+    if (!removed.current) saveName(name);
+  });
+  useEffect(() => () => saveNameOnClose(), []);
   // Checked as it changes, saved only when the field is left: a date part-way through an edit
   // (or a wheel passing another year) would otherwise move the book off its spot on the shelf.
   const changeDate = (next: string) => {
@@ -193,7 +203,7 @@ export function BookPage({ book }: { book: Book }) {
 
       {uid && (
         <View style={styles.section}>
-          <Actions book={book} uid={uid} />
+          <Actions book={book} uid={uid} onRemove={() => (removed.current = true)} />
         </View>
       )}
     </ScrollView>

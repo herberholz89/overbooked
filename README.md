@@ -1,56 +1,80 @@
-# Welcome to your Expo app 👋
+# Overbooked
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A cozy virtual bookshelf that fills up as you finish books. It's a web app you install to your iPhone's home screen, with one shelf for each year.
 
-## Get started
+Nothing in it rushes you: no page tracking, no daily logging, no reminders. The only thing that earns XP is finishing a book.
 
-1. Install dependencies
+## What it does
+
+- **Add books** by searching Google Books and Open Library, or by hand. Print, ebook and audiobook all count the same.
+- **A shelf for every year.** Spines are thicker for longer books, and the one book you're reading stands face out. Past years stay editable.
+- **Arrange it.** Hold and drag books and decorations, and double-tap a book to lay it flat. Books stack, and a decoration can sit on top.
+- **Earn rewards.** Finished books give XP, and every third book in a year gives a bonus. Levels 1 to 15 each unlock a decoration, which you can place as often as you like, in three sizes.
+- **Works offline.** The app opens and your books can be edited with no connection. Searching and arranging need one.
+
+## Install it on an iPhone
+
+Open the site in Safari, then Share → Add to Home Screen. New versions show up on the next launch.
+
+## Built with
+
+[Expo](https://expo.dev) (Expo Router, React Native for Web) and TypeScript, with Firebase Auth, Cloud Firestore and Firebase Hosting on the free plan. A Workbox service worker keeps the app's files for offline use.
+
+## Run it locally
+
+You need Node 22.13 or later, the [Firebase CLI](https://firebase.google.com/docs/cli), and Java for the Firestore emulator.
+
+1. Install the packages:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Copy the settings file, then fill in `.env` from the Firebase console. Set `EXPO_PUBLIC_USE_EMULATORS=1` to work against local data instead of the real database.
 
    ```bash
-   npx expo start
+   cp .env.example .env
    ```
 
-In the output, you'll find options to open the app in a
+3. Start the emulators:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   firebase emulators:start --only auth,firestore
+   ```
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+4. In another terminal, start the app at http://localhost:8081:
 
-## Get a fresh project
+   ```bash
+   npm run web
+   ```
 
-When you're ready, run:
+The Google Books key is optional. Without it, search uses Open Library only.
 
-```bash
-npm run reset-project
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run web` | Starts the app for development |
+| `npm test` | Unit and screen tests |
+| `npm run test:emulator` | Database and security rule tests, in the Firebase emulators |
+| `npm run typecheck` | TypeScript checks |
+| `npm run lint` | Lint |
+| `npm run build:web` | Builds the site and its service worker into `dist/` |
+| `npm run preview:offline` | Builds and serves the site locally, to try it offline (keep the emulators from step 3 running) |
+| `npm run deploy` | Builds, then deploys the site and Firestore rules to the live project |
+
+## Where things are
+
+```
+src/app/         Screens (every file is a route)
+src/features/    Auth, books, search, shelf, rewards and profile
+src/components/  Shared pieces, such as covers and the date field
+src/theme/       Room colors, fonts and startup images
+src/lib/         Firebase setup, app updates and network checks
+assets/          Decoration and brand art
+__tests__/       Unit and screen tests
+tests/emulator/  Tests that run against the Firebase emulators
+claude/          Technical plan, milestone plans and design specs
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The [technical plan](claude/technical-plan.md) covers how the shelf, XP and data model work, what's planned next, and a log of the decisions behind them.
