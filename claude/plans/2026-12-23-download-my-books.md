@@ -159,4 +159,4 @@ After `'done'` it returns to Start, with no "Saved" message: a closed share shee
 - [ ] **Step 7:** Record the results below and commit: `record download results`.
 
 ## Results
-(filled in as the work is done)
+**Share sheet check (2026-12-23, iPhone 17 simulator, iOS 27.3, installed app):** `canShare` accepts a `.json` file, the sheet offers Save to Files, and the file arrives unchanged. JSON it is; no `.txt` fallback needed.
