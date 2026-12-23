@@ -1,4 +1,4 @@
-import { SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
+import { isOffline, SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
 
 const googleHit = { items: [{ id: 'g1', volumeInfo: { title: 'Dune' } }] };
 const olHit = { docs: [{ key: '/works/OL1', title: 'Dune' }] };
@@ -59,4 +59,22 @@ test.each([undefined, ''])('with no Google key (%j) it asks only Open Library', 
 test('with no Google key, an Open Library failure says search is unavailable', async () => {
   const fetch = fakeFetch(ok(googleHit), new TypeError('offline'));
   await expect(searchBooks('dune', { fetch })).rejects.toThrow(SEARCH_UNAVAILABLE);
+});
+
+describe('isOffline', () => {
+  const setOnLine = (value: boolean | undefined) =>
+    Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, get: () => value });
+  afterEach(() => setOnLine(undefined));
+
+  test('follows navigator.onLine', () => {
+    setOnLine(false);
+    expect(isOffline()).toBe(true);
+    setOnLine(true);
+    expect(isOffline()).toBe(false);
+  });
+
+  test('is false where there is no onLine (native)', () => {
+    setOnLine(undefined);
+    expect(isOffline()).toBe(false);
+  });
 });

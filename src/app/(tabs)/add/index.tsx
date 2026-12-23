@@ -9,14 +9,14 @@ import { ManualEntryForm } from '@/features/books/ManualEntryForm';
 import { SetAsideList } from '@/features/books/SetAsideList';
 import type { BookCandidate } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
-import { googleBooksApiKey, SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
+import { googleBooksApiKey, isOffline, SEARCH_OFFLINE, SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
 import { roomFor } from '@/theme/rooms';
 
 type SearchState =
   | { kind: 'idle' }
   | { kind: 'searching' }
   | { kind: 'results'; results: BookCandidate[] }
-  | { kind: 'error' };
+  | { kind: 'error'; offline: boolean };
 
 const THUMBNAIL = { width: 48, height: 72 };
 const { tokens } = roomFor();
@@ -64,7 +64,7 @@ function SearchPage() {
       });
       if (id === latestSearch.current) setSearch({ kind: 'results', results });
     } catch {
-      if (id === latestSearch.current) setSearch({ kind: 'error' });
+      if (id === latestSearch.current) setSearch({ kind: 'error', offline: isOffline() });
     }
   }
 
@@ -108,7 +108,9 @@ function SearchPage() {
         disabled={search.kind === 'searching'}
       />
 
-      {search.kind === 'error' && <Text style={formStyles.error}>{SEARCH_UNAVAILABLE}</Text>}
+      {search.kind === 'error' && (
+        <Text style={formStyles.error}>{search.offline ? SEARCH_OFFLINE : SEARCH_UNAVAILABLE}</Text>
+      )}
       {search.kind === 'results' && search.results.length === 0 && (
         <Text style={formStyles.notice}>No matches. Try fewer words, or enter it by hand.</Text>
       )}

@@ -4,6 +4,12 @@ import { googleBooksUrl, parseGoogleBooks } from './googleBooks';
 import { openLibraryUrl, parseOpenLibrary } from './openLibrary';
 
 export const SEARCH_UNAVAILABLE = "Search isn't working right now. Try again, or add the book by hand.";
+export const SEARCH_OFFLINE = 'Search needs a connection. You can still add the book by hand.';
+
+/** True when the browser knows it has no connection. Native has no navigator.onLine, so never there. */
+export function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
 
 type Deps = { fetch: typeof fetch; googleApiKey?: string };
 
