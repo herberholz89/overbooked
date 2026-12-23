@@ -12,37 +12,26 @@ const FORMATS: { value: BookFormat; label: string }[] = [
   { value: 'audiobook', label: 'Audiobook' },
 ];
 
-/** A pill that can be selected. `tone="wall"`: drawn on the room's wall. */
-export function Option({
-  label,
-  selected,
-  onPress,
-  tone,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-  tone?: 'wall';
-}) {
-  const look = tone === 'wall' ? wall : light;
+/** A pill that can be selected, on the room's wall. */
+export function Option({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.option, look.option, selected && look.optionSelected]}
+      style={[styles.option, selected && styles.optionSelected]}
     >
-      <Text style={[styles.optionText, look.optionText, selected && look.optionTextSelected]}>{label}</Text>
+      <Text style={[styles.optionText, selected && styles.optionTextSelected]}>{label}</Text>
     </Pressable>
   );
 }
 
 /** Print, Ebook or Audiobook. */
-export function FormatOptions({ value, onChange, tone }: { value: BookFormat; onChange: (format: BookFormat) => void; tone?: 'wall' }) {
+export function FormatOptions({ value, onChange }: { value: BookFormat; onChange: (format: BookFormat) => void }) {
   return (
     <View style={styles.row}>
       {FORMATS.map((f) => (
-        <Option key={f.value} label={f.label} selected={value === f.value} onPress={() => onChange(f.value)} tone={tone} />
+        <Option key={f.value} label={f.label} selected={value === f.value} onPress={() => onChange(f.value)} />
       ))}
     </View>
   );
@@ -52,20 +41,8 @@ export const optionRowStyle = { flexDirection: 'row', gap: 8, marginTop: 8, flex
 
 const styles = StyleSheet.create({
   row: optionRowStyle,
-  option: { borderWidth: 1, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 },
-  optionText: { fontSize: 15 },
-});
-
-const light = StyleSheet.create({
-  option: { borderColor: '#1f3b3a' },
-  optionSelected: { backgroundColor: '#1f3b3a' },
-  optionText: { color: '#1f3b3a' },
-  optionTextSelected: { color: '#fff' },
-});
-
-const wall = StyleSheet.create({
-  option: { borderColor: tokens.textMuted },
+  option: { borderWidth: 1, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16, borderColor: tokens.textMuted },
   optionSelected: { backgroundColor: tokens.light, borderColor: tokens.light },
-  optionText: { color: tokens.text },
+  optionText: { fontSize: 15, color: tokens.text },
   optionTextSelected: { color: tokens.wall },
 });

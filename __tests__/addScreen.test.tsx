@@ -1,9 +1,11 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { StyleSheet } from 'react-native';
 
 import AddLayout from '@/app/(tabs)/add/_layout';
 import ConfirmScreen from '@/app/(tabs)/add/confirm';
 import AddScreen from '@/app/(tabs)/add/index';
 import { searchBooks } from '@/features/search/searchBooks';
+import { roomFor } from '@/theme/rooms';
 
 jest.mock('@/features/search/searchBooks', () => ({
   ...jest.requireActual('@/features/search/searchBooks'),
@@ -22,7 +24,10 @@ const addRoutes = {
   'add/confirm': ConfirmScreen,
   index: () => null,
 };
-const { SEARCH_UNAVAILABLE } = jest.requireActual('@/features/search/searchBooks');
+const { SEARCH_UNAVAILABLE, SEARCH_OFFLINE } = jest.requireActual('@/features/search/searchBooks');
+const setOnLine = (value: boolean | undefined) =>
+  Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, get: () => value });
+afterEach(() => setOnLine(undefined));
 
 const dune = { title: 'Dune', authors: ['Frank Herbert'], source: 'google', sourceId: 'g1' };
 
@@ -42,6 +47,12 @@ test('searches when the reader submits', async () => {
   expect(screen.getByText('Frank Herbert')).toBeTruthy();
 });
 
+test('the search page is on the wall', async () => {
+  await renderRouter(addRoutes, { initialUrl: '/add' });
+  const page = screen.getByTestId('add-search');
+  expect(StyleSheet.flatten(page.props.style).backgroundColor).toBe(roomFor().tokens.wall);
+});
+
 test('does not search on every keystroke', async () => {
   await renderRouter(addRoutes, { initialUrl: '/add' });
   await fireEvent.changeText(screen.getByLabelText('Search by title or author'), 'du');
@@ -54,6 +65,24 @@ test('shows a plain message when search is unavailable', async () => {
   await searchFor('dune');
   expect(await screen.findByText(SEARCH_UNAVAILABLE)).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Enter it by hand' })).toBeTruthy();
+});
+
+test('offline search says it needs a connection', async () => {
+  setOnLine(false);
+  mockSearch.mockRejectedValue(new Error(SEARCH_UNAVAILABLE));
+  await searchFor('dune');
+  expect(await screen.findByText(SEARCH_OFFLINE)).toBeTruthy();
+  expect(SEARCH_OFFLINE).toBe('Search needs a connection. You can still add the book by hand.');
+  expect(screen.queryByText(SEARCH_UNAVAILABLE)).toBeNull();
+  expect(screen.getByLabelText('Search by title or author').props.value).toBe('dune');
+  expect(screen.getByRole('button', { name: 'Enter it by hand' })).toBeTruthy();
+});
+
+test('a failed search online keeps the old message', async () => {
+  setOnLine(true);
+  mockSearch.mockRejectedValue(new Error(SEARCH_UNAVAILABLE));
+  await searchFor('dune');
+  expect(await screen.findByText(SEARCH_UNAVAILABLE)).toBeTruthy();
 });
 
 test('says so when nothing matches', async () => {

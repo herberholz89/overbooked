@@ -2,6 +2,7 @@ import { createContext, useEffect, useRef, useState, type PropsWithChildren } fr
 
 import { useAuth } from '@/features/auth/useAuth';
 import { db } from '@/lib/firebase';
+import { isOffline } from '@/lib/network';
 
 import { subscribeBooks, syncProfileXp } from './bookStore';
 import type { Book } from './types';
@@ -23,6 +24,9 @@ type State = { uid: string | null; books: Book[]; loading: boolean; synced: bool
 
 const empty = (uid: string | null): State => ({ uid, books: [], loading: true, synced: false, pendingIds: [] });
 
+/** How long an empty list from the phone's own copy waits for the server before it counts. */
+export const EMPTY_CACHE_WAIT_MS = 3000;
+
 export const BooksContext = createContext<BooksState | null>(null);
 
 /**
@@ -36,9 +40,19 @@ export function BooksProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if (!uid) return;
-    return subscribeBooks(db, uid, (books, fromCache, pendingIds) =>
-      setState({ uid, books, loading: false, synced: !fromCache, pendingIds }),
-    );
+    let wait: ReturnType<typeof setTimeout> | undefined;
+    const stop = subscribeBooks(db, uid, (books, fromCache, pendingIds) => {
+      clearTimeout(wait);
+      const show = () => setState({ uid, books, loading: false, synced: !fromCache, pendingIds });
+      // The phone's copy is empty after the app is added to the Home Screen again: wait for the
+      // server rather than show an empty shelf, but not for ever, and not when there's no connection.
+      if (fromCache && books.length === 0 && !isOffline()) wait = setTimeout(show, EMPTY_CACHE_WAIT_MS);
+      else show();
+    });
+    return () => {
+      clearTimeout(wait);
+      stop();
+    };
   }, [uid]);
 
   // Ignore books left over from a previous reader until the new subscription reports.

@@ -52,6 +52,49 @@ test('loading until the first snapshot, then the books', async () => {
   expect(result.current).toEqual(expect.objectContaining({ loading: false, books }));
 });
 
+// After the app is added to the Home Screen again, the phone's copy starts empty; taking that as the
+// reader's whole library showed an empty shelf until the server answered.
+describe("an empty list from the phone's own copy", () => {
+  const setOnline = (online: boolean) =>
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => online });
+  afterEach(() => {
+    setOnline(true);
+    jest.useRealTimers();
+  });
+
+  test('keeps loading while online, until the server answers', async () => {
+    const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
+    await act(() => emit([], true));
+    expect(result.current.loading).toBe(true);
+    await act(() => emit([], false));
+    expect(result.current).toEqual(expect.objectContaining({ loading: false, books: [] }));
+  });
+
+  test('is the answer when offline', async () => {
+    setOnline(false);
+    const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
+    await act(() => emit([], true));
+    expect(result.current.loading).toBe(false);
+  });
+
+  test('is the answer after 3 seconds with no word from the server', async () => {
+    jest.useFakeTimers();
+    const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
+    await act(() => emit([], true));
+    await act(() => jest.advanceTimersByTime(2900));
+    expect(result.current.loading).toBe(true);
+    await act(() => jest.advanceTimersByTime(100));
+    expect(result.current.loading).toBe(false);
+  });
+
+  test("books in the phone's copy show at once", async () => {
+    const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
+    const books = [book()];
+    await act(() => emit(books, true));
+    expect(result.current).toEqual(expect.objectContaining({ loading: false, books }));
+  });
+});
+
 test('readingBook is the book with status reading, or null', async () => {
   const { result } = await renderHook(() => useBooks(), { wrapper: BooksProvider });
   await act(() => emit([book()]));

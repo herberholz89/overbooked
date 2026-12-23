@@ -28,7 +28,7 @@ Rejected for now:
 | State | React state (no Zustand) | Each drop writes the shelf's whole layout once; the screen shows it at once and holds it until the saved shelf catches up |
 | Auth | Firebase Auth | Email + password, entirely inside the app (home-screen web apps on iOS don't share storage with Safari, so email links and Google popups/redirects are unreliable) |
 | Database | Cloud Firestore (Spark/free plan) | Offline cache built in. Free tier does not pause idle projects |
-| Hosting | Firebase Hosting (free) | One `firebase deploy` |
+| Hosting | Firebase Hosting (free) | One `firebase deploy` (`npm run deploy`). A Workbox service worker (`workbox-cli`, generated after `expo export`) stores the app's files so it opens offline |
 | Book data | Google Books API (key limited to the app's domain), Open Library as fallback; with no key, Open Library only | Save each book's details to Firestore so repeat lookups don't call the API |
 | Art | Static assets bundled with the app | Bookcase backgrounds, room backdrops, book spines (standing and lying), decorations (plants, lamps, seasonal items) |
 
@@ -253,7 +253,7 @@ rooms (bundled JSON)
 4. **Rewards:** level/XP display (escalating curve, capped at 500 XP a level), 3-book streak counter, a small banner when a finished book earns something, and the Decor screen showing unlocked decorations and the next one (look only; placing them comes with milestone 5). Also the footer (Shelf, Add a book, Decor, Profile), a simple Profile screen, the shelf fitted to one screen, the add-a-book back arrow going one step at a time (see Navigation and screen layout), and milestone 5's two shelf save guards: a shelf containing item kinds this version doesn't know is never saved, and a save waits while the shelf names a book that isn't loaded yet. **Done 2026-12-20.**
 5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. The save guards it needs before adding new item kinds shipped with milestone 4. **Done 2026-12-21.**
 6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover. **Done 2026-12-22.**
-7. **Polish:** icons, splash screen, offline behavior, empty states.
+7. **Polish:** icons, splash screen, offline behavior, empty states. **Done 2026-12-22; the MVP is done.**
 
 ## Phase 2 (after the MVP feels good)
 8. **Notes:** quotes, thoughts and reviews on the book detail screen.
@@ -326,6 +326,14 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-22: The shelf keeps its last size while a book's page covers it. Hidden screens measure 0 × 0 on the web, which dropped the bookcase and made the shelf blink on the way back.
 - 2026-12-22: The Set aside list on Add a book is a list of books to tap; its actions moved to the book page. Page count isn't editable on a book's page.
 - 2026-12-22: Milestone 6 done.
+- 2026-12-22: Every icon file is rendered from one drawing, `assets/brand/icon.svg` (`scripts/renderIcons.sh`); the Expo template's art is gone. The launch shows the three-books mark on the wall: iOS startup images for 11 iPhone sizes, then the same mark in the app while it starts.
+- 2026-12-22: The installed app opens with no connection: a Workbox service worker stores the app's files. Pages go to the network first (3-second timeout), so a deploy shows on the next launch; no page is stored except `offline.html`, a copy of the app page shown offline. When a new version takes over an open app, the next screen change reloads it, since the old version's screen files are gone.
+- 2026-12-22: Covers seen online are kept on the phone (up to 300, a year), so they show offline. Each cover is asked for at the size it's shown (Google's `fife=w…`, keeping `zoom=1`; Open Library's `-L` above thumbnails), worked out when shown, so saved books need no change. Some scanned old editions have no picture larger than Google's 128-pixel one, and show the generated cover.
+- 2026-12-22: Arranging still needs a connection (revisited in milestone 7 and kept: a stale cached layout could overwrite a newer one). Search offline says it needs a connection and that the book can be added by hand.
+- 2026-12-22: An empty shelf has an **Add a book** button; a year with no books says "Nothing on the {year} shelf yet.", with no button. The Add a book pages are on the wall like every other screen, and a test fails if any screen file hard-codes a color.
+- 2026-12-22: Covers show whole, in their own shape, as big as fits the space a book-shaped cover would take, standing at the bottom of it (so a square art book on the shelf stands like a square book). Replaces trimming every cover to 2:3, which cut the sides off square covers.
+- 2026-12-22: Loading draws no empty bookcase: the shelf screen shows just the wall until the books and shelf are in, and "Loading your shelf…" only after a second. An empty book list from the phone's own copy (as after re-adding the app to the Home Screen) waits up to 3 seconds for the server instead of showing an empty shelf; offline, it counts at once. On the owner's phone an empty shelf showed for a moment on launch.
+- 2026-12-22: On the web the launch mark is a plain picture from `public/brand/mark.svg` (a copy of `assets/brand/mark.svg`; a test checks they match), so the first page shows it before any script runs. With expo-image it was blank until scripts ran, and the mark blinked between iOS's startup image and the app.
 
 ## Open decisions
 - None right now.

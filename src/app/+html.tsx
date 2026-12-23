@@ -2,10 +2,14 @@ import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html
 import { type PropsWithChildren } from 'react';
 
 import { roomFor } from '@/theme/rooms';
+import { STARTUP_SCREENS, startupImagePath, startupMedia } from '@/theme/startupImages';
 
 // Web-only root HTML, rendered in Node.js during static export (no DOM access here).
 // Adds the manifest and the iOS tags that let Overbooked install to the home screen
 // and open full-screen.
+const REGISTER_WORKER =
+  "if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));";
+
 export default function Root({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext();
 
@@ -21,12 +25,17 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-title" content="Overbooked" />
+        {/* Shown while the installed app starts, instead of a white screen. iOS reads them only
+            when the app is added to the Home Screen. */}
+        {STARTUP_SCREENS.map((screen) => (
+          <link key={startupImagePath(screen)} rel="apple-touch-startup-image" media={startupMedia(screen)} href={startupImagePath(screen)} />
+        ))}
         <meta name="apple-mobile-web-app-capable" content="yes" />
         {/* The page runs behind the clock, which iOS draws in white. The root layout leaves room
             for it (statusBarHeight) with the wall color behind. iOS reads this only when the app
             is added to the Home Screen. */}
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="theme-color" content="#1f3b3a" />
+        <meta name="theme-color" content={roomFor().tokens.wall} />
         <ScrollViewStyleReset />
         {/* iOS tints the area behind the clock with the page background, so it's the wall on every screen. */}
         <style dangerouslySetInnerHTML={{ __html: `html, body { background-color: ${roomFor().tokens.wall}; }` }} />
@@ -43,6 +52,9 @@ export default function Root({ children }: PropsWithChildren) {
             __html: 'img { -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none; }',
           }}
         />
+        {/* The service worker keeps the app's files so it opens offline. Production builds only:
+            under `expo start` it would serve an old bundle. */}
+        {process.env.NODE_ENV === 'production' && <script dangerouslySetInnerHTML={{ __html: REGISTER_WORKER }} />}
         {headNodes}
       </head>
       <body {...bodyAttributes}>

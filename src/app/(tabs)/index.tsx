@@ -49,6 +49,14 @@ export default function HomeScreen() {
     year,
     booksState,
   );
+  // "Loading your shelf…" only once loading has taken a moment: a quick load shows no flash of text.
+  const [slowFor, setSlowFor] = useState<number | null>(null);
+  useEffect(() => {
+    if (!loading) return;
+    const wait = setTimeout(() => setSlowFor(year), SLOW_LOAD_MS);
+    return () => clearTimeout(wait);
+  }, [loading, year]);
+  const slowLoad = loading && slowFor === year;
   // Why a hold didn't drag, shown from that hold until the next change or another year.
   const [blockedIn, setBlockedIn] = useState<number | null>(null);
   // Also while a decoration from Decor waits to be placed, so the tap there isn't met with nothing.
@@ -119,7 +127,8 @@ export default function HomeScreen() {
 
       <View testID="bookcase-area" style={styles.area} onLayout={measure}>
         <ScrollView contentContainerStyle={styles.scroll}>
-          {unit !== null && (
+          {/* Not while loading: an empty bookcase looked like an empty shelf for a moment. */}
+          {unit !== null && !loading && (
             <BookcaseView
               rows={rows}
               items={items}
@@ -136,15 +145,27 @@ export default function HomeScreen() {
           )}
         </ScrollView>
         {/* Over the bookcase, so nothing resizes when they go. */}
-        {loading && (
+        {slowLoad && (
           <View pointerEvents="none" style={styles.over}>
             <Text style={[styles.message, styles.onCase, { color: tokens.text, backgroundColor: tokens.wallShade }]}>Loading your shelf…</Text>
           </View>
         )}
         {!loading && books.length === 0 && (
+          // box-none: the bookcase behind still takes touches, the button takes its own.
+          <View pointerEvents="box-none" style={styles.over}>
+            <View style={[styles.onCase, styles.emptyCard, { backgroundColor: tokens.wallShade }]}>
+              <Text style={[styles.message, { color: tokens.text }]}>
+                Your shelf is empty. Add a book you&apos;ve finished, or the one you&apos;re reading now.
+              </Text>
+              <PrimaryButton title="Add a book" onPress={() => router.navigate('/add')} />
+            </View>
+          </View>
+        )}
+        {/* No button: a past year with nothing on it shouldn't nag. */}
+        {!loading && books.length > 0 && items.length === 0 && (
           <View pointerEvents="none" style={styles.over}>
             <Text style={[styles.message, styles.onCase, { color: tokens.text, backgroundColor: tokens.wallShade }]}>
-              Your shelf is empty. Add a book you&apos;ve finished, or the one you&apos;re reading now.
+              {`Nothing on the ${year} shelf yet.`}
             </Text>
           </View>
         )}
@@ -196,6 +217,8 @@ export default function HomeScreen() {
   );
 }
 
+const SLOW_LOAD_MS = 1000;
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -210,6 +233,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: 'center' },
   over: { ...StyleSheet.absoluteFill, justifyContent: 'center', alignItems: 'center', padding: 24 },
   onCase: { borderRadius: 8, padding: 12, overflow: 'hidden' },
+  emptyCard: { maxWidth: 360 },
   overflow: { gap: 8 },
   message: { fontSize: 16, textAlign: 'center' },
 });

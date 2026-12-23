@@ -167,9 +167,18 @@ test('moves to the new year when left open over New Year', async () => {
   expect(useShelf).toHaveBeenLastCalledWith(2027, expect.anything());
 });
 
-test('says so while the shelf is loading', async () => {
+// An empty bookcase while the books load looked like an empty shelf for a moment.
+test('no bookcase while the shelf is loading', async () => {
   withShelf([], { loading: true });
   await renderHome();
+  expect(screen.queryByTestId('row-0')).toBeNull();
+});
+
+test('says so only if loading takes a moment, so a quick load shows no flash of text', async () => {
+  withShelf([], { loading: true });
+  await renderHome();
+  expect(screen.queryByText('Loading your shelf…')).toBeNull();
+  await act(() => jest.advanceTimersByTime(1000));
   expect(screen.getByText('Loading your shelf…')).toBeTruthy();
 });
 
@@ -204,6 +213,26 @@ test('shows the empty state for a new reader', async () => {
   expect(screen.getByText(EMPTY)).toBeTruthy();
 });
 
+test('an empty shelf offers Add a book', async () => {
+  withShelf([]);
+  await renderHome();
+  await fireEvent.press(button('Add a book'));
+  expect(screen).toHavePathname('/add');
+});
+
+test('a year with nothing on it says so', async () => {
+  withShelf([book('old', { year: 2025, finishedAt: '2025-05-01' })]);
+  await renderHome();
+  expect(screen.getByText('Nothing on the 2026 shelf yet.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Add a book' })).toBeNull();
+});
+
+test('no empty-year line while loading', async () => {
+  withShelf([book('old', { year: 2025, finishedAt: '2025-05-01' })], { loading: true });
+  await renderHome();
+  expect(screen.queryByText(/Nothing on the/)).toBeNull();
+});
+
 test.each([
   ['while the shelf is loading', [], { loading: true }],
   ['when the reader has books in another year', [book('old', { year: 2025 })], {}],
@@ -213,7 +242,8 @@ test.each([
   expect(screen.queryByText(EMPTY)).toBeNull();
 });
 
-test('no add button, sign out or build line on the shelf', async () => {
+test('no add button, sign out or build line on a shelf with books', async () => {
+  withShelf([book('d', { title: 'Dune' })]);
   await renderHome();
   expect(screen.queryByRole('button', { name: 'Add a book' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();

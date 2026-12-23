@@ -9,14 +9,14 @@ import { ManualEntryForm } from '@/features/books/ManualEntryForm';
 import { SetAsideList } from '@/features/books/SetAsideList';
 import type { BookCandidate } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
-import { googleBooksApiKey, SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
+import { googleBooksApiKey, isOffline, SEARCH_OFFLINE, SEARCH_UNAVAILABLE, searchBooks } from '@/features/search/searchBooks';
 import { roomFor } from '@/theme/rooms';
 
 type SearchState =
   | { kind: 'idle' }
   | { kind: 'searching' }
   | { kind: 'results'; results: BookCandidate[] }
-  | { kind: 'error' };
+  | { kind: 'error'; offline: boolean };
 
 const THUMBNAIL = { width: 48, height: 72 };
 const { tokens } = roomFor();
@@ -28,7 +28,7 @@ function ResultRow({ book, onPress }: { book: BookCandidate; onPress: () => void
         {...THUMBNAIL}
         url={book.coverUrl}
         background={tokens.wallShade}
-        fallback={<View testID="blank-cover" style={{ ...THUMBNAIL, backgroundColor: tokens.wall }} />}
+        fallback={<View testID="blank-cover" style={{ ...THUMBNAIL, backgroundColor: tokens.wallShade }} />}
       />
       <View style={styles.resultText}>
         <Text style={styles.resultTitle}>{book.title}</Text>
@@ -64,7 +64,7 @@ function SearchPage() {
       });
       if (id === latestSearch.current) setSearch({ kind: 'results', results });
     } catch {
-      if (id === latestSearch.current) setSearch({ kind: 'error' });
+      if (id === latestSearch.current) setSearch({ kind: 'error', offline: isOffline() });
     }
   }
 
@@ -80,7 +80,7 @@ function SearchPage() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView testID="add-search" style={styles.page} contentContainerStyle={styles.container}>
       <View>
         <Field
           label="Search by title or author"
@@ -108,7 +108,9 @@ function SearchPage() {
         disabled={search.kind === 'searching'}
       />
 
-      {search.kind === 'error' && <Text style={formStyles.error}>{SEARCH_UNAVAILABLE}</Text>}
+      {search.kind === 'error' && (
+        <Text style={formStyles.error}>{search.offline ? SEARCH_OFFLINE : SEARCH_UNAVAILABLE}</Text>
+      )}
       {search.kind === 'results' && search.results.length === 0 && (
         <Text style={formStyles.notice}>No matches. Try fewer words, or enter it by hand.</Text>
       )}
@@ -132,9 +134,11 @@ function SearchPage() {
 }
 
 const styles = StyleSheet.create({
+  page: { backgroundColor: tokens.wall },
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
   section: { marginTop: 16 },
-  searchInput: { borderWidth: 1, borderColor: '#999', borderRadius: 8, padding: 12, paddingRight: 44, fontSize: 16 },
+  // Room on the right for the clear button; the rest of the look comes from Field.
+  searchInput: { paddingRight: 44 },
   // Sits inside the field's right end, level with the text.
   clear: {
     position: 'absolute',
@@ -145,19 +149,19 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#d9d9d9',
+    backgroundColor: tokens.wall,
   },
-  clearMark: { fontSize: 20, lineHeight: 22, color: '#333' },
-  heading: { fontSize: 18, fontWeight: '600' },
+  clearMark: { fontSize: 20, lineHeight: 22, color: tokens.text },
+  heading: { fontSize: 18, fontWeight: '600', color: tokens.text },
   result: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: '#999',
+    borderColor: tokens.shadow,
   },
   resultText: { flex: 1, gap: 2 },
-  resultTitle: { fontSize: 16 },
-  small: { fontSize: 13, opacity: 0.7 },
+  resultTitle: { fontSize: 16, color: tokens.text },
+  small: { fontSize: 13, color: tokens.textMuted },
 });

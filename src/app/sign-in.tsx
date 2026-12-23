@@ -54,7 +54,6 @@ export default function SignInScreen() {
         Sign in
       </Text>
       <Field
-        tone="wall"
         label="Email"
         value={email}
         onChangeText={setEmail}
@@ -64,7 +63,6 @@ export default function SignInScreen() {
         textContentType="emailAddress"
       />
       <Field
-        tone="wall"
         label="Password"
         value={password}
         onChangeText={setPassword}

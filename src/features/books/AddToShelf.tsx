@@ -134,7 +134,7 @@ export function AddToShelf({
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
   cover: { alignItems: 'center', marginBottom: 8 },
-  label: { fontSize: 14, marginTop: 8 },
-  small: { fontSize: 13, opacity: 0.7 },
+  label: { fontSize: 14, marginTop: 8, color: tokens.text },
+  small: { fontSize: 13, color: tokens.textMuted },
   optionRow: optionRowStyle,
 });
