@@ -228,8 +228,8 @@ src/
   7. Remove a book: it's gone from the shelf; decorations stay unlocked.
   8. Swipe back from the left edge on the book page returns to the shelf; the header sits below the clock.
 - [ ] **Step 4:** With the owner's go-ahead, run `npm run deploy`. Expected: a deploy to `overbooked-1924c` and the Hosting URL.
-- [ ] **Step 5 (manual, on the owner's iPhone):** items 1, 2, 5 and 8 above. Does the ~250 ms wait before a tap opens a book feel slow?
-- [ ] **Step 6:** Update `claude/technical-plan.md`: mark milestone 6 done; decisions log entries for this plan's Decisions that add to the spec (the book page is its own page; edits save as you make them; Set it aside on the reading book; back to the shelf after an action; the Set aside list opens book pages; providers at the root). Add this plan to the list in `CLAUDE.md`. Commit: `record milestone 6 results`.
+- [x] **Step 5 (manual, on the owner's iPhone):** items 1, 2, 5 and 8 above. Does the ~250 ms wait before a tap opens a book feel slow?
+- [x] **Step 6:** Update `claude/technical-plan.md`: mark milestone 6 done; decisions log entries for this plan's Decisions that add to the spec (the book page is its own page; edits save as you make them; Set it aside on the reading book; back to the shelf after an action; the Set aside list opens book pages; providers at the root). Add this plan to the list in `CLAUDE.md`. Commit: `record milestone 6 results`.
 
 ---
 
@@ -263,4 +263,4 @@ The first deploy served 404 for `/book/<id>` loaded directly (a reload, or iOS r
 - **The wait before a tap opens a book felt a little slow** (not a dealbreaker). The real wait was about 500 ms, not the 250 ms planned: the gesture library waits up to 500 ms for a second tap by default. A double-tap's second tap now has to come within 250 ms, so a book opens about 290 ms after the finger lifts (measured in the browser pane). A double-tap still lays a book flat.
 - **The shelf blinked after swiping back.** While a book's page was open, the hidden shelf measured 0 × 0 and dropped the bookcase, then drew it again from scratch on the way back. The shelf now keeps its last real size while it's hidden; in the browser pane nothing in the bookcase changes when a book page opens and closes.
 
-Both fixes have tests that failed first (602 tests pass). *(Next: deploy, and a second look on the phone at the tap wait and swipe back.)*
+Both fixes have tests that failed first (602 tests pass). Deployed; on a second look the tap opens a book sooner, a double-tap still lays it flat, and the shelf no longer blinks after swiping back. **Milestone 6 done.**

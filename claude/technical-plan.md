@@ -252,7 +252,7 @@ rooms (bundled JSON)
 3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only. **Done 2026-12-18.**
 4. **Rewards:** level/XP display (escalating curve, capped at 500 XP a level), 3-book streak counter, a small banner when a finished book earns something, and the Decor screen showing unlocked decorations and the next one (look only; placing them comes with milestone 5). Also the footer (Shelf, Add a book, Decor, Profile), a simple Profile screen, the shelf fitted to one screen, the add-a-book back arrow going one step at a time (see Navigation and screen layout), and milestone 5's two shelf save guards: a shelf containing item kinds this version doesn't know is never saved, and a save waits while the shelf names a book that isn't loaded yet. **Done 2026-12-20.**
 5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. The save guards it needs before adding new item kinds shipped with milestone 4. **Done 2026-12-21.**
-6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover. **Built 2026-12-22; simulator checked, the phone check is next.**
+6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover. **Done 2026-12-22.**
 7. **Polish:** icons, splash screen, offline behavior, empty states.
 
 ## Phase 2 (after the MVP feels good)
@@ -325,6 +325,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-22: The reading book's page also has **Set it aside**. Finishing, setting aside, picking up or removing a book goes back to the shelf; after Finished it the shelf shows the finish year, where the reward banner shows.
 - 2026-12-22: The shelf keeps its last size while a book's page covers it. Hidden screens measure 0 × 0 on the web, which dropped the bookcase and made the shelf blink on the way back.
 - 2026-12-22: The Set aside list on Add a book is a list of books to tap; its actions moved to the book page. Page count isn't editable on a book's page.
+- 2026-12-22: Milestone 6 done.
 
 ## Open decisions
 - None right now.

@@ -8,7 +8,7 @@ Read the technical plan before planning or changing anything:
 @claude/technical-plan.md
 
 Read these when they apply:
-- `claude/plans/2026-12-21-milestone-6-book-detail.md`: milestone 6 (built, phone check next), with its simulator and review results.
+- `claude/plans/2026-12-21-milestone-6-book-detail.md`: milestone 6 (done), with its simulator, review and iPhone results.
 - `claude/plans/2026-12-21-milestone-5-arrange.md`: milestone 5 (done), with its simulator, review and iPhone results.
 - `claude/plans/2026-12-18-milestone-4-rewards.md`: milestone 4 (done), with its simulator and iPhone results.
 - `claude/plans/2026-12-17-milestone-3-shelf.md`: milestone 3 (done), with its iPhone and simulator results.
