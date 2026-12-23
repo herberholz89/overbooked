@@ -39,7 +39,8 @@ export default function RootLayout() {
       >
         {/* The reader's books, the shelf year and rewards, shared by the footer screens and the book page. */}
         <BooksProvider>
-          <ShelfYearProvider>
+          {/* Keyed by reader: a picked year or a decoration waiting to be placed never carries over. */}
+          <ShelfYearProvider key={user?.uid ?? 'signed-out'}>
             <RewardsProvider>
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Protected guard={signedIn}>

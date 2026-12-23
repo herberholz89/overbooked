@@ -148,11 +148,14 @@ export function BookPage({ book }: { book: Book }) {
     const next = cleanCustomTitle(text, book.title);
     if (next !== (book.customTitle?.trim() || null)) edit({ customTitle: next });
   };
+  // Checked as it changes, saved only when the field is left: a date part-way through an edit
+  // (or a wheel passing another year) would otherwise move the book off its spot on the shelf.
   const changeDate = (next: string) => {
     setDate(next);
-    const problem = checkFinishDate(next, today);
-    setDateError(problem);
-    if (!problem && next !== book.finishedAt) edit({ finishedAt: next });
+    setDateError(checkFinishDate(next, today));
+  };
+  const saveDate = () => {
+    if (!checkFinishDate(date, today) && date !== book.finishedAt) edit({ finishedAt: date });
   };
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -185,7 +188,7 @@ export function BookPage({ book }: { book: Book }) {
 
       {book.status === 'finished' && (
         <>
-          <DateField tone="wall" label="Finished on" value={date} onChange={changeDate} max={today} />
+          <DateField tone="wall" label="Finished on" value={date} onChange={changeDate} onBlur={saveDate} max={today} />
           {dateError && <Text style={wallStyles.error}>{dateError}</Text>}
         </>
       )}

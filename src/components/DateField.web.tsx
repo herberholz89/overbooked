@@ -8,7 +8,7 @@ import type { DateFieldProps } from './DateField';
 const { tokens } = roomFor();
 
 /** Web: a real date input, so iOS Safari shows its date wheel. */
-export function DateField({ label, value, onChange, max, tone }: DateFieldProps) {
+export function DateField({ label, value, onChange, max, tone, onBlur }: DateFieldProps) {
   const onWall = tone === 'wall';
   return (
     <>
@@ -19,6 +19,7 @@ export function DateField({ label, value, onChange, max, tone }: DateFieldProps)
         value={value}
         max={max}
         onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
         style={{
           border: `1px solid ${onWall ? tokens.textMuted : '#999'}`,
           borderRadius: 8,

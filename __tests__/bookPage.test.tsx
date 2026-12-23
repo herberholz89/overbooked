@@ -194,16 +194,31 @@ describe('editing', () => {
     expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { format: 'audiobook' });
   });
 
-  test('a new date in 2025 saves it', async () => {
+  test('a new date in 2025 saves it when you leave the field', async () => {
     await open('d1');
-    await fireEvent.changeText(screen.getByLabelText('Finished on'), '2025-06-01');
+    const field = screen.getByLabelText('Finished on');
+    await fireEvent.changeText(field, '2025-06-01');
+    expect(updateBook).not.toHaveBeenCalled();
+    await fireEvent(field, 'blur');
+    expect(updateBook).toHaveBeenCalledTimes(1);
     expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { finishedAt: '2025-06-01' });
+  });
+
+  test('a date changed and changed back saves nothing', async () => {
+    await open('d1');
+    const field = screen.getByLabelText('Finished on');
+    await fireEvent.changeText(field, '2025-12-03');
+    await fireEvent.changeText(field, '2026-12-03');
+    await fireEvent(field, 'blur');
+    expect(updateBook).not.toHaveBeenCalled();
   });
 
   test("a date that hasn't happened yet isn't saved", async () => {
     await open('d1');
-    await fireEvent.changeText(screen.getByLabelText('Finished on'), '2026-12-25');
+    const field = screen.getByLabelText('Finished on');
+    await fireEvent.changeText(field, '2026-12-25');
     expect(screen.getByText("That date hasn't happened yet.")).toBeTruthy();
+    await fireEvent(field, 'blur');
     expect(updateBook).not.toHaveBeenCalled();
   });
 
