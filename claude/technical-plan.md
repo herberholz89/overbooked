@@ -334,6 +334,8 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-22: Covers show whole, in their own shape, as big as fits the space a book-shaped cover would take, standing at the bottom of it (so a square art book on the shelf stands like a square book). Replaces trimming every cover to 2:3, which cut the sides off square covers.
 - 2026-12-22: Loading draws no empty bookcase: the shelf screen shows just the wall until the books and shelf are in, and "Loading your shelf…" only after a second. An empty book list from the phone's own copy (as after re-adding the app to the Home Screen) waits up to 3 seconds for the server instead of showing an empty shelf; offline, it counts at once. On the owner's phone an empty shelf showed for a moment on launch.
 - 2026-12-22: On the web the launch mark is a plain picture from `public/brand/mark.svg` (a copy of `assets/brand/mark.svg`; a test checks they match), so the first page shows it before any script runs. With expo-image it was blank until scripts ran, and the mark blinked between iOS's startup image and the app.
+- 2026-12-23: Small and large decorations stand on the shelf. Their sizes are rounded to whole units, and the art was centered in the rounded space, which left a gap under it. The art now keeps its shape with its floor line on the shelf (`artBox`); saved sizes and layouts don't change.
+- 2026-12-23: The sheet for a decoration on a shelf (size, mirror, take off) closes with a swipe down, as well as Done and a tap above it. A swipe that starts on a button never presses it.
 
 ## Open decisions
 - None right now.

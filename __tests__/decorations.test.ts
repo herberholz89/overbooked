@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 import {
+  artBox,
   DECORATIONS,
   decorationById,
   nextDecoration,
@@ -118,6 +119,23 @@ describe('sizeOf', () => {
         expect(height).toBeGreaterThanOrEqual(1);
         expect(height).toBeLessThanOrEqual(12);
       }
+    }
+  });
+});
+
+describe('artBox', () => {
+  test.each(['s', 'm', 'l'] as const)('every %s decoration stands on its floor line, in its own shape, inside its space', (v) => {
+    for (const d of DECORATIONS) {
+      const m = d.variants.m;
+      const size = sizeOf(d, v);
+      const art = artBox(d, v);
+      const scale = art.width / m.width;
+      expect(art.height).toBeCloseTo((m.height + (m.hang ?? 0)) * scale);
+      // Where the art's own floor line lands: the bottom of the space it takes on the shelf.
+      expect(art.top + m.height * scale).toBeCloseTo(size.height);
+      expect(art.top).toBeGreaterThanOrEqual(0);
+      expect(art.left).toBeCloseTo((size.width - art.width) / 2);
+      expect(art.width).toBeLessThanOrEqual(size.width + 1e-9);
     }
   });
 });

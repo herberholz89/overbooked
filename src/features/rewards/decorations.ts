@@ -85,3 +85,20 @@ export function sizeOf(decoration: Decoration, variant: Variant = 'm'): { width:
     hang: hang === 0 ? 0 : Math.min(MAX_HANG, scale(hang)),
   };
 }
+
+/**
+ * Where the art is drawn inside a copy's space (its size plus any hang), in grid units. Sizes are
+ * rounded to whole units, so a small or large space isn't quite the art's shape: the art is as big as
+ * fits, centered across, with its floor line on the shelf.
+ */
+export function artBox(decoration: Decoration, variant?: Variant) {
+  const { width, height, hang = 0 } = decoration.variants.m;
+  const space = sizeOf(decoration, variant);
+  const scale = Math.min(space.width / width, (space.height + space.hang) / (height + hang), space.height / height);
+  return {
+    left: (space.width - width * scale) / 2,
+    top: space.height - height * scale,
+    width: width * scale,
+    height: (height + hang) * scale,
+  };
+}
