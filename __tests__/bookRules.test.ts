@@ -1,5 +1,6 @@
 import {
   checkFinishDate,
+  cleanCustomTitle,
   displayTitle,
   finishedBooks,
   localToday,
@@ -84,4 +85,12 @@ describe('checkFinishDate', () => {
 
 test('yearOf reads the year from a date', () => {
   expect(yearOf('2025-12-31')).toBe(2025);
+});
+
+describe('cleanCustomTitle', () => {
+  test('trims the name', () => expect(cleanCustomTitle('  Dune  ', 'Dune Messiah')).toBe('Dune'));
+  test('a blank name clears it', () => expect(cleanCustomTitle('   ', 'Dune')).toBeNull());
+  test('an empty name clears it', () => expect(cleanCustomTitle('', 'Dune')).toBeNull());
+  test('the original title clears it', () => expect(cleanCustomTitle('Dune', 'Dune')).toBeNull());
+  test('the original title with spaces clears it', () => expect(cleanCustomTitle(' Dune ', 'Dune')).toBeNull());
 });

@@ -5,6 +5,12 @@ export function displayTitle(book: Pick<Book, 'title' | 'customTitle'>): string 
   return book.customTitle?.trim() || book.title;
 }
 
+/** The custom name to save, or null to clear it: trimmed; blank or the same as the original is null. */
+export function cleanCustomTitle(name: string, originalTitle: string): string | null {
+  const trimmed = name.trim();
+  return trimmed === '' || trimmed === originalTitle.trim() ? null : trimmed;
+}
+
 /** Spine thickness from page count: under 200 thin, 500+ thick, otherwise (or unknown) normal. */
 export function spineFor(pageCount?: number): Spine {
   if (!pageCount) return 'normal';

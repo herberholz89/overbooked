@@ -1,6 +1,7 @@
 import {
   arrayUnion,
   collection,
+  deleteField,
   doc,
   onSnapshot,
   setDoc,
@@ -105,6 +106,26 @@ export async function pickBackUp(db: Firestore, uid: string, bookId: string, swa
   const batch = writeBatch(db);
   applySwap(batch, db, uid, swap);
   batch.update(bookRef(db, uid, bookId), { status: 'reading' });
+  await batch.commit();
+}
+
+export type BookEdit = { customTitle?: string | null; format?: BookFormat; finishedAt?: string };
+
+/** One update. customTitle null deletes the field; finishedAt also sets year. */
+export async function updateBook(db: Firestore, uid: string, bookId: string, edit: BookEdit): Promise<void> {
+  const changes: Record<string, unknown> = {};
+  if (edit.customTitle !== undefined) changes.customTitle = edit.customTitle ?? deleteField();
+  if (edit.format !== undefined) changes.format = edit.format;
+  if (edit.finishedAt !== undefined) Object.assign(changes, { finishedAt: edit.finishedAt, year: yearOf(edit.finishedAt) });
+  const batch = writeBatch(db);
+  batch.update(bookRef(db, uid, bookId), changes);
+  await batch.commit();
+}
+
+/** The reading book goes to Set aside. */
+export async function setAsideBook(db: Firestore, uid: string, bookId: string): Promise<void> {
+  const batch = writeBatch(db);
+  batch.update(bookRef(db, uid, bookId), { status: 'setAside' });
   await batch.commit();
 }
 

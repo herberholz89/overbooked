@@ -9,7 +9,9 @@ import {
   finishBook,
   pickBackUp,
   removeBook,
+  setAsideBook,
   syncProfileXp,
+  updateBook,
 } from '@/features/books/bookStore';
 import type { Book, BookCandidate } from '@/features/books/types';
 
@@ -177,4 +179,40 @@ test('unlocks survive a lower level', async () => {
   expect((await getDoc(doc(db, 'users/alice'))).data()).toEqual(
     expect.objectContaining({ totalXp: 0, level: 1, unlocks: ['bookend', 'potted-fern', 'tea-cup'] }),
   );
+});
+
+test('updateBook saves a custom name and clears it', async () => {
+  const db = aliceDb();
+  await addFinishedBook(db, 'alice', candidate('Dune (Deluxe Edition)'), { format: 'print', finishedAt: '2026-12-03' });
+  const [book] = await allBooks(db);
+  await updateBook(db, 'alice', book.id, { customTitle: 'Dune' });
+  expect((await allBooks(db))[0].customTitle).toBe('Dune');
+  await updateBook(db, 'alice', book.id, { customTitle: null });
+  expect('customTitle' in (await allBooks(db))[0]).toBe(false);
+});
+
+test('changing the finish date changes the year', async () => {
+  const db = aliceDb();
+  await addFinishedBook(db, 'alice', candidate('Dune'), { format: 'print', finishedAt: '2026-12-03' });
+  const [book] = await allBooks(db);
+  await updateBook(db, 'alice', book.id, { finishedAt: '2025-06-01' });
+  expect((await allBooks(db))[0]).toEqual(expect.objectContaining({ finishedAt: '2025-06-01', year: 2025 }));
+});
+
+test('updateBook changes the format only', async () => {
+  const db = aliceDb();
+  await addFinishedBook(db, 'alice', candidate('Dune', { pageCount: 412 }), { format: 'print', finishedAt: '2026-12-03' });
+  const [before] = await allBooks(db);
+  await updateBook(db, 'alice', before.id, { format: 'audiobook' });
+  expect((await allBooks(db))[0]).toEqual({ ...before, format: 'audiobook' });
+});
+
+test('setAsideBook sets the reading book aside', async () => {
+  const db = aliceDb();
+  await addReadingBook(db, 'alice', candidate('Piranesi'), { format: 'print' });
+  const [book] = await allBooks(db);
+  await setAsideBook(db, 'alice', book.id);
+  const [after] = await allBooks(db);
+  expect(after.status).toBe('setAside');
+  expect('finishedAt' in after).toBe(false);
 });
