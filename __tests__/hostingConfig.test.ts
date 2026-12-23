@@ -71,7 +71,11 @@ describe('deploy scripts', () => {
   });
 
   test("the web build serves the app's not-found page as 404.html", () => {
-    expect(scripts['build:web']).toMatch(/&& cp dist\/\+not-found\.html dist\/404\.html$/);
+    expect(scripts['build:web']).toContain('&& cp dist/+not-found.html dist/404.html &&');
+  });
+
+  test('the web build ends by generating the service worker from dist', () => {
+    expect(scripts['build:web']).toMatch(/&& workbox generateSW workbox-config\.js$/);
   });
 
   test('deploy checks the project config, builds, then ships hosting and rules', () => {
@@ -85,4 +89,8 @@ describe('deploy scripts', () => {
 // so a node_modules ignore rule silently leaves them off the site.
 test('uploads assets Expo exports under assets/node_modules', () => {
   expect(config.hosting.ignore ?? []).not.toContain('**/node_modules/**');
+});
+
+test('the service worker is never cached, so a new one is found on the next launch', () => {
+  expect(cacheControl('/sw.js')).toBe('no-cache');
 });

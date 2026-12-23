@@ -7,6 +7,9 @@ import { STARTUP_SCREENS, startupImagePath, startupMedia } from '@/theme/startup
 // Web-only root HTML, rendered in Node.js during static export (no DOM access here).
 // Adds the manifest and the iOS tags that let Overbooked install to the home screen
 // and open full-screen.
+const REGISTER_WORKER =
+  "if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));";
+
 export default function Root({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext();
 
@@ -49,6 +52,9 @@ export default function Root({ children }: PropsWithChildren) {
             __html: 'img { -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none; }',
           }}
         />
+        {/* The service worker keeps the app's files so it opens offline. Production builds only:
+            under `expo start` it would serve an old bundle. */}
+        {process.env.NODE_ENV === 'production' && <script dangerouslySetInnerHTML={{ __html: REGISTER_WORKER }} />}
         {headNodes}
       </head>
       <body {...bodyAttributes}>
