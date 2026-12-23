@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { AccessibilityInfo } from 'react-native';
 
-import { updateBook } from '@/features/books/bookStore';
+import { finishBook, pickBackUp, removeBook, setAsideBook, updateBook } from '@/features/books/bookStore';
 import type { Book } from '@/features/books/types';
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn(() => [true, null]) }));
@@ -213,5 +213,126 @@ describe('editing', () => {
     expect(screen.queryByLabelText('Finished on')).toBeNull();
     await act(() => router.push('/book/s1'));
     expect(screen.queryByLabelText('Finished on')).toBeNull();
+  });
+});
+
+describe('actions', () => {
+  const piranesi = book('p1', { title: 'Piranesi', status: 'reading' });
+  const middlemarch = book('m1', { title: 'Middlemarch', status: 'setAside' });
+
+  test('finishing the reading book', async () => {
+    mockBooks = [piranesi];
+    await open('p1');
+    await press('Finished it');
+    await fireEvent.changeText(screen.getByLabelText('Finished on'), '2026-12-20');
+    await press('Save');
+    expect(finishBook).toHaveBeenCalledWith(db, 'alice', 'p1', '2026-12-20');
+    expect(screen).toHavePathname('/');
+    expect(screen.getByText('2026')).toBeTruthy();
+  });
+
+  test("finishing on a past year's date shows that year's shelf", async () => {
+    mockBooks = [piranesi];
+    (finishBook as jest.Mock).mockImplementation(async () => {
+      mockEmit?.([{ ...piranesi, status: 'finished', finishedAt: '2025-12-30', year: 2025 }]);
+    });
+    await open('p1');
+    await press('Finished it');
+    await fireEvent.changeText(screen.getByLabelText('Finished on'), '2025-12-30');
+    await press('Save');
+    expect(screen).toHavePathname('/');
+    expect(screen.getByText('2025')).toBeTruthy();
+  });
+
+  test('a finish date in the future is refused', async () => {
+    mockBooks = [piranesi];
+    await open('p1');
+    await press('Finished it');
+    await fireEvent.changeText(screen.getByLabelText('Finished on'), '2026-12-25');
+    await press('Save');
+    expect(screen.getByText("That date hasn't happened yet.")).toBeTruthy();
+    expect(finishBook).not.toHaveBeenCalled();
+  });
+
+  test('setting the reading book aside', async () => {
+    mockBooks = [piranesi];
+    await open('p1');
+    await press('Set it aside');
+    expect(setAsideBook).toHaveBeenCalledWith(db, 'alice', 'p1');
+    expect(screen).toHavePathname('/');
+  });
+
+  test('picking a set-aside book back up', async () => {
+    mockBooks = [middlemarch];
+    await open('m1');
+    await press('Pick it back up');
+    expect(pickBackUp).toHaveBeenCalledWith(db, 'alice', 'm1', undefined);
+    expect(screen).toHavePathname('/');
+  });
+
+  test('picking up while another book is reading asks about it', async () => {
+    mockBooks = [piranesi, middlemarch];
+    await open('m1');
+    await press('Pick it back up');
+    expect(screen.getByText('What about Piranesi?')).toBeTruthy();
+    await press('Cancel');
+    expect(pickBackUp).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Pick it back up' })).toBeTruthy();
+    await press('Pick it back up');
+    await press('Set it aside');
+    expect(pickBackUp).toHaveBeenCalledWith(db, 'alice', 'm1', { bookId: 'p1', action: 'setAside' });
+    expect(screen).toHavePathname('/');
+  });
+
+  test('the swap prompt names the book reading now, even one started elsewhere', async () => {
+    mockBooks = [middlemarch];
+    await open('m1');
+    await act(() => mockEmit?.([middlemarch, book('c1', { title: 'Circe', status: 'reading' })]));
+    await press('Pick it back up');
+    expect(screen.getByText('What about Circe?')).toBeTruthy();
+  });
+
+  test('finishing a set-aside book', async () => {
+    mockBooks = [middlemarch];
+    await open('m1');
+    await press('Finished it');
+    await press('Save');
+    expect(finishBook).toHaveBeenCalledWith(db, 'alice', 'm1', '2026-12-21');
+  });
+
+  test('remove asks first', async () => {
+    await open('d1');
+    await press('Remove');
+    expect(screen.getByText("Remove Dune? This can't be undone.")).toBeTruthy();
+    await press('Keep it');
+    expect(removeBook).not.toHaveBeenCalled();
+    await press('Remove');
+    await press('Remove');
+    expect(removeBook).toHaveBeenCalledWith(db, 'alice', 'd1');
+    expect(screen).toHavePathname('/');
+  });
+
+  test('a second tap does nothing', async () => {
+    mockBooks = [piranesi];
+    await open('p1');
+    const setAside = screen.getByRole('button', { name: 'Set it aside' });
+    await fireEvent.press(setAside);
+    await fireEvent.press(setAside);
+    expect(setAsideBook).toHaveBeenCalledTimes(1);
+  });
+
+  test('a finished book has only Remove', async () => {
+    await open('d1');
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
+    for (const name of ['Finished it', 'Set it aside', 'Pick it back up']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+  });
+
+  test('the reading book can be removed', async () => {
+    mockBooks = [piranesi];
+    await open('p1');
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Pick it back up' })).toBeNull();
   });
 });

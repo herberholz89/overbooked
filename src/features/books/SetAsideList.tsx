@@ -1,37 +1,18 @@
 import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { DateField } from '@/components/DateField';
-import { formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
+import { TextButton } from '@/features/auth/formParts';
 import { useAuth } from '@/features/auth/useAuth';
 import { db } from '@/lib/firebase';
 
-import { checkFinishDate, displayTitle, localToday } from './bookRules';
+import { displayTitle } from './bookRules';
 import { finishBook, pickBackUp, removeBook } from './bookStore';
+import { FinishForm } from './FinishForm';
 import { save } from './save';
 import { SwapPrompt } from './SwapPrompt';
 import type { Book, Swap } from './types';
 
 type Mode = { bookId: string; kind: 'swap' | 'finish' | 'remove' } | null;
-
-function FinishForm({ onSave, onCancel }: { onSave: (date: string) => void; onCancel: () => void }) {
-  const today = localToday(new Date());
-  const [date, setDate] = useState(today);
-  const [error, setError] = useState<string | null>(null);
-  function submit() {
-    const problem = checkFinishDate(date, today);
-    if (problem) setError(problem);
-    else onSave(date);
-  }
-  return (
-    <View>
-      <DateField label="Finished on" value={date} onChange={setDate} max={today} />
-      <PrimaryButton title="Save" onPress={submit} />
-      {error && <Text style={formStyles.error}>{error}</Text>}
-      <TextButton title="Cancel" onPress={onCancel} />
-    </View>
-  );
-}
 
 /** Books set aside, with their actions inline until milestone 6's book detail screen. */
 export function SetAsideList({ books, readingBook }: { books: Book[]; readingBook: Book | null }) {

@@ -1,19 +1,24 @@
-import { useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { DateField } from '@/components/DateField';
-import { Field, TextButton, wallStyles } from '@/features/auth/formParts';
+import { Field, PrimaryButton, TextButton, wallButton, wallStyles } from '@/features/auth/formParts';
 import { useAuth } from '@/features/auth/useAuth';
+import { useShelfYear } from '@/features/shelf/ShelfYear';
 import { db } from '@/lib/firebase';
 import { SERIF } from '@/theme/fonts';
 import { roomFor } from '@/theme/rooms';
 
-import { checkFinishDate, cleanCustomTitle, displayTitle, localToday } from './bookRules';
-import { updateBook, type BookEdit } from './bookStore';
+import { checkFinishDate, cleanCustomTitle, displayTitle, localToday, yearOf } from './bookRules';
+import { finishBook, pickBackUp, removeBook, setAsideBook, updateBook, type BookEdit } from './bookStore';
+import { FinishForm } from './FinishForm';
 import { FlipCover } from './FlipCover';
 import { FormatOptions } from './FormatOptions';
 import { save } from './save';
-import type { Book } from './types';
+import { SwapPrompt } from './SwapPrompt';
+import type { Book, Swap } from './types';
+import { useBooks } from './useBooks';
 
 const { tokens } = roomFor();
 const COVER = { width: 160, height: 240 };
@@ -56,6 +61,75 @@ function useEditable(saved: string): [string, (value: string) => void] {
     setValue(saved);
   }
   return [value, setValue];
+}
+
+type Mode = 'finish' | 'swap' | 'remove' | null;
+
+/**
+ * What can happen to the book next: finish, set aside, pick back up or remove it. Each goes back to
+ * the shelf, and only the first tap counts (a second can land before the page closes).
+ */
+function Actions({ book, uid }: { book: Book; uid: string }) {
+  const router = useRouter();
+  const { readingBook } = useBooks();
+  const { pickYear } = useShelfYear();
+  const [mode, setMode] = useState<Mode>(null);
+  const acted = useRef(false);
+  const thisYear = yearOf(localToday(new Date()));
+
+  /** Saves the change, then shows the shelf: `year` picks which one (null: this year; undefined: as it was). */
+  const act = (op: () => Promise<void>, year?: number | null) => {
+    if (acted.current) return;
+    acted.current = true;
+    save(op());
+    if (year !== undefined) pickYear(year);
+    router.dismissTo('/');
+  };
+  const finish = (date: string) => act(() => finishBook(db, uid, book.id, date), yearOf(date) === thisYear ? null : yearOf(date));
+  const pickUp = (swap?: Swap) => act(() => pickBackUp(db, uid, book.id, swap), null);
+  const other = readingBook && readingBook.id !== book.id ? readingBook : null;
+  const link = { color: tokens.text };
+
+  if (mode === 'finish') return <FinishForm tone="wall" onSave={finish} onCancel={() => setMode(null)} />;
+  if (mode === 'swap' && other) {
+    return (
+      <SwapPrompt
+        current={other}
+        onFinish={(date) => pickUp({ bookId: other.id, action: 'finish', finishedAt: date })}
+        onSetAside={() => pickUp({ bookId: other.id, action: 'setAside' })}
+        onCancel={() => setMode(null)}
+        tone="wall"
+      />
+    );
+  }
+  if (mode === 'remove') {
+    return (
+      <View>
+        <Text style={styles.text}>Remove {displayTitle(book)}? This can&apos;t be undone.</Text>
+        <View style={styles.actions}>
+          <TextButton title="Remove" onPress={() => act(() => removeBook(db, uid, book.id))} {...link} />
+          <TextButton title="Keep it" onPress={() => setMode(null)} {...link} />
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.actions}>
+      {book.status === 'reading' && (
+        <>
+          <PrimaryButton title="Finished it" onPress={() => setMode('finish')} {...wallButton} />
+          <TextButton title="Set it aside" onPress={() => act(() => setAsideBook(db, uid, book.id))} {...link} />
+        </>
+      )}
+      {book.status === 'setAside' && (
+        <>
+          <PrimaryButton title="Pick it back up" onPress={() => (other ? setMode('swap') : pickUp())} {...wallButton} />
+          <TextButton title="Finished it" onPress={() => setMode('finish')} {...link} />
+        </>
+      )}
+      <TextButton title="Remove" onPress={() => setMode('remove')} {...link} />
+    </View>
+  );
 }
 
 /** A book's page: its cover turning to face you, its details, and the edits that save as you make them. */
@@ -115,6 +189,12 @@ export function BookPage({ book }: { book: Book }) {
           {dateError && <Text style={wallStyles.error}>{dateError}</Text>}
         </>
       )}
+
+      {uid && (
+        <View style={styles.section}>
+          <Actions book={book} uid={uid} />
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -128,6 +208,8 @@ const styles = StyleSheet.create({
   container: { padding: 24, gap: 6, maxWidth: 560, width: '100%', alignSelf: 'center' },
   cover: { alignItems: 'center', marginBottom: 12 },
   label: { fontSize: 14, marginTop: 8 },
+  section: { marginTop: 24 },
+  actions: { gap: 4 },
   title: { fontFamily: SERIF, fontSize: 26, color: tokens.text },
   ...bookPageStyles,
 });
