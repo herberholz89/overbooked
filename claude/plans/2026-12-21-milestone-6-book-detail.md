@@ -255,5 +255,8 @@ An Opus reviewer read the whole branch (479ed89..28c0ddb): no Critical issues, t
 
 Deferred: a typed custom name is dropped if the page closes without the field losing focus; a blank stored custom name would break native (web is fine, and nothing writes one); the date error can stay after another device changes the date; an open finish form or remove confirm acts on a book even if another device changed it meanwhile; leaving to the shelf from over the footer screens has no automated test (checked live); two pre-existing hard-coded colours; the "gone" line can flash while the page closes after Remove.
 
+### Deploy, 2026-12-22
+The first deploy served 404 for `/book/<id>` loaded directly (a reload, or iOS reopening the installed app on a book page): the export only has `book/[id].html`. Hosting now rewrites `/book/*` to it (`firebase.json`, with a test); redeployed, `/book/abc` gives 200 and unknown paths still 404.
+
 ### Owner's iPhone
 *(next: items 1, 2, 5 and 8 above, the flip, and whether the wait before a tap opens a book feels slow)*
