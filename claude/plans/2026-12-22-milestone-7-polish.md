@@ -297,3 +297,18 @@ Deferred minors: covers are stored as opaque responses, which count padded again
 7. **Pass** for a new account: the empty-shelf card with **Add a book**. The empty-year line is checked by tests only.
 8. **Browser pane only:** search, results (blank-cover blocks in the wall shade), Adding…, What about…, hand entry and the date field are all on the wall.
 9. **Browser pane only:** the Adding page asks Google for a 300-pixel-wide cover (was 128). The book page is left for the phone check.
+
+### Deploys and the owner's iPhone (2026-12-22)
+Deployed three times. Between deploys the owner's phone showed:
+- **A cover cut off at the sides.** *The Art and Soul of Dune* is a square art book; the app had always trimmed covers to a 2:3 book shape. Covers now show whole, in their own shape, as big as fits the book-shaped space, standing at its bottom (`87ec0ea`). The other covers looked sharp.
+- **The splash mark blinked.** iOS's startup image showed the mark, but the first page drew an empty space there until scripts ran (expo-image draws nothing before then). On the web the mark is now a plain picture from `public/brand/mark.svg`, in the first page (`b552de5`).
+- **An empty shelf showed for a moment on launch.** The screen drew an empty bookcase while loading, and after the app was re-added the phone's empty copy of the books counted as the whole library. Now no bookcase draws while loading ("Loading your shelf…" only after a second), and an empty copy waits up to 3 seconds for the server unless offline (`b552de5`). In the simulator a cold launch went from iOS's black frames to the mark to the full shelf.
+
+Each fix has tests that failed first (661 tests pass). On the phone after the last deploy:
+- Covers are sharp, and square covers show whole.
+- The launch goes from the mark to the shelf without a blink or an empty shelf.
+- Each deploy showed on the next launch.
+- In Airplane Mode: the app opened signed in with the shelf; a book page came back after closing and reopening, with its cover; search said it needs a connection and hand entry worked; a book added offline was still there once back online.
+
+**Milestone 7 done, and with it the MVP.**
+
