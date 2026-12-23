@@ -276,4 +276,24 @@ The owner saw that a book page's cover is a little blurry. The saved cover addre
 
 ## Milestone 7 results
 
-*(Filled in as Task 7 runs.)*
+### Checks (2026-12-22)
+`npm test` 646/646, `npm run test:emulator` 30/30, typecheck and lint clean, `npm run build:web` precaches 60 files (3.67 MB).
+
+### Review
+One whole-branch review (fresh reviewer). It found that the worker answered `/`, `/decor` and other pages from its stored copies, because Workbox registers its precache route before the network-first rule. So after a deploy, the first launch showed the old version, and once the new worker took over, screens opened in that session could come up blank (their files were gone). Fixed in `e4aaf50`:
+- No page is precached; `build:web` copies `index.html` to `offline.html`, the only stored page, shown when there's no connection.
+- After a new version takes over an open copy of the app, the next screen change reloads it (`useReloadOnUpdate`), so it opens in the new version.
+- The pages cache keeps at most 50.
+
+Deferred minors: covers are stored as opaque responses, which count padded against storage; the offline search message relies on `navigator.onLine` after the failure, and a failed search replaces earlier results; the empty-shelf card can cover a decoration placed under it; no startup image for the iPhone 12/13 mini; no test that switching years doesn't flash the empty-year line.
+
+### Simulator (iPhone 17, iOS 27.3)
+1. **Pass.** The Home Screen shows the three-books icon labelled Overbooked. Cold launch: iOS's black frames, then the startup image (the mark on the wall), then the in-app mark, then the app. No white flash.
+2. **Partly.** With the hosting server stopped, a cold launch opened the app still signed in, on the shelf, and Decor opened. The Firestore emulator was still reachable, so data with no connection at all wasn't tested (turning off the Mac's Wi-Fi would also cut this session off). Left for the phone with Airplane Mode.
+3. **Not run** (the test account had no books). Left for the phone.
+4. **Pass after the fix.** Before it: the first launch after publishing a new build showed the old build, and Profile came up blank. After it: a build published to the local hosting showed on the very next cold launch (Profile build line).
+5. **Not run** (needs no connection at all). Firestore's offline queue isn't changed by this branch. Left for the phone.
+6. **Unit tests only.** Left for the phone.
+7. **Pass** for a new account: the empty-shelf card with **Add a book**. The empty-year line is checked by tests only.
+8. **Browser pane only:** search, results (blank-cover blocks in the wall shade), Adding…, What about…, hand entry and the date field are all on the wall.
+9. **Browser pane only:** the Adding page asks Google for a 300-pixel-wide cover (was 128). The book page is left for the phone check.
