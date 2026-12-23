@@ -123,7 +123,7 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 - A **footer** on the main screens: **Shelf**, **Add a book**, **Decor**, **Profile**. Built with milestone 4, when Decor has something to show; it replaces the Add a book button on the shelf.
 - **The shelf fits one screen, no scrolling:** year switcher, bookcase, streak and XP, and footer together. The bookcase's unit size comes from the height left over as well as the width, so it shrinks on shorter phones. A shelf with added rows (`extraRows`) may scroll inside the bookcase area rather than shrink until spines are unreadable.
 - **No app title on the shelf.** The add screen keeps its title and back button until the footer replaces them.
-- **Profile** holds who's signed in, Sign out and the build line, which move off the shelf. Later it's the home for all-time stats (e.g. most books read in a year) and the way into Year in books. Stats are only there to look at: no goals, targets or reminders.
+- **Profile** holds who's signed in, Sign out and the build line, which move off the shelf. Later it's the home for all-time stats (e.g. most books read in a year) and the way into Year in books. Stats are only there to look at: no goals, targets or reminders. **Download my books** (2026-12-23) saves the whole library to one JSON file, in two taps; it needs a connection, and the app can't load the file back in.
 - **Back goes one step (decided 2026-12-18, built with milestone 4).** The "Adding …" confirmation is its own page, so the header's back arrow (and the iPhone's swipe back) returns to the search results with the search and scroll position kept, or to the hand-entry form with what was typed. The "Pick a different book" link goes away. "What about *[current book]*?" also goes back one step, to the confirmation, and keeps its **Cancel** link. The search screen is a footer screen, so it has no back arrow.
 - **Leaving Add a book starts it fresh (changed 2026-12-20):** tapping another footer screen partway and then Add a book opens an empty search, not the half-added book. Back within adding a book still keeps the search and results. The search field has a clear (×) button whenever it has text, which empties it and the results. After a book is added, the app shows the shelf, and Add a book starts fresh.
 
@@ -256,7 +256,7 @@ rooms (bundled JSON)
 7. **Polish:** icons, splash screen, offline behavior, empty states. **Done 2026-12-22; the MVP is done.**
 
 ## Phase 2 (after the MVP feels good)
-8. **Notes:** quotes, thoughts and reviews on the book detail screen.
+8. **Notes:** quotes, thoughts and reviews on the book detail screen. Also add notes to the downloaded file (`readBackup`), or backups will be missing them.
 9. **Year in books:** summary screen for any year, plus all-time stats on the Profile screen.
 10. **Rooms:** more rooms on the reward track (e.g. every 5th level) alongside bookcases; room picker in the Decor tray; choose a room per year's shelf.
 
