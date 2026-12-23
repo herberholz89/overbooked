@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="362" height="362" viewBox="75 87 362 362">
+  <defs>
+    <clipPath id="left"><rect x="125" y="145" width="65" height="245" rx="4"/></clipPath>
+    <clipPath id="middle"><rect x="196" y="118" width="105" height="272" rx="8"/></clipPath>
+    <clipPath id="leaning"><rect x="0" y="-216.5" width="74.5" height="216.5" rx="4"/></clipPath>
+  </defs>
+  <g clip-path="url(#left)">
+    <rect x="125" y="145" width="65" height="245" fill="#b5603a"/>
+    <rect x="179" y="145" width="11" height="245" fill="#944f30"/>
+    <rect x="125" y="170" width="65" height="11" fill="#e6e1d6"/>
+    <rect x="125" y="351" width="65" height="11" fill="#e6e1d6"/>
+  </g>
+  <g clip-path="url(#middle)">
+    <rect x="196" y="118" width="105" height="272" fill="#e6e1d6"/>
+    <rect x="283" y="118" width="18" height="272" fill="#bdb8af"/>
+    <rect x="196" y="146" width="105" height="11" fill="#a8743f"/>
+    <rect x="196" y="347" width="105" height="11" fill="#a8743f"/>
+  </g>
+  <g transform="translate(330.4 390) rotate(-14.6)">
+    <g clip-path="url(#leaning)">
+      <rect x="0" y="-216.5" width="74.5" height="216.5" fill="#a8743f"/>
+      <rect x="62" y="-216.5" width="12.5" height="216.5" fill="#8a5f34"/>
+      <rect x="0" y="-191.5" width="74.5" height="11" fill="#e6e1d6"/>
+      <rect x="0" y="-39" width="74.5" height="11" fill="#e6e1d6"/>
+    </g>
+  </g>
+  <rect x="75" y="390" width="362" height="22" fill="#a8743f"/>
+  <rect x="75" y="412" width="362" height="6" fill="#7e5530"/>
+</svg>

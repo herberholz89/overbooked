@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 type AppJson = {
@@ -20,4 +20,31 @@ test('the splash screen uses the evening-study wall color', () => {
 
 test('the Android adaptive icon uses the evening-study wall color', () => {
   expect(app.expo.android.adaptiveIcon.backgroundColor).toBe('#1f3b3a');
+});
+
+/** Every image path app.json names, anywhere in it. */
+function imagePaths(value: unknown): string[] {
+  if (typeof value === 'string') return /\.(png|svg|icon)$/.test(value) || value.endsWith('.icon') ? [value] : [];
+  if (Array.isArray(value)) return value.flatMap(imagePaths);
+  if (value && typeof value === 'object') return Object.values(value).flatMap(imagePaths);
+  return [];
+}
+
+test('no template art is left', () => {
+  const paths = imagePaths(app.expo);
+  expect(paths.length).toBeGreaterThan(0);
+  for (const p of paths) {
+    expect(p).not.toMatch(/expo\.icon|android-icon|splash-icon/);
+    expect(existsSync(join(__dirname, '..', p))).toBe(true);
+  }
+});
+
+test('the splash shows the mark at 96', () => {
+  const splash = app.expo.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-splash-screen') as [
+    string,
+    { backgroundColor: string; image: string; imageWidth: number },
+  ];
+  expect(splash[1].image).toBe('./assets/images/splash-mark.png');
+  expect(splash[1].imageWidth).toBe(96);
+  expect(splash[1].backgroundColor).toBe('#1f3b3a');
 });
