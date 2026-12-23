@@ -4,9 +4,21 @@ import { PixelRatio, StyleSheet, View } from 'react-native';
 
 import { sizedCoverUrl } from './coverUrl';
 
+type Size = { width: number; height: number };
+
+/** The biggest size that fits in `space` with the picture's own shape. */
+export function fitCover(space: Size, picture: Size): Size {
+  if (!picture.width || !picture.height) return space;
+  const scale = Math.min(space.width / picture.width, space.height / picture.height);
+  return { width: picture.width * scale, height: picture.height * scale };
+}
+
 /**
  * A book's cover picture, asked for at the size it's shown. If that won't load, the saved picture;
  * if that won't either (or there's none), the fallback.
+ *
+ * The whole cover shows, in its own shape (art books are often square), as big as fits in
+ * width × height and standing at the bottom of it. Until the picture loads it takes the whole space.
  */
 export function BookCover({
   url,
@@ -25,17 +37,24 @@ export function BookCover({
   const [failed, setFailed] = useState<string[]>([]);
   const tries = url ? [...new Set([sizedCoverUrl(url, Math.ceil(width * PixelRatio.get())), url])] : [];
   const current = tries.find((t) => !failed.includes(t));
+  // The loaded picture's size, for the address it came from.
+  const [loaded, setLoaded] = useState<{ uri: string } & Size>();
+  const space = { width, height };
+  const shown = loaded && loaded.uri === current ? fitCover(space, loaded) : space;
 
   return (
-    <View style={[styles.cover, { width, height }]}>
+    <View testID="cover-space" style={[styles.space, space]}>
       {current ? (
-        <Image
-          testID="cover-image"
-          source={{ uri: current }}
-          contentFit="cover"
-          onError={() => setFailed((was) => [...was, current])}
-          style={{ width, height, backgroundColor: background }}
-        />
+        <View testID="cover-frame" style={[styles.cover, shown]}>
+          <Image
+            testID="cover-image"
+            source={{ uri: current }}
+            contentFit="contain"
+            onLoad={({ source }) => setLoaded({ uri: current, width: source.width, height: source.height })}
+            onError={() => setFailed((was) => [...was, current])}
+            style={[shown, { backgroundColor: background }]}
+          />
+        </View>
       ) : (
         fallback
       )}
@@ -43,4 +62,7 @@ export function BookCover({
   );
 }
 
-const styles = StyleSheet.create({ cover: { overflow: 'hidden', borderRadius: 2 } });
+const styles = StyleSheet.create({
+  space: { justifyContent: 'flex-end', alignItems: 'center' },
+  cover: { overflow: 'hidden', borderRadius: 2 },
+});

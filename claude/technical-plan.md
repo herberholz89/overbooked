@@ -326,6 +326,7 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-22: The shelf keeps its last size while a book's page covers it. Hidden screens measure 0 × 0 on the web, which dropped the bookcase and made the shelf blink on the way back.
 - 2026-12-22: The Set aside list on Add a book is a list of books to tap; its actions moved to the book page. Page count isn't editable on a book's page.
 - 2026-12-22: Milestone 6 done.
+- 2026-12-22: Covers show whole, in their own shape, as big as fits the space a book-shaped cover would take, standing at the bottom of it (so a square art book on the shelf stands like a square book). Replaces trimming every cover to 2:3, which cut the sides off square covers.
 
 ## Open decisions
 - None right now.
