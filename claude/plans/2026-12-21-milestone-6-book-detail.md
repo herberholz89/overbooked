@@ -234,4 +234,26 @@ src/
 ---
 
 ## Milestone 6 results
-*(filled in during Task 6)*
+
+### Simulator (iPhone 17, iOS 27.3), 2026-12-22
+Run in Safari at `http://127.0.0.1:8082`, against the emulators, with a throwaway test account and four seeded books.
+1. **Taps:** a tap on a standing spine, on the face-out book and on a set-aside book's row each opened that book's page. Holds and double-taps are unchanged (covered by tests).
+2. **Custom name:** "Spice" for Dune showed on the spine and the cover, with "Originally Dune" under it; **Use the original title** brought "Dune" back on the spine.
+3. **Format:** covered by tests; not changed in the simulator.
+4. **Finish date:** the date popover changes the field on every pick, so the date now saves when the popover closes. Moving Dune from 3 December to 10 November saved once, on ✓. Moving a book to another year is covered by tests and `reconcileShelf`, not tried here.
+5. **Finished it** on Piranesi (reading): back on the shelf, Piranesi spine out, and the banner showed "+150 XP · 3-book streak!".
+6. **Set aside list:** Middlemarch opened from Add a book; **Pick it back up** (nothing else reading) went to the shelf with it face out. The swap prompt was checked in the browser pane and by tests.
+7. **Remove:** covered by tests; not done here.
+8. **Back:** the header arrow and a swipe from the left edge both return to the shelf; the header sits below the clock.
+
+The flip is too quick to catch in screenshots, and the hidden browser pane runs it in one frame. It's on the phone checklist.
+
+### Final review
+An Opus reviewer read the whole branch (479ed89..28c0ddb): no Critical issues, two Important, both fixed in `eb6bcee` with tests that failed first:
+- **Finish date saved on every change.** A date part-way through an edit, or one passed on the way to another, could land in another year and move the book off its spot (and out of its stack). It now saves when the field is left.
+- **Shelf-year state outlived sign-out.** A decoration waiting to be placed could land on the next reader's shelf. The provider is now reset for each reader.
+
+Deferred: a typed custom name is dropped if the page closes without the field losing focus; a blank stored custom name would break native (web is fine, and nothing writes one); the date error can stay after another device changes the date; an open finish form or remove confirm acts on a book even if another device changed it meanwhile; leaving to the shelf from over the footer screens has no automated test (checked live); two pre-existing hard-coded colours; the "gone" line can flash while the page closes after Remove.
+
+### Owner's iPhone
+*(next: items 1, 2, 5 and 8 above, the flip, and whether the wait before a tap opens a book feels slow)*

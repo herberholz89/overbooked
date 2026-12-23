@@ -252,7 +252,7 @@ rooms (bundled JSON)
 3. **Shelf:** bookcase art with a width/height unit grid, spines sized by page count (with a format mark), books placed standing automatically, the reading book placed face out, year switcher, past years editable. Colors come from room theme tokens; ship the `evening-study` room only. **Done 2026-12-18.**
 4. **Rewards:** level/XP display (escalating curve, capped at 500 XP a level), 3-book streak counter, a small banner when a finished book earns something, and the Decor screen showing unlocked decorations and the next one (look only; placing them comes with milestone 5). Also the footer (Shelf, Add a book, Decor, Profile), a simple Profile screen, the shelf fitted to one screen, the add-a-book back arrow going one step at a time (see Navigation and screen layout), and milestone 5's two shelf save guards: a shelf containing item kinds this version doesn't know is never saved, and a save waits while the shelf names a book that isn't loaded yet. **Done 2026-12-20.**
 5. **Arrange:** drag books (including the face-out book) and decorations with snap and swap; lay books flat and stack them; place decorations on top of stacks when they fit; size variants, mirroring; save the layout. The save guards it needs before adding new item kinds shipped with milestone 4. **Done 2026-12-21.**
-6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover.
+6. **Book detail:** tap a book to see its info, edit the finish date, format or custom name, mark the reading book Finished it, pick a set-aside book back up, or remove it, with a 2D rotateY flip to the cover. **Built 2026-12-22; simulator checked, the phone check is next.**
 7. **Polish:** icons, splash screen, offline behavior, empty states.
 
 ## Phase 2 (after the MVP feels good)
@@ -318,6 +318,12 @@ Seasonal decorations, more bookcase designs, a shareable year-summary image, ach
 - 2026-12-21: A stack or decoration that loses its spot moves to the first free gap (stacks before standing books, decorations after) instead of being deleted.
 - 2026-12-21: Drags start after a 200 ms hold (300 ms felt slow on the phone). Pictures in the app never take touches or drag: on iOS a still hold on a picture started Safari's own image drag and cancelled the app's.
 - 2026-12-21: Milestone 5 done.
+- 2026-12-22: A book's page (`/book/{id}`) opens over the footer screens, so back (and the iPhone's swipe back) returns to where it was opened. A single tap opens a book anywhere on the shelf, a lying book in a stack included, and works offline; it waits about 250 ms for a possible double-tap. The footer isn't shown on it.
+- 2026-12-22: The books, shelf-year and rewards providers moved from the footer screens' layout to the root layout, so the book page shares them. The shelf-year state is reset for each reader who signs in.
+- 2026-12-22: The cover turns from edge-on to face the reader over 350 ms when a book's page opens, using React Native's `Animated` (Reanimated's animations don't run under the app's tests). Reduce Motion skips it.
+- 2026-12-22: Edits on a book's page save as they're made, with no Save button: a format on tap, a custom name when its field is left or on Return, a finish date when its field is left. On the iPhone the date popover changes the field on every pick, and saving each one would have moved the book between years mid-edit. A blank custom name, or one that matches the original, clears it.
+- 2026-12-22: The reading book's page also has **Set it aside**. Finishing, setting aside, picking up or removing a book goes back to the shelf; after Finished it the shelf shows the finish year, where the reward banner shows.
+- 2026-12-22: The Set aside list on Add a book is a list of books to tap; its actions moved to the book page. Page count isn't editable on a book's page.
 
 ## Open decisions
 - None right now.
