@@ -107,6 +107,9 @@ export default function HomeScreen() {
 
   const measure = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
+    // Hidden under a book's page, the screen measures 0 × 0 on the web. Keep the last real size, or
+    // the bookcase is dropped and drawn again from scratch on the way back, and the shelf blinks.
+    if (width === 0 || height === 0) return;
     setSpace((was) => (was?.width === width && was.height === height ? was : { width, height }));
   };
 
