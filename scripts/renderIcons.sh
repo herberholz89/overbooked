@@ -21,6 +21,8 @@ for spec in "512 public/icons/icon-512.png" "192 public/icons/icon-192.png" \
   sips -g pixelWidth -g pixelHeight "$2" | tr '\n' ' '; echo
 done
 render assets/brand/mark.svg 512 assets/images/splash-mark.png
+# The web build's first page draws the mark from here, before any script runs.
+mkdir -p public/brand && cp assets/brand/mark.svg public/brand/mark.svg
 
 # Startup images: the mark, 96 pt wide, in the middle of the wall, for each screen in
 # src/theme/startupImages.ts (keep the two lists the same; a test checks every file exists).

@@ -27,6 +27,13 @@ if (!exported) {
     expect(html).toContain(snippet);
   });
 
+  // iOS's startup image shows the mark; if the first page drew an empty space there, the mark blinked.
+  test('the first page already shows the mark, before any script runs', () => {
+    const splash = html.slice(html.indexOf('data-testid="auth-splash"'));
+    expect(splash).toMatch(/^[^]*?<img[^>]*src="\/brand\/mark\.svg"[^>]*>/);
+    expect(splash.indexOf('<img')).toBeLessThan(splash.indexOf('</div>'));
+  });
+
   // In the installed iPhone app 100% is 62pt short of the screen, and so is 100dvh after the keyboard.
   it('is as tall as the screen', () => {
     const reset = html.indexOf('#root,body,html{height:100%}');

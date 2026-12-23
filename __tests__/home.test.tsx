@@ -167,9 +167,18 @@ test('moves to the new year when left open over New Year', async () => {
   expect(useShelf).toHaveBeenLastCalledWith(2027, expect.anything());
 });
 
-test('says so while the shelf is loading', async () => {
+// An empty bookcase while the books load looked like an empty shelf for a moment.
+test('no bookcase while the shelf is loading', async () => {
   withShelf([], { loading: true });
   await renderHome();
+  expect(screen.queryByTestId('row-0')).toBeNull();
+});
+
+test('says so only if loading takes a moment, so a quick load shows no flash of text', async () => {
+  withShelf([], { loading: true });
+  await renderHome();
+  expect(screen.queryByText('Loading your shelf…')).toBeNull();
+  await act(() => jest.advanceTimersByTime(1000));
   expect(screen.getByText('Loading your shelf…')).toBeTruthy();
 });
 

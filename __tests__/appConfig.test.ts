@@ -48,3 +48,9 @@ test('the splash shows the mark at 96', () => {
   expect(splash[1].imageWidth).toBe(96);
   expect(splash[1].backgroundColor).toBe('#1f3b3a');
 });
+
+// The web build draws the mark from public/ so the first page can show it before scripts run.
+test('the mark served for the first page is the same drawing as the app\'s', () => {
+  const read = (path: string) => readFileSync(join(__dirname, '..', path), 'utf8');
+  expect(read('public/brand/mark.svg')).toBe(read('assets/brand/mark.svg'));
+});

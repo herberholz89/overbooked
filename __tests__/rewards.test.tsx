@@ -100,10 +100,16 @@ test('says nothing when books load or sync', async () => {
 });
 
 test('works offline', async () => {
-  await show();
-  await act(() => emit([], true, false));
-  await act(() => emit([book()], true, true));
-  expect(screen.getByText('+100 XP')).toBeTruthy();
+  // Offline, an empty list from the phone's copy counts at once (online, it waits for the server).
+  Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+  try {
+    await show();
+    await act(() => emit([], true, false));
+    await act(() => emit([book()], true, true));
+    expect(screen.getByText('+100 XP')).toBeTruthy();
+  } finally {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
+  }
 });
 
 test('goes away after 6 seconds', async () => {
