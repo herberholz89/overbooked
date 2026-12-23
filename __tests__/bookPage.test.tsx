@@ -1,7 +1,9 @@
 import { useFonts } from 'expo-font';
+import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { AccessibilityInfo } from 'react-native';
 
+import { updateBook } from '@/features/books/bookStore';
 import type { Book } from '@/features/books/types';
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn(() => [true, null]) }));
@@ -71,6 +73,10 @@ beforeEach(() => {
 
 afterEach(() => jest.useRealTimers());
 
+const db = { fake: 'db' };
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+const nameField = () => screen.getByLabelText('Custom name');
+
 const open = (id: string) => renderRouter('./src/app', { initialUrl: `/book/${id}` });
 
 test('shows a finished book', async () => {
@@ -130,5 +136,82 @@ test('with Reduce Motion the cover just shows', async () => {
   await open('d1');
   expect(screen.getByTestId('flip-cover', { includeHiddenElements: true })).toHaveStyle({
     transform: [{ perspective: 800 }, { rotateY: '0deg' }],
+  });
+});
+
+describe('editing', () => {
+  test('a custom name saves when you leave the field', async () => {
+    await open('d1');
+    await fireEvent.changeText(nameField(), 'Spice');
+    await fireEvent(nameField(), 'blur');
+    expect(updateBook).toHaveBeenCalledTimes(1);
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { customTitle: 'Spice' });
+  });
+
+  test('a custom name also saves on Return', async () => {
+    await open('d1');
+    await fireEvent.changeText(nameField(), 'Spice');
+    await fireEvent(nameField(), 'submitEditing');
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { customTitle: 'Spice' });
+  });
+
+  test('clearing the name restores the original', async () => {
+    mockBooks = [{ ...dune, customTitle: 'Spice' }];
+    await open('d1');
+    expect(nameField().props.value).toBe('Spice');
+    await fireEvent.changeText(nameField(), '  ');
+    await fireEvent(nameField(), 'blur');
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { customTitle: null });
+  });
+
+  test('"Use the original title" clears the custom name', async () => {
+    mockBooks = [{ ...dune, customTitle: 'Spice' }];
+    await open('d1');
+    await press('Use the original title');
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { customTitle: null });
+  });
+
+  test('no "Use the original title" without a custom name', async () => {
+    await open('d1');
+    expect(screen.queryByRole('button', { name: 'Use the original title' })).toBeNull();
+  });
+
+  test('an unchanged name saves nothing', async () => {
+    mockBooks = [{ ...dune, customTitle: 'Spice' }];
+    await open('d1');
+    await fireEvent(nameField(), 'blur');
+    await fireEvent.changeText(nameField(), ' Spice ');
+    await fireEvent(nameField(), 'blur');
+    expect(updateBook).not.toHaveBeenCalled();
+  });
+
+  test('a format tap saves it', async () => {
+    await open('d1');
+    expect(screen.getByRole('button', { name: 'Print' }).props.accessibilityState).toEqual({ selected: true });
+    await press('Print');
+    expect(updateBook).not.toHaveBeenCalled();
+    await press('Audiobook');
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { format: 'audiobook' });
+  });
+
+  test('a new date in 2025 saves it', async () => {
+    await open('d1');
+    await fireEvent.changeText(screen.getByLabelText('Finished on'), '2025-06-01');
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { finishedAt: '2025-06-01' });
+  });
+
+  test("a date that hasn't happened yet isn't saved", async () => {
+    await open('d1');
+    await fireEvent.changeText(screen.getByLabelText('Finished on'), '2026-12-25');
+    expect(screen.getByText("That date hasn't happened yet.")).toBeTruthy();
+    expect(updateBook).not.toHaveBeenCalled();
+  });
+
+  test('no finish date on a reading or set-aside book', async () => {
+    mockBooks = [book('r1', { status: 'reading' }), book('s1', { status: 'setAside' })];
+    await open('r1');
+    expect(screen.queryByLabelText('Finished on')).toBeNull();
+    await act(() => router.push('/book/s1'));
+    expect(screen.queryByLabelText('Finished on')).toBeNull();
   });
 });

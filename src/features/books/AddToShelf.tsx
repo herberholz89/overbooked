@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { BookCover } from '@/components/BookCover';
 import { DateField } from '@/components/DateField';
@@ -10,6 +10,7 @@ import { db } from '@/lib/firebase';
 import { roomFor } from '@/theme/rooms';
 
 import { checkFinishDate, localToday } from './bookRules';
+import { FormatOptions, Option, optionRowStyle } from './FormatOptions';
 import { addFinishedBook, addReadingBook } from './bookStore';
 import type { ReadingChoice } from './AddBookDraft';
 import { save } from './save';
@@ -20,26 +21,6 @@ type Choice = 'finished' | 'reading';
 function withoutPages({ pageCount: _pageCount, ...rest }: BookCandidate): BookCandidate {
   return rest;
 }
-
-const FORMATS: { value: BookFormat; label: string }[] = [
-  { value: 'print', label: 'Print' },
-  { value: 'ebook', label: 'Ebook' },
-  { value: 'audiobook', label: 'Audiobook' },
-];
-
-function Option({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={[styles.option, selected && styles.optionSelected]}
-    >
-      <Text style={[styles.optionText, selected && styles.optionTextSelected]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 
 const COVER = { width: 120, height: 180 };
 const { tokens } = roomFor();
@@ -140,11 +121,7 @@ export function AddToShelf({
         <>
           {choice === 'finished' && <DateField label="Finished on" value={finishedAt} onChange={setFinishedAt} max={today} />}
           <Text style={styles.label}>Format</Text>
-          <View style={styles.optionRow}>
-            {FORMATS.map((f) => (
-              <Option key={f.value} label={f.label} selected={format === f.value} onPress={() => setFormat(f.value)} />
-            ))}
-          </View>
+          <FormatOptions value={format} onChange={setFormat} />
           <Field label="Pages" value={pages} onChangeText={setPages} keyboardType="number-pad" />
           <PrimaryButton title="Add to shelf" onPress={submit} />
           {error && <Text style={formStyles.error}>{error}</Text>}
@@ -159,9 +136,5 @@ const styles = StyleSheet.create({
   cover: { alignItems: 'center', marginBottom: 8 },
   label: { fontSize: 14, marginTop: 8 },
   small: { fontSize: 13, opacity: 0.7 },
-  optionRow: { flexDirection: 'row', gap: 8, marginTop: 8, flexWrap: 'wrap' },
-  option: { borderWidth: 1, borderColor: '#1f3b3a', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 16 },
-  optionSelected: { backgroundColor: '#1f3b3a' },
-  optionText: { color: '#1f3b3a', fontSize: 15 },
-  optionTextSelected: { color: '#fff' },
+  optionRow: optionRowStyle,
 });
