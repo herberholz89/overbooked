@@ -77,4 +77,4 @@ tests/emulator/  Tests that run against the Firebase emulators
 claude/          Technical plan, milestone plans and design specs
 ```
 
-The [technical plan](claude/technical-plan.md) covers how the shelf, XP and data model work, what's planned next, and a log of the decisions behind them.
+The [technical plan](claude/technical-plan.md) covers how the shelf, XP and data model work and what's planned next. The [decisions log](claude/decisions.md) has the reasons behind them.

@@ -1,0 +1,79 @@
+# Overbooked — Decisions Log
+
+What was decided and why, oldest first. Add new decisions at the end. The current design is in `claude/technical-plan.md`.
+
+- 2026-12-05: Fixed bookcase art with snap slots, not freeform placement.
+- 2026-12-05: Long book = 500+ pages.
+- 2026-12-05: Past years' shelves stay editable; a book's finish date decides which year it belongs to.
+- 2026-12-05: No page tracking or daily logging. Streak = bonus on every 3rd book finished in a year.
+- 2026-12-05: Spine thickness follows page count (thin / normal / thick).
+- 2026-12-05: Only finished books appear on the shelf; no "currently reading" state. *(Superseded 2026-12-14.)*
+- 2026-12-05: Streak bonus is a flat +50 XP for now.
+- 2026-12-08: Added manual entry, formats, hand-typed notes, and yearly summaries.
+- 2026-12-08: Dropped barcode scanning, OCR/image capture, and daily note reviews.
+- 2026-12-09: Dropped Goodreads and Kindle imports.
+- 2026-12-14: App named **Overbooked**.
+- 2026-12-14: Books can stand or lie flat; lying books form stacks; a decoration can sit on top of a stack if it fits under the row's clearance.
+- 2026-12-14: Rooms are separate from bookcases (setting vs. grid), chosen per year's shelf, with colors from theme tokens. MVP ships one room (`evening-study`); unlockable rooms move to Phase 2.
+- 2026-12-14: Added "currently reading": one book at a time, face out on this year's shelf; finishing moves it spine out to the first free gap on its finish year's shelf; swapping asks finished / set aside; set-aside books kept in a list off the shelf. Data: `status` field on books, `faceout` shelf item (approach A of three).
+- 2026-12-14: Books can have an optional custom name; the original title stays visible on the detail screen.
+- 2026-12-14: Auth changed to email + password (from email link / Google sign-in), because an iOS home-screen web app's storage is separate from Safari's. Hosting stays on Firebase Hosting; Cloudflare Pages is the fallback if bandwidth outgrows the free tier.
+- 2026-12-14: Visual direction: "evening study" — deep green-teal wall, oak bookcase, lamplight gold reserved for rewards; Young Serif for headings and spines, SF Pro (system) for UI.
+- 2026-12-15: Milestone 1 done. Email + password sign-in survives closing the installed app and restarting the iPhone, so the anonymous sign-in fallback is not needed.
+- 2026-12-17: Search skips Google Books when no API key is set (Google refuses every keyless request) and asks Open Library directly. Adding a key switches Google back on as the first source.
+- 2026-12-17: Milestone 2 done. Level curve: going from level n to n+1 costs 100·n XP, so level L starts at 50·L·(L−1) XP (0 → 1, 100 → 2, 300 → 3, 600 → 4).
+- 2026-12-17: Screens show the stack header (title, back button). The status bar style is `default`, not `black-translucent`: on iOS 26 the installed app drew under the status bar but reported a top safe-area inset of 0, so the header sat under the clock.
+- 2026-12-17: Level curve changed: going from level n−1 to n costs 100·n XP, so level 2 is at 200 XP and level 3 at 500 (total for level L = 50·L·(L+1) − 100). Replaces the milestone-2 curve (level L at 50·L·(L−1): 100 → 2, 300 → 3). `levelFor` and its tests updated to match.
+- 2026-12-17: Unlocked decorations can be placed unlimited times, on any year's shelf.
+- 2026-12-17: No reduced XP for backfilled books; the escalating curve limits big backfills. Can revisit later without losing unlocks.
+- 2026-12-18: The shelf layout is worked out from the books plus saved positions (`reconcileShelf`), not written when a book is added. It's drawn at once, offline too, and saved only while both the books and the shelf are confirmed by the server, so a stale copy can't overwrite a saved layout.
+- 2026-12-18: When a bookcase is full, the shelf says how many books don't fit and offers **Add a shelf row** (`extraRows` on the shelf doc).
+- 2026-12-18: First bookcase is `oak-classic`: 4 rows, 30 units wide, clearance 12, drawn with plain shapes until there's art. Spine color comes from the book's id, so renaming a book doesn't recolor it.
+- 2026-12-18: The room wall runs behind the clock (`black-translucent`, replacing `default`). iOS draws a white clock there, so every screen, light ones included, gets a 62pt wall-colored strip at the top. The height is fixed (`statusBarHeight`, installed iPhone app only) because iOS 26 reports a top inset of 0. iOS reads the setting when the app is added to the Home Screen, so a change needs the app removed and re-added.
+- 2026-12-18: Added a footer (Shelf, Add a book, Decor, Profile), to be built in milestone 4. The shelf must fit one screen without scrolling. Sign out and the build line move to Profile, which can hold stats later. The app title is gone from the shelf.
+- 2026-12-18: Covers show in the search results and on the "Adding …" screen. A book without one previews a generated cover there.
+- 2026-12-18: The page background is the wall color on every screen, because iOS tints the area behind the clock with it (seen on an iPhone 17, iOS 27.2.1; a fixed bar there didn't help, and the simulator doesn't show the tint). The installed app is `100lvh` tall: `100%` stops 62pt short of the screen, which left a wall-colored band under light screens, and `100dvh` falls short too once the keyboard has pushed the page up.
+- 2026-12-18: Page zoom is off everywhere (`touch-action: pan-x pan-y` on every element), not only on the shelf: an accidental pinch zoomed the whole installed app. Setting it on `html` alone didn't work on iOS, where scrolling areas don't pick it up.
+- 2026-12-18: Milestone 3 done.
+- 2026-12-18: Back from the "Adding …" page will return to the search results instead of the shelf, replacing the "Pick a different book" link, and switching footer screens keeps your place in adding a book. Both planned for milestone 4, with the footer.
+- 2026-12-19: A level never costs more than 500 XP, so rewards keep coming every 4–5 books instead of slowing to 10 or more. Levels 1–5 are unchanged. A 50-book backfill now reaches level 13 instead of 10. Replaces the uncapped curve when milestone 4 ships.
+- 2026-12-19: Fifteen decorations, one per level from 1 to 15. A bookend is free at level 1, so Decor is never empty; it's a single piece, so one can hold up books that start at the shelf's side, and two (one mirrored) make a pair; the globe comes last. Also added: a pair of white foxes, a cactus, a bonsai, a trailing plant and a book nook (a lantern-lit alley in a book-sized box). The trailing plant's leaves hang over the shelf below as drawing only: they take no space and don't catch taps. It stands on a shelf floor, not on a stack.
+- 2026-12-20: The bookend is a carved wooden bracket (upright with a carved edge, a concave brace, a carved base) instead of a plain metal L, at 4 × 6 units instead of 2 × 5 so its curve shows.
+- 2026-12-20: Leaving Add a book for another footer screen starts it fresh, replacing "switching footer screens keeps your place" (from the owner's phone check: coming back to the last search meant deleting it by hand). Back inside adding a book still keeps the results. The search field gets a clear (×) button.
+- 2026-12-20: Decor shows unlocked decorations and the next one, but placing them waits for milestone 5's dragging. The bookend is simply there from the start, with no banner.
+- 2026-12-20: The celebration is one small banner above the footer, for 6 seconds or until tapped, and only for a book finished on this device, never for books that load or sync in from elsewhere. "~N books to go" counts normal 100 XP books, streak bonuses included. The streak pips follow the year on screen; level and XP are lifetime.
+- 2026-12-20: Milestone 5's two shelf save guards shipped with milestone 4, so every copy of the app people have open has them before any new item kinds exist.
+- 2026-12-20: Milestone 4 done.
+- 2026-12-20: Sign-in and sign-up are drawn on the wall too (light text, wall-shade fields, a lamplight button, errors in the room's new `error` color). On the phone, iOS blurs the area under the clock, which smeared the green strip into the light page. Now every screen before signing in matches the strip.
+- 2026-12-20: The installed app fills a saved password but never offers to save one; Safari does, with the sign-in form as it is. Save the password once by signing in at the site in Safari (or add it in the Passwords app). A real HTML form was tried and dropped: Safari already offered to save without it.
+- 2026-12-21: Decorations go on a shelf from Decor (**Put on the {year} shelf**), not by dragging from a tray on the shelf, which has no room left since it was fitted to one screen. The new copy takes the first free floor spot and is highlighted for 2 seconds.
+- 2026-12-21: In a stack, what's under your finger decides what moves: the top piece comes off alone, anything below moves the whole stack. Replaces "drag its bottom book".
+- 2026-12-21: A book taken off a stack lands standing; only a drop on a stack makes a book lie.
+- 2026-12-21: Double-tap switches a book between standing and lying (settled on the owner's phone; the long-press menu fallback wasn't needed).
+- 2026-12-21: Decoration sizes are worked out from the medium art: S is 0.75×, L is 1.25×. A trailing plant's leaves are cut off at the bottom board, and it stands on a shelf floor only, not on a stack. While dragged, a decoration is drawn whole, leaves included.
+- 2026-12-21: Arranging needs the shelf confirmed by the server (the same condition as saving), so a stale cached layout can't overwrite a newer one; offline, a hold shows "Arranging needs a connection." Milestone 7 can revisit.
+- 2026-12-21: No Zustand: each drop writes the whole layout once, held on screen until the saved shelf catches up, and the hold ends for good once the saved shelf moves on.
+- 2026-12-21: A stack or decoration that loses its spot moves to the first free gap (stacks before standing books, decorations after) instead of being deleted.
+- 2026-12-21: Drags start after a 200 ms hold (300 ms felt slow on the phone). Pictures in the app never take touches or drag: on iOS a still hold on a picture started Safari's own image drag and cancelled the app's.
+- 2026-12-21: Milestone 5 done.
+- 2026-12-22: A book's page (`/book/{id}`) opens over the footer screens, so back (and the iPhone's swipe back) returns to where it was opened. A single tap opens a book anywhere on the shelf, a lying book in a stack included, and works offline; it waits for a possible double-tap, whose second tap must come within 250 ms (the gesture library's 500 ms felt slow on the phone). The footer isn't shown on it.
+- 2026-12-22: The books, shelf-year and rewards providers moved from the footer screens' layout to the root layout, so the book page shares them. The shelf-year state is reset for each reader who signs in.
+- 2026-12-22: The cover turns from edge-on to face the reader over 350 ms when a book's page opens, using React Native's `Animated` (Reanimated's animations don't run under the app's tests). Reduce Motion skips it.
+- 2026-12-22: Edits on a book's page save as they're made, with no Save button: a format on tap, a custom name when its field is left or on Return, a finish date when its field is left. On the iPhone the date popover changes the field on every pick, and saving each one would have moved the book between years mid-edit. A blank custom name, or one that matches the original, clears it.
+- 2026-12-22: The reading book's page also has **Set it aside**. Finishing, setting aside, picking up or removing a book goes back to the shelf; after Finished it the shelf shows the finish year, where the reward banner shows.
+- 2026-12-22: The shelf keeps its last size while a book's page covers it. Hidden screens measure 0 × 0 on the web, which dropped the bookcase and made the shelf blink on the way back.
+- 2026-12-22: The Set aside list on Add a book is a list of books to tap; its actions moved to the book page. Page count isn't editable on a book's page.
+- 2026-12-22: Milestone 6 done.
+- 2026-12-22: Every icon file is rendered from one drawing, `assets/brand/icon.svg` (`scripts/renderIcons.sh`); the Expo template's art is gone. The launch shows the three-books mark on the wall: iOS startup images for 11 iPhone sizes, then the same mark in the app while it starts.
+- 2026-12-22: The installed app opens with no connection: a Workbox service worker stores the app's files. Pages go to the network first (3-second timeout), so a deploy shows on the next launch; no page is stored except `offline.html`, a copy of the app page shown offline. When a new version takes over an open app, the next screen change reloads it, since the old version's screen files are gone.
+- 2026-12-22: Covers seen online are kept on the phone (up to 300, a year), so they show offline. Each cover is asked for at the size it's shown (Google's `fife=w…`, keeping `zoom=1`; Open Library's `-L` above thumbnails), worked out when shown, so saved books need no change. Some scanned old editions have no picture larger than Google's 128-pixel one, and show the generated cover.
+- 2026-12-22: Arranging still needs a connection (revisited in milestone 7 and kept: a stale cached layout could overwrite a newer one). Search offline says it needs a connection and that the book can be added by hand.
+- 2026-12-22: An empty shelf has an **Add a book** button; a year with no books says "Nothing on the {year} shelf yet.", with no button. The Add a book pages are on the wall like every other screen, and a test fails if any screen file hard-codes a color.
+- 2026-12-22: Covers show whole, in their own shape, as big as fits the space a book-shaped cover would take, standing at the bottom of it (so a square art book on the shelf stands like a square book). Replaces trimming every cover to 2:3, which cut the sides off square covers.
+- 2026-12-22: Loading draws no empty bookcase: the shelf screen shows just the wall until the books and shelf are in, and "Loading your shelf…" only after a second. An empty book list from the phone's own copy (as after re-adding the app to the Home Screen) waits up to 3 seconds for the server instead of showing an empty shelf; offline, it counts at once. On the owner's phone an empty shelf showed for a moment on launch.
+- 2026-12-22: On the web the launch mark is a plain picture from `public/brand/mark.svg` (a copy of `assets/brand/mark.svg`; a test checks they match), so the first page shows it before any script runs. With expo-image it was blank until scripts ran, and the mark blinked between iOS's startup image and the app.
+- 2026-12-23: Small and large decorations stand on the shelf. Their sizes are rounded to whole units, and the art was centered in the rounded space, which left a gap under it. The art now keeps its shape with its floor line on the shelf (`artBox`); saved sizes and layouts don't change.
+- 2026-12-23: The sheet for a decoration on a shelf (size, mirror, take off) closes with a swipe down, as well as Done and a tap above it. A swipe that starts on a button never presses it.
+- 2026-12-23: The earliest finish date is 1 January 1900. A mistyped year like 0202 used to give the year switcher about 1,800 empty years.
+- 2026-12-23: A custom name still being typed is saved when the book's page closes, since going back doesn't always leave the field first. Not when the book was just removed.
+- 2026-12-23: A decoration asked for on Decor goes only on the year its button named. If it had to wait for a connection and another year is on screen by then, it waits until that year is shown again.

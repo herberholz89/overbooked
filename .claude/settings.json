@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" || exit 1; code=2; grep -q '\"stop_hook_active\": *true' && code=1; npm run typecheck 1>&2 || exit $code",
+            "timeout": 120,
+            "statusMessage": "Checking types"
+          }
+        ]
+      }
+    ]
+  }
+}
