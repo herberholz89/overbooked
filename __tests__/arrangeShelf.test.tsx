@@ -56,7 +56,7 @@ const deco = (id: string, offset: number, row = 0, decorationId = 'bookend'): Sh
 /** Asks for a decoration to be placed, as Decor's button does. */
 function PlaceOnMount({ id }: { id: string }) {
   const { requestPlace } = useShelfYear();
-  useEffect(() => requestPlace(id), [id, requestPlace]);
+  useEffect(() => requestPlace(id, 2026), [id, requestPlace]);
   return null;
 }
 /** Sends the shelf again, as Firestore would; set by renderShelf. */
@@ -287,6 +287,24 @@ describe('decorations', () => {
     expect(screen.queryByText('Arranging needs a connection.')).toBeNull();
     expect(saveShelfItems).toHaveBeenCalledTimes(1);
     expect(lastSaved().filter((i) => i.kind === 'decoration')).toHaveLength(1);
+  });
+
+  test('a decoration waiting for a connection goes on the year it was meant for', async () => {
+    const old = book('z', { finishedAt: '2025-03-01', year: 2025 });
+    await renderShelf([book('a'), old], [standing('a', 0)], { placing: 'bookend', fromCache: true });
+    await fireEvent.press(screen.getByRole('button', { name: 'Previous year' }));
+    expect(screen.getByText('2025')).toBeTruthy();
+    // Nothing is waiting on this shelf, so there's nothing to explain.
+    expect(screen.queryByText('Arranging needs a connection.')).toBeNull();
+    const placedOn = () =>
+      (saveShelfItems as jest.Mock).mock.calls
+        .filter(([, , , items]) => items.some((i: ShelfItem) => i.kind === 'decoration'))
+        .map(([, , year]) => year);
+    await act(() => emitShelf(false));
+    expect(placedOn()).toEqual([]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Next year' }));
+    await act(() => emitShelf(false));
+    expect(placedOn()).toEqual([2026]);
   });
 
   test('tapping a decoration opens its sheet', async () => {

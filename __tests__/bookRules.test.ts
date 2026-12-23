@@ -72,11 +72,15 @@ describe('localToday', () => {
 
 describe('checkFinishDate', () => {
   const today = '2026-12-17';
-  test.each(['2026-12-17', '2025-06-01'])('accepts %s', (date) => {
+  test.each(['2026-12-17', '2025-06-01', '1900-01-01'])('accepts %s', (date) => {
     expect(checkFinishDate(date, today)).toBeNull();
   });
   test('refuses a future date', () => {
     expect(checkFinishDate('2026-12-18', today)).toBe("That date hasn't happened yet.");
+  });
+  // A slip like 0202 would give the year switcher every year since.
+  test.each(['1899-12-31', '1026-12-17', '0202-06-01', '0026-12-17'])('refuses %s as too long ago', (date) => {
+    expect(checkFinishDate(date, today)).toBe('Check the year. The earliest date is 1900-01-01.');
   });
   test.each(['', '17/12/2026', '2026-02-30'])('refuses %j as not a date', (date) => {
     expect(checkFinishDate(date, today)).toBe("That isn't a date. Use the format 2026-12-17.");

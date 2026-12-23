@@ -1,5 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
+import { EARLIEST_FINISH } from '@/features/books/bookRules';
 import { SYSTEM_WEB } from '@/theme/fonts';
 import { roomFor } from '@/theme/rooms';
 
@@ -16,6 +17,7 @@ export function DateField({ label, value, onChange, max, onBlur }: DateFieldProp
         type="date"
         aria-label={label}
         value={value}
+        min={EARLIEST_FINISH}
         max={max}
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}

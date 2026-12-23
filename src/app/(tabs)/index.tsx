@@ -45,6 +45,8 @@ export default function HomeScreen() {
   const years = shelfYears(books, currentYear);
 
   const { year, pickYear, placing, donePlacing } = useShelfYear();
+  // Only on the year it was meant for: it waits if another is on screen when the connection returns.
+  const placingHere = placing?.year === year ? placing.decorationId : null;
   const { loading, items, overflow, rows, caseRowCount, room, booksById, canArrange, arrangeBlocked, arrange } = useShelf(
     year,
     booksState,
@@ -60,7 +62,7 @@ export default function HomeScreen() {
   // Why a hold didn't drag, shown from that hold until the next change or another year.
   const [blockedIn, setBlockedIn] = useState<number | null>(null);
   // Also while a decoration from Decor waits to be placed, so the tap there isn't met with nothing.
-  const blocked = (blockedIn === year || placing) && arrangeBlocked ? BLOCKED[arrangeBlocked] : null;
+  const blocked = (blockedIn === year || placingHere) && arrangeBlocked ? BLOCKED[arrangeBlocked] : null;
   // "No room for …" after a decoration from Decor didn't fit, until the next change.
   const [noRoom, setNoRoom] = useState<{ year: number; name: string } | null>(null);
   const onArrange = (next: ShelfItem[]) => {
@@ -85,12 +87,12 @@ export default function HomeScreen() {
   });
   useEffect(() => {
     // Once per request, even if the effect runs twice before it's cleared.
-    if (!placing) placed.current = false;
+    if (!placingHere) placed.current = false;
     else if (canArrange && !placed.current) {
       placed.current = true;
-      placeFromDecor(placing);
+      placeFromDecor(placingHere);
     }
-  }, [placing, canArrange]);
+  }, [placingHere, canArrange]);
   useEffect(() => {
     if (!fresh) return;
     const timer = setTimeout(() => setFresh(null), FRESH_MS);

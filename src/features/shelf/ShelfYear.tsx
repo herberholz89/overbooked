@@ -5,14 +5,17 @@ import { useBooks } from '@/features/books/useBooks';
 
 import { shelfYears } from './years';
 
+/** A decoration asked for on Decor, and the year whose shelf its button named. */
+type Placing = { decorationId: string; year: number };
+
 type ShelfYearState = {
   /** The shelf on screen. Follows this year until another is picked. */
   year: number;
   /** null follows this year again, so an app left open over New Year moves to the new shelf. */
   pickYear: (year: number | null) => void;
-  /** A decoration Decor asked to put on the shelf, waiting until the shelf can be arranged. */
-  placing: string | null;
-  requestPlace: (decorationId: string) => void;
+  /** A decoration Decor asked to put on the shelf, waiting until that year's shelf is on screen and can be arranged. */
+  placing: Placing | null;
+  requestPlace: (decorationId: string, year: number) => void;
   donePlacing: () => void;
 };
 
@@ -23,8 +26,8 @@ const ShelfYearContext = createContext<Stored | null>(null);
 /** Which year's shelf is on screen, shared by Shelf and Decor (whose button names it). */
 export function ShelfYearProvider({ children }: PropsWithChildren) {
   const [picked, setPicked] = useState<number | null>(null);
-  const [placing, setPlacing] = useState<string | null>(null);
-  const requestPlace = useCallback((decorationId: string) => setPlacing(decorationId), []);
+  const [placing, setPlacing] = useState<Placing | null>(null);
+  const requestPlace = useCallback((decorationId: string, year: number) => setPlacing({ decorationId, year }), []);
   const donePlacing = useCallback(() => setPlacing(null), []);
   const value = useMemo(
     () => ({ picked, pickYear: setPicked, placing, requestPlace, donePlacing }),

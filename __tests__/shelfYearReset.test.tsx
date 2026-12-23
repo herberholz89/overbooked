@@ -38,8 +38,8 @@ function setAuth(next: AuthState) {
 function Probe() {
   const { placing, requestPlace } = useShelfYear();
   return (
-    <Pressable accessibilityRole="button" onPress={() => requestPlace('potted-fern')}>
-      <Text>{`placing: ${placing ?? 'nothing'}`}</Text>
+    <Pressable accessibilityRole="button" onPress={() => requestPlace('potted-fern', 2026)}>
+      <Text>{`placing: ${placing?.decorationId ?? 'nothing'}`}</Text>
     </Pressable>
   );
 }
