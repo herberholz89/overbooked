@@ -11,6 +11,7 @@ Nothing in it rushes you: no page tracking, no daily logging, no reminders. The 
 - **Arrange it.** Hold and drag books and decorations, and double-tap a book to lay it flat. Books stack, and a decoration can sit on top.
 - **Earn rewards.** Finished books give XP, and every third book in a year gives a bonus. Levels 1 to 15 each unlock a decoration, which you can place as often as you like, in three sizes.
 - **Works offline.** The app opens and your books can be edited with no connection. Searching and arranging need one.
+- **Keep a copy.** Download my books, on Profile, saves your books, shelves and decorations to a file. It needs a connection.
 
 ## Install it on an iPhone
 
