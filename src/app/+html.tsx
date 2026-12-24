@@ -22,6 +22,8 @@ export default function Root({ children }: PropsWithChildren) {
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
+        {/* Which build this page is from, so an open copy can tell when a newer one is live (appUpdate.ts). */}
+        {process.env.EXPO_PUBLIC_BUILD_TIME && <meta name="build" content={process.env.EXPO_PUBLIC_BUILD_TIME} />}
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-title" content="Overbooked" />
