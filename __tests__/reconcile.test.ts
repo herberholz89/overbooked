@@ -150,9 +150,9 @@ describe('stacks and decorations', () => {
   });
 
   test("a new book doesn't land on a stack or a decoration", () => {
-    const items = [stack('stack-a', 0, 0, ['a']), decoration('d1', 'bookend', 0, 5)];
+    const items = [stack('stack-a', 0, 0, ['a']), decoration('d1', 'bookend', 0, 7)];
     const result = reconcileShelf({ ...empty, items, finished: [book('a'), book('new')] });
-    expect(result.items).toContainEqual(spineAt('new', 0, 9));
+    expect(result.items).toContainEqual(spineAt('new', 0, 11));
   });
 
   test('a book removed from the middle of a stack closes the gap', () => {
@@ -179,7 +179,7 @@ describe('stacks and decorations', () => {
     const result = reconcileShelf({ ...empty, items, finished });
     expect(result.items).toEqual([
       stack('stack-1', 0, 0, ['k1', 'k2', 'k3'], { decorationId: 'tea-cup' }),
-      spineAt('k4', 0, 5),
+      spineAt('k4', 0, 7),
     ]);
   });
 
@@ -204,6 +204,31 @@ describe('stacks and decorations', () => {
     const result = reconcileShelf({ ...empty, items, finished: [book('a'), book('b')] });
     expect(result.items.slice(-2)).toEqual([spineAt('a', 3, 26), spineAt('b', 3, 28)]);
     expect(result.overflow).toEqual([]);
+  });
+
+  // Lying books were 5 units long until 2026-12-23. Shelves arranged then must open with nothing lost.
+  describe('a shelf arranged when lying books were shorter', () => {
+    const open = (items: ShelfItem[], ids: string[]) => reconcileShelf({ ...empty, items, finished: ids.map((id) => book(id)) });
+
+    test('a stack with room to its right stays put', () => {
+      const items = [stack('s', 0, 3, ['a', 'b']), spineAt('c', 0, 10)];
+      expect(open(items, ['a', 'b', 'c'])).toEqual({ items, overflow: [] });
+    });
+
+    test('a stack up against the end of the row moves whole, topper and all', () => {
+      const s = stack('s', 0, 25, ['a', 'b'], { decorationId: 'tea-cup' });
+      expect(open([s], ['a', 'b'])).toEqual({ items: [{ ...s, offset: 0 }], overflow: [] });
+    });
+
+    test('of two stacks side by side, the second moves and both keep their books', () => {
+      const result = open([stack('s', 0, 0, ['a', 'b']), stack('t', 0, 5, ['c', 'd'])], ['a', 'b', 'c', 'd']);
+      expect(result).toEqual({ items: [stack('s', 0, 0, ['a', 'b']), stack('t', 0, 7, ['c', 'd'])], overflow: [] });
+    });
+
+    test('a book that stood right beside a stack is still on the shelf', () => {
+      const result = open([stack('s', 0, 0, ['a', 'b']), spineAt('c', 0, 5)], ['a', 'b', 'c']);
+      expect(result).toEqual({ items: [stack('s', 0, 0, ['a', 'b']), spineAt('c', 0, 7)], overflow: [] });
+    });
   });
 
   test("an emptied stack's topper gets an id no other item has", () => {

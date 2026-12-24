@@ -7,7 +7,7 @@ import type { Placed, RowSpec, ShelfItem, StackItem, Topper } from './types';
 export const STANDING_HEIGHT = 9;
 export const FACEOUT_WIDTH = 5;
 /** Every lying book takes the same width, so stacks line up. */
-export const LYING_WIDTH = 5;
+export const LYING_WIDTH = 7;
 
 const THICKNESS = { thin: 1, normal: 2, thick: 3 } as const;
 
@@ -93,7 +93,7 @@ export type StackAddition =
 
 /**
  * Whether a book can lie on top of a stack (under its topper, which rises), or a decoration can sit on
- * an uncapped one. Everything must stay under the row's clearance; a topper must fit the 5-unit footprint.
+ * an uncapped one. Everything must stay under the row's clearance; a topper can't be wider than the books.
  */
 export function canStack(
   stack: StackItem,

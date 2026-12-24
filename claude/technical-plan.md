@@ -84,14 +84,15 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
   | Thin | under 200 | 1 unit |
   | Normal | 200–499, or unknown | 2 units |
   | Thick | 500+ (same as "long book") | 3 units |
-- Every book has the same standing height and lying-flat footprint, so stacks line up cleanly (starting values: standing height 9 height units, lying footprint 5 width units, row clearance 12 height units; tune with the art).
+- **Every spine looks the same way (decided 2026-12-23):** one thin gold line near each end and a darker edge down one side, on standing and lying books alike. The title reads top to bottom and never touches the lines: it shrinks to fit (10pt down to 6.7pt on an iPhone 17), or wraps to two lines when that's clearly bigger or the only way it fits, and only then ends in "…". Thin books show a title only where it's big enough to read (an iPhone 17, not an iPhone SE).
+- Every book has the same standing height and lying-flat footprint, so stacks line up cleanly (starting values: standing height 9 height units, lying footprint 7 width units, row clearance 12 height units; tune with the art).
 - Decorations have a width and a height (in units), set per item and size variant.
 - Positions are stored as grid coordinates, not pixels, so layouts work on any screen size.
 
 ### Standing and lying books (decided)
-- A book can **stand upright** (takes its thickness in width) or **lie flat** (takes the 5-unit footprint in width and its thickness in height).
+- A book can **stand upright** (takes its thickness in width) or **lie flat** (takes the 7-unit footprint in width and its thickness in height).
 - New books are placed standing, in the first free gap that fits.
-- **Double-tap** a standing book to lay it flat where it stands (or the nearest spot in its row where 5 units fit), and a single lying book to stand it back up. Dropping a book on a lying book lies it on top of that stack. A book taken off a stack lands standing.
+- **Double-tap** a standing book to lay it flat where it stands (or the nearest spot in its row where 7 units fit), and a single lying book to stand it back up. Dropping a book on a lying book lies it on top of that stack. A book taken off a stack lands standing.
 
 ### Stacks
 - Lying books form a **stack**: dropping a book onto a lying book adds it to the top of the stack.
@@ -101,7 +102,7 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 
 ### Decorations on top of a stack
 - A decoration can sit on top of a stack if:
-  - its width ≤ the stack's footprint (5 units), and
+  - its width ≤ the stack's footprint (7 units), and
   - stack height + decoration height ≤ the row's clearance.
 - While dragging a decoration, stacks that can take it light up as valid targets.
 - A stack with a decoration on top is "capped": to add a book, move the decoration off first (or, if the decoration still fits after the new book, it rises with the stack automatically).
@@ -138,7 +139,7 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 - A **room** is the setting around the bookcase: wall, lighting, color palette. It never changes the grid. The **bookcase** (`caseId`) sets the grid. Rooms and bookcases mix freely, so adding a room never touches `canPlace` or any saved layouts.
 - Each year's shelf has its own `roomId`, so past years can look different when you flip back through them.
 - All colors come from a room's set of theme tokens (`wall`, `light`, `shadow`, `text`, `reward`, …). Components never hard-code colors.
-- The `reward` color (XP, unlocks) is the same in every room, so gold always means "you earned something." A room whose art hides it gets adjusted.
+- The `reward` color (XP, unlocks) is the same in every room, so gold always means "you earned something." A room whose art hides it gets adjusted. The one exception is the softer gold of the lines on every spine (`spineBand`), which is decoration.
 - **MVP ships one room:** `evening-study` (deep green-teal wall, oak bookcase, warm lamplight). Unlockable rooms come in Phase 2.
 
 ## Data model (Firestore)
@@ -172,7 +173,7 @@ users/{uid}/shelves/{year}
     // a standing book
     { id, kind: "book", bookId, row, offset }                 // width = thickness
     // a stack of lying books (bottom → top), with an optional decoration on top
-    { id, kind: "stack", row, offset,                         // width = 5-unit footprint
+    { id, kind: "stack", row, offset,                         // width = 7-unit footprint
       bookIds: [bookId, ...],
       topper?: { decorationId, variant?, mirrored? } }
     // a decoration on the shelf floor
@@ -224,7 +225,7 @@ rooms (bundled JSON)
 - Rough feel: 2–4 books per level at first, then 4–5. At 12 normal books a year: level 5 after one year, then about 3 levels a year. Example: 800 XP = level 3.
 - Backfilling a whole past year gives a handful of starter unlocks (12 books → level 5). A very big one gives most of them (50 books → level 13); accepted with the cap.
 - Each level from 1 to 15 unlocks one decoration. Everyone starts with a bookend (level 1); then fern, cup of tea, cactus, candlestick, mantel clock, trailing plant, pair of foxes, hourglass, book nook, bonsai, sleeping cat, reading lamp, ship in a bottle, globe. More can be added from level 16 (some levels may unlock a bookcase, and in Phase 2 a room, instead).
-- The decorations (sizes in grid units, width × height; every one fits the 5-unit stack footprint and the 12-unit clearance). Each `id` is stored in `unlocks`, so it never changes:
+- The decorations (sizes in grid units, width × height; every one fits the 7-unit stack footprint and the 12-unit clearance). Each `id` is stored in `unlocks`, so it never changes:
   | Level | id | Name | Size |
   |---|---|---|---|
   | 1 | `bookend` | Bookend | 4 × 6 |

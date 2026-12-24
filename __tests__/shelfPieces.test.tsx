@@ -46,22 +46,55 @@ test('a book with no authors is labelled by title alone', async () => {
   expect(screen.getByLabelText('Piranesi')).toBeTruthy();
 });
 
-test('long titles stay on one line', async () => {
-  const title = 'x'.repeat(120);
-  await render(<Spine book={book({ title })} unit={12} tokens={tokens} />);
-  expect(screen.getByText(title).props.numberOfLines).toBe(1);
+const styleOf = (testID: string) => screen.getAllByTestId(testID, { includeHiddenElements: true }).map((e) => StyleSheet.flatten(e.props.style));
+
+test('a spine has one gold band near each end and a darker right edge', async () => {
+  await render(<Spine book={book()} unit={11} tokens={tokens} />);
+  const [top, bottom, ...others] = styleOf('spine-band');
+  expect(others).toEqual([]);
+  expect(top.backgroundColor).toBe(tokens.spineBand);
+  expect(top.top).toBeGreaterThan(0);
+  expect(bottom.bottom).toBe(top.top);
+  expect(styleOf('spine-edge')[0]).toEqual(expect.objectContaining({ right: 0, top: 0, bottom: 0 }));
 });
 
-// On web, one-line text can't grow past its parent, so the parent must be as long as the spine is tall.
-test('the title has the full height of the spine to run along', async () => {
-  await render(<Spine book={book()} unit={12} tokens={tokens} />);
-  const line = StyleSheet.flatten(screen.getByText('Piranesi').parent!.props.style);
-  expect(line).toEqual(expect.objectContaining({ width: 96, transform: [{ rotate: '-90deg' }] }));
+// The title used to run right up to the ends of the spine, and long ones were cut off.
+test.each(['print', 'audiobook'] as const)('the title of a %s book stays clear of the bands', async (format) => {
+  await render(<Spine book={book({ title: 'Wuthering Heights', format })} unit={11} tokens={tokens} />);
+  const [band] = styleOf('spine-band');
+  const area = styleOf('spine-title')[0];
+  expect(area.top).toBeGreaterThanOrEqual(band.top + band.height + 4.9);
+  expect(area.top + area.height).toBeLessThanOrEqual(99 - band.top - band.height - 4.9);
+  if (format === 'audiobook') {
+    const mark = styleOf('spine-mark')[0];
+    expect(mark.bottom).toBeGreaterThan(band.top + band.height);
+    expect(area.top + area.height).toBeLessThan(99 - mark.bottom - mark.height);
+  }
 });
 
-test('a spine too narrow to read shows no title', async () => {
-  await render(<Spine book={book({ spine: 'thin' })} unit={12} tokens={tokens} />);
+test('a long title is shown in full on two lines', async () => {
+  await render(<Spine book={book({ title: 'The Seven Husbands of Evelyn Hugo' })} unit={11} tokens={tokens} />);
+  expect(screen.getByText('The Seven Husbands')).toBeTruthy();
+  expect(screen.getByText('of Evelyn Hugo')).toBeTruthy();
+});
+
+test('titles read top to bottom, in a line as long as their room', async () => {
+  await render(<Spine book={book()} unit={11} tokens={tokens} />);
+  const line = styleOf('spine-title-lines')[0];
+  expect(line.transform).toEqual([{ rotate: '90deg' }]);
+  // On web, one-line text can't grow past its parent, so the parent must be as long as the room.
+  expect(line.width).toBeGreaterThanOrEqual(styleOf('spine-title')[0].height);
+});
+
+test('a thin spine shows its title when it is wide enough to read', async () => {
+  await render(<Spine book={book({ spine: 'thin' })} unit={11} tokens={tokens} />);
+  expect(screen.getByText('Piranesi')).toBeTruthy();
+});
+
+test('a spine too narrow to read shows its bands but no title', async () => {
+  await render(<Spine book={book({ spine: 'thin' })} unit={9} tokens={tokens} />);
   expect(screen.queryByText('Piranesi')).toBeNull();
+  expect(styleOf('spine-band')).toHaveLength(2);
 });
 
 test.each([
@@ -107,16 +140,39 @@ test('with no cover it shows the generated cover', async () => {
 describe('lying books, stacks and decorations', () => {
   const lying = (label: string) => StyleSheet.flatten(screen.getByLabelText(`Lying flat: ${label}`).props.style);
 
-  test('a lying normal book is 5 units long and 2 high, with its title', async () => {
+  test('a lying normal book is 7 units long and 2 high, with its title', async () => {
     await render(<LyingBook book={book()} unit={12} tokens={tokens} />);
-    expect(lying('Piranesi, by Susanna Clarke')).toEqual(expect.objectContaining({ width: 60, height: 24 }));
+    expect(lying('Piranesi, by Susanna Clarke')).toEqual(expect.objectContaining({ width: 84, height: 24 }));
     expect(screen.getByText('Piranesi')).toBeTruthy();
   });
 
-  test('a thin lying book has no title', async () => {
-    await render(<LyingBook book={book({ spine: 'thin' })} unit={12} tokens={tokens} />);
-    expect(lying('Piranesi, by Susanna Clarke')).toEqual(expect.objectContaining({ width: 60, height: 12 }));
+  test('a thin lying book has a title only when it is big enough to read', async () => {
+    const { rerender } = await render(<LyingBook book={book({ spine: 'thin' })} unit={11} tokens={tokens} />);
+    expect(lying('Piranesi, by Susanna Clarke')).toEqual(expect.objectContaining({ width: 77, height: 11 }));
+    expect(screen.getByText('Piranesi')).toBeTruthy();
+    await rerender(<LyingBook book={book({ spine: 'thin' })} unit={9} tokens={tokens} />);
     expect(screen.queryByText('Piranesi')).toBeNull();
+  });
+
+  test.each(['print', 'ebook'] as const)('a lying %s book has a band at each end, clear of its title', async (format) => {
+    await render(<LyingBook book={book({ format })} unit={11} tokens={tokens} />);
+    const [left, right, ...others] = styleOf('spine-band');
+    expect(others).toEqual([]);
+    expect(right.right).toBe(left.left);
+    const area = styleOf('spine-title')[0];
+    expect(area.left).toBeGreaterThan(left.left + left.width + 2);
+    expect(area.left + area.width).toBeLessThan(77 - left.left - left.width - 2);
+    expect(screen.getByText('Piranesi')).toBeTruthy();
+    if (format === 'ebook') {
+      const mark = styleOf('spine-mark')[0];
+      expect(mark.right).toBeGreaterThan(left.left + left.width);
+      expect(area.left + area.width).toBeLessThan(77 - mark.right - mark.width);
+    }
+  });
+
+  test('a lying book shows a title of ordinary length in full', async () => {
+    await render(<LyingBook book={book({ title: 'Great Expectations' })} unit={11} tokens={tokens} />);
+    expect(screen.queryByText(/…/)).toBeNull();
   });
 
   test('a stack draws its books bottom first, with the topper above', async () => {

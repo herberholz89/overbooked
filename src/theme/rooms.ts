@@ -1,4 +1,4 @@
-/** XP and unlocks. The same in every room, so gold always means "you earned something". */
+/** XP and unlocks. The same in every room, so gold always means "you earned something" (except `spineBand`). */
 export const REWARD_GOLD = '#e0b44c';
 
 export type RoomTokens = {
@@ -14,6 +14,8 @@ export type RoomTokens = {
   caseWoodDark: string;
   caseBack: string;
   spineText: string;
+  /** The lines across every spine: a muted gold, softer than `reward`, that doesn't mean "earned". */
+  spineBand: string;
   spineColors: string[];
   reward: string;
 };
@@ -39,6 +41,7 @@ export const ROOMS: Record<string, Room> = {
       caseWoodDark: '#5e3b20',
       caseBack: '#2a1c12',
       spineText: '#f4ede0',
+      spineBand: '#c79f45',
       spineColors: ['#7a2e2a', '#2f4f6f', '#4f6b3a', '#8c6a2f', '#5b3a5e', '#2e5e5a', '#6e4a2f', '#3f3f5c'],
       reward: REWARD_GOLD,
     },

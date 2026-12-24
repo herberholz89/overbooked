@@ -1,23 +1,33 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { displayTitle } from '@/features/books/bookRules';
 import type { Book } from '@/features/books/types';
-import { SERIF } from '@/theme/fonts';
 import type { RoomTokens } from '@/theme/rooms';
 
 import { bookLabel } from './bookLabel';
 import { FormatMark } from './FormatMark';
 import { LYING_WIDTH, thicknessOf } from './grid';
 import { spineColor } from './spineColor';
+import { SpineTitle, SpineTrim, TITLE_ACROSS } from './SpineParts';
+import { fitTitle, titleSizeFor } from './titleFit';
 
-const PADDING = 4;
+/** In grid units. Tighter than on a standing spine: a lying book is shorter than a standing one is tall. */
+const BAND_OFFSET = 0.25;
+const BAND = 0.145;
+const GAP = 0.25;
 
 /** A book lying flat, spine facing out, as part of a stack. */
 export function LyingBook({ book, unit, tokens }: { book: Book; unit: number; tokens: RoomTokens }) {
   const thickness = thicknessOf(book.spine);
   const width = LYING_WIDTH * unit;
   const height = thickness * unit;
-  const markSize = Math.min(height * 0.6, unit * 1.2);
+  const inset = (BAND_OFFSET + BAND + GAP) * unit;
+  const markSize = Math.min(height * 0.6, unit * 0.8);
+  const markSpace = book.format === 'print' ? 0 : markSize + GAP * unit;
+
+  const length = width - 2 * inset - markSpace;
+  const across = height * TITLE_ACROSS;
+  const maxSize = titleSizeFor(thickness, unit);
 
   return (
     <View
@@ -28,29 +38,27 @@ export function LyingBook({ book, unit, tokens }: { book: Book; unit: number; to
         { width, height, backgroundColor: spineColor(book.id, tokens.spineColors), borderColor: tokens.shadow },
       ]}
     >
-      {/* At one unit a title is too small to read, as on thin standing spines. */}
-      {thickness >= 2 && (
-        <Text
-          numberOfLines={1}
-          style={[styles.title, { color: tokens.spineText, fontSize: Math.min(height * 0.5, 12) }]}
-        >
-          {displayTitle(book)}
-        </Text>
+      <SpineTrim lying offset={BAND_OFFSET * unit} band={BAND * unit} thickness={height} tokens={tokens} />
+      {maxSize !== null && (
+        <View testID="spine-title" style={[styles.titleArea, { left: inset, width: length, height: across }]}>
+          <SpineTitle
+            title={fitTitle(displayTitle(book), { length, across, maxSize })}
+            length={length}
+            color={tokens.spineText}
+          />
+        </View>
       )}
-      {book.format !== 'print' && <FormatMark format={book.format} color={tokens.spineText} size={markSize} />}
+      {book.format !== 'print' && (
+        <View testID="spine-mark" style={[styles.mark, { right: inset, width: markSize, height: across }]}>
+          <FormatMark format={book.format} color={tokens.spineText} size={markSize} />
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  book: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: PADDING,
-    gap: PADDING,
-    overflow: 'hidden',
-    borderRadius: 2,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  title: { flex: 1, fontFamily: SERIF, textAlign: 'center' },
+  book: { overflow: 'hidden', borderRadius: 2, borderBottomWidth: StyleSheet.hairlineWidth },
+  titleArea: { position: 'absolute', top: 0, alignItems: 'center', justifyContent: 'center' },
+  mark: { position: 'absolute', top: 0, alignItems: 'center', justifyContent: 'center' },
 });

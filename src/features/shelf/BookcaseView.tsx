@@ -20,7 +20,7 @@ import {
 import { DecorationPiece } from './DecorationPiece';
 import { Draggable, type DragMove } from './Draggable';
 import { FaceOutBook } from './FaceOutBook';
-import { footprintOf, thicknessOf } from './grid';
+import { footprintOf, LYING_WIDTH, thicknessOf } from './grid';
 import { Spine } from './Spine';
 import { StackView, type StackPiece } from './StackView';
 import type { DecorationItem, Placed, RowSpec, ShelfItem, StackItem } from './types';
@@ -71,10 +71,10 @@ function stackPieceBox(stack: StackItem, piece: StackPiece, floorTop: number, bo
   if (piece.kind === 'topper') {
     const decoration = stack.topper && decorationById(stack.topper.decorationId);
     const { width, height } = decoration ? sizeOf(decoration, stack.topper?.variant) : { width: 0, height: 0 };
-    return { left: stack.offset + (5 - width) / 2, top: floorTop - books - height, width };
+    return { left: stack.offset + (LYING_WIDTH - width) / 2, top: floorTop - books - height, width };
   }
   const below = stack.bookIds.slice(0, stack.bookIds.indexOf(piece.bookId) + 1);
-  return { left: stack.offset, top: floorTop - below.reduce((sum, id) => sum + thickness(id), 0), width: 5 };
+  return { left: stack.offset, top: floorTop - below.reduce((sum, id) => sum + thickness(id), 0), width: LYING_WIDTH };
 }
 
 /** Where each row's top edge is, in units from the top of the frame (the frame is one unit thick). */
