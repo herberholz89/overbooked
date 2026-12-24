@@ -27,6 +27,11 @@ if (!exported) {
     expect(html).toContain(snippet);
   });
 
+  // How an open copy tells whether a newer version is live (appUpdate.ts).
+  test('is stamped with its build time', () => {
+    expect(html).toMatch(/<meta name="build" content="\d{4}-\d\d-\d\dT[\d:]+Z"\/>/);
+  });
+
   // iOS's startup image shows the mark; if the first page drew an empty space there, the mark blinked.
   test('the first page already shows the mark, before any script runs', () => {
     const splash = html.slice(html.indexOf('data-testid="auth-splash"'));
