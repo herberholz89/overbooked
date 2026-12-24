@@ -50,11 +50,11 @@ describe('footprintOf', () => {
   test.each([
     ['a standing normal book', standing('n', 0, 3), { row: 0, offset: 3, width: 2, height: 9 }],
     ['the face-out book', faceout('n', 1, 0), { row: 1, offset: 0, width: 5, height: 9 }],
-    ['a stack of thin and thick', stack('s', 0, 4, ['t', 'k']), { row: 0, offset: 4, width: 5, height: 4 }],
+    ['a stack of thin and thick', stack('s', 0, 4, ['t', 'k']), { row: 0, offset: 4, width: 7, height: 4 }],
     [
       'the same stack with a cup of tea',
       stack('s', 0, 4, ['t', 'k'], { decorationId: 'tea-cup' }),
-      { row: 0, offset: 4, width: 5, height: 7 },
+      { row: 0, offset: 4, width: 7, height: 7 },
     ],
     ['a large bookend', decoration('d', 'bookend', 0, 2, { variant: 'l' }), { row: 0, offset: 2, width: 5, height: 8 }],
   ])('%s', (_name, item, expected) => {
@@ -83,7 +83,7 @@ describe('canStack', () => {
     ['a thick book on 4 thick books (15)', pile(['k1', 'k2', 'k3', 'k4']), onBook('k5'), false],
     ['a cup of tea on 9 units of books (12)', pile(['k1', 'k2', 'k3']), onDec('tea-cup'), true],
     ['a bookend on 7 units of books (13)', pile(['k1', 'n1', 'n2']), onDec('bookend'), false],
-    ['a large desk globe (6 wide)', pile(['n1']), onDec('desk-globe', 'l'), false],
+    ['a large desk globe (6 wide)', pile(['n1']), onDec('desk-globe', 'l'), true],
     ['the trailing plant', pile(['n1']), onDec('trailing-plant'), false],
     ['a second topper', pile(['n1'], { decorationId: 'tea-cup' }), onDec('tea-cup'), false],
     ['a book under a cup of tea (2 + 3 + 3)', pile(['n1'], { decorationId: 'tea-cup' }), onBook('k1'), true],

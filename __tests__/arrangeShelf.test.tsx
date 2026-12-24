@@ -189,14 +189,22 @@ test('taking the top book off a stack', async () => {
   await renderShelf([book('c'), book('d')], [pile('s', 10, ['c', 'd'])]);
   await drag('drag-s-d', -10 * U);
   expect(savedItem('s')).toEqual(pile('s', 10, ['c']));
-  // It stands where its middle was: 10 − 10 + (5 − 2) / 2 rounds to 2.
-  expect(lastSaved().find((i) => i.kind === 'book')).toEqual(expect.objectContaining({ bookId: 'd', row: 0, offset: 2 }));
+  // It stands where its middle was: 10 − 10 + (7 − 2) / 2 rounds to 3.
+  expect(lastSaved().find((i) => i.kind === 'book')).toEqual(expect.objectContaining({ bookId: 'd', row: 0, offset: 3 }));
 });
 
 test('pressing the bottom book moves the whole stack', async () => {
   await renderShelf([book('c'), book('d')], [pile('s', 10, ['c', 'd'])]);
   await drag('drag-s-c', 5 * U);
   expect(lastSaved()).toEqual([pile('s', 15, ['c', 'd'])]);
+});
+
+test('a decoration taken off a stack lands where it was let go', async () => {
+  const s: ShelfItem = { id: 's', kind: 'stack', row: 0, offset: 10, bookIds: ['c'], topper: { decorationId: 'tea-cup' } };
+  await renderShelf([book('c')], [s]);
+  await drag('drag-s-topper', 10 * U);
+  // It sat centered on the stack, at 10 + (7 − 3) / 2.
+  expect(lastSaved().find((i) => i.kind === 'decoration')).toEqual(expect.objectContaining({ row: 0, offset: 22 }));
 });
 
 test("the face-out book moves but doesn't lie down", async () => {

@@ -248,7 +248,7 @@ describe('setLook', () => {
     const shelf = layout([stack('s', 0, 10, ['x'], { decorationId: 'tea-cup' })]);
     const [next] = setLook(shelf, 's', { variant: 'l' })! as StackItem[];
     expect(next).toEqual(stack('s', 0, 10, ['x'], { decorationId: 'tea-cup', variant: 'l' }));
-    expect(footprintOf(next, books)?.width).toBe(5);
+    expect(footprintOf(next, books)?.width).toBe(7);
   });
 
   test('mirroring always works; growing past the clearance does not', () => {
@@ -285,11 +285,11 @@ describe('stacksTaking', () => {
   test('a dragged decoration lights up only the stacks it would fit on', () => {
     const items = [
       stack('s', 0, 0, ['a']),
-      stack('full', 0, 6, ['k1', 'k2', 'k3', 'k4']),
-      stack('capped', 0, 12, ['b'], { decorationId: 'tea-cup' }),
-      decoration('d', 'bookend', 0, 20),
+      stack('full', 0, 8, ['k1', 'k2', 'k3', 'k4']),
+      stack('capped', 0, 16, ['b'], { decorationId: 'tea-cup' }),
+      decoration('d', 'bookend', 0, 24),
     ];
-    expect(stacksTaking(layout(items), whole('d'))).toEqual([{ row: 0, offset: 0, width: 5, height: 2 }]);
+    expect(stacksTaking(layout(items), whole('d'))).toEqual([{ row: 0, offset: 0, width: 7, height: 2 }]);
   });
 
   test('a book lights up nothing', () => {
