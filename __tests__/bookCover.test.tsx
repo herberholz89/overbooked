@@ -101,3 +101,13 @@ test('a picture that fails after loading forgets its shape', async () => {
   await fireEvent(screen.getByTestId('cover-image'), 'error', { nativeEvent: { error: 'gone' } });
   expect(frame()).toMatchObject({ width: 160, height: 240 });
 });
+
+test("Open Library's 1 × 1 picture for a missing cover counts as no cover", async () => {
+  const blank = () => ({ nativeEvent: { source: { width: 1, height: 1 } } });
+  await renderCover('https://covers.openlibrary.org/b/id/1-M.jpg');
+  await fireEvent(screen.getByTestId('cover-image'), 'load', blank());
+  expect(uri()).toBe('https://covers.openlibrary.org/b/id/1-M.jpg');
+  await fireEvent(screen.getByTestId('cover-image'), 'load', blank());
+  expect(screen.queryByTestId('cover-image')).toBeNull();
+  expect(screen.getByText('generated cover')).toBeTruthy();
+});

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { ManualEntryForm } from '@/features/books/ManualEntryForm';
 
@@ -43,4 +44,15 @@ test('blank pages are fine', async () => {
   const onSubmit = await fill({ title: 'X', pages: ' ' });
   expect(onSubmit.mock.calls[0][0]).toEqual({ title: 'X', authors: [], source: 'manual' });
   expect(Object.keys(onSubmit.mock.calls[0][0])).not.toContain('pageCount');
+});
+
+test('an ISBN typed as the page count is refused', async () => {
+  const onSubmit = await fill({ title: 'Emma', pages: '9780141439587' });
+  expect(screen.getByText('Check the page count. The most it can be is 9,999.')).toBeTruthy();
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test('labels keep clear of their fields', async () => {
+  await render(<ManualEntryForm onSubmit={jest.fn()} />);
+  expect(StyleSheet.flatten(screen.getByLabelText('Title').parent?.props.style)?.gap).toBeGreaterThan(0);
 });

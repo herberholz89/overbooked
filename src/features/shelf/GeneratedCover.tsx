@@ -20,7 +20,7 @@ export function GeneratedCover({
 }) {
   const text = { color: textColor };
   return (
-    <View style={[styles.cover, { width, height, padding: width * 0.08, backgroundColor: color }]}>
+    <View testID="generated-cover" style={[styles.cover, { width, height, padding: width * 0.08, backgroundColor: color }]}>
       <Text numberOfLines={4} style={[styles.title, text, { fontSize: width * 0.16, lineHeight: width * 0.21 }]}>
         {displayTitle(book)}
       </Text>

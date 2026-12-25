@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BookCover } from '@/components/BookCover';
 import { Field, formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
 import { useAddBookDraft } from '@/features/books/AddBookDraft';
+import { pagesLabel } from '@/features/books/bookRules';
 import { ManualEntryForm } from '@/features/books/ManualEntryForm';
 import { SetAsideList } from '@/features/books/SetAsideList';
 import type { BookCandidate } from '@/features/books/types';
@@ -31,9 +32,15 @@ function ResultRow({ book, onPress }: { book: BookCandidate; onPress: () => void
         fallback={<View testID="blank-cover" style={{ ...THUMBNAIL, backgroundColor: tokens.wallShade }} />}
       />
       <View style={styles.resultText}>
-        <Text style={styles.resultTitle}>{book.title}</Text>
-        {book.authors.length > 0 && <Text style={styles.small}>{book.authors.join(', ')}</Text>}
-        {book.pageCount !== undefined && <Text style={styles.small}>{book.pageCount} pages</Text>}
+        <Text numberOfLines={3} style={styles.resultTitle}>
+          {book.title}
+        </Text>
+        {book.authors.length > 0 && (
+          <Text numberOfLines={1} style={styles.small}>
+            {book.authors.join(', ')}
+          </Text>
+        )}
+        {book.pageCount !== undefined && <Text style={styles.small}>{pagesLabel(book.pageCount)}</Text>}
       </View>
     </Pressable>
   );
@@ -81,7 +88,7 @@ function SearchPage() {
 
   return (
     <ScrollView testID="add-search" style={styles.page} contentContainerStyle={styles.container}>
-      <View>
+      <View style={styles.searchField}>
         <Field
           label="Search by title or author"
           value={query}
@@ -137,6 +144,7 @@ const styles = StyleSheet.create({
   page: { backgroundColor: tokens.wall },
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
   section: { marginTop: 16 },
+  searchField: { gap: 8 },
   // Room on the right for the clear button; the rest of the look comes from Field.
   searchInput: { paddingRight: 44 },
   // Sits inside the field's right end, level with the text.
@@ -155,7 +163,7 @@ const styles = StyleSheet.create({
   heading: { fontSize: 18, fontWeight: '600', color: tokens.text },
   result: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 12,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,

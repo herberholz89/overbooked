@@ -10,7 +10,7 @@ import { db } from '@/lib/firebase';
 import { SERIF } from '@/theme/fonts';
 import { roomFor } from '@/theme/rooms';
 
-import { checkFinishDate, cleanCustomTitle, displayTitle, localToday, yearOf } from './bookRules';
+import { checkFinishDate, cleanCustomTitle, displayTitle, localToday, pagesLabel, yearOf } from './bookRules';
 import { finishBook, pickBackUp, removeBook, setAsideBook, updateBook, type BookEdit } from './bookStore';
 import { FinishForm } from './FinishForm';
 import { FlipCover } from './FlipCover';
@@ -174,7 +174,7 @@ export function BookPage({ book }: { book: Book }) {
       <Text style={styles.title}>{displayTitle(book)}</Text>
       {custom && <Text style={styles.small}>Originally {book.title}</Text>}
       {book.authors.length > 0 && <Text style={styles.text}>{book.authors.join(', ')}</Text>}
-      {book.pageCount !== undefined && <Text style={styles.small}>{book.pageCount} pages</Text>}
+      {book.pageCount !== undefined && <Text style={styles.small}>{pagesLabel(book.pageCount)}</Text>}
       <Text style={styles.text}>{statusLine(book)}</Text>
 
       <Field

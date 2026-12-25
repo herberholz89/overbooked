@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { DateField } from '@/components/DateField';
 import { formStyles, PrimaryButton, TextButton } from '@/features/auth/formParts';
@@ -17,7 +17,7 @@ export function FinishForm({ onSave, onCancel }: { onSave: (date: string) => voi
     else onSave(date);
   }
   return (
-    <View>
+    <View style={styles.form}>
       <DateField label="Finished on" value={date} onChange={setDate} max={today} />
       <PrimaryButton title="Save" onPress={submit} />
       {error && <Text style={formStyles.error}>{error}</Text>}
@@ -25,3 +25,5 @@ export function FinishForm({ onSave, onCancel }: { onSave: (date: string) => voi
     </View>
   );
 }
+
+const styles = StyleSheet.create({ form: { gap: 8 } });

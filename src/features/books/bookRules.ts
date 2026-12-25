@@ -19,6 +19,24 @@ export function spineFor(pageCount?: number): Spine {
   return 'normal';
 }
 
+/** The highest page count: room for a box set, but not for an ISBN typed in the wrong field. */
+const MAX_PAGES = 9999;
+
+/** "1 page", "412 pages". */
+export function pagesLabel(count: number): string {
+  return count === 1 ? '1 page' : `${count} pages`;
+}
+
+/** A typed page count (blank is fine: no page count), or a message for the reader. */
+export function parsePages(text: string): { ok: true; pageCount?: number } | { ok: false; error: string } {
+  const trimmed = text.trim();
+  if (!trimmed) return { ok: true };
+  if (!/^[1-9]\d*$/.test(trimmed)) return { ok: false, error: 'Pages should be a whole number, like 320.' };
+  const pageCount = Number(trimmed);
+  if (pageCount > MAX_PAGES) return { ok: false, error: 'Check the page count. The most it can be is 9,999.' };
+  return { ok: true, pageCount };
+}
+
 /** The only books that earn XP or count toward streaks. */
 export function finishedBooks(books: Book[], year?: number): Book[] {
   return books.filter((b) => b.status === 'finished' && (year === undefined || b.year === year));
