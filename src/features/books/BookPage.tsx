@@ -16,6 +16,7 @@ import { FinishForm } from './FinishForm';
 import { FlipCover } from './FlipCover';
 import { FormatOptions } from './FormatOptions';
 import { save } from './save';
+import { SpineColorField } from './SpineColorField';
 import { SwapPrompt } from './SwapPrompt';
 import type { Book, Swap } from './types';
 import { useBooks } from './useBooks';
@@ -193,6 +194,8 @@ export function BookPage({ book }: { book: Book }) {
 
       <Text style={[styles.label, styles.text]}>Format</Text>
       <FormatOptions value={book.format} onChange={(format) => format !== book.format && edit({ format })} />
+
+      <SpineColorField book={book} onChange={(customColor) => edit({ customColor })} />
 
       {book.status === 'finished' && (
         <>

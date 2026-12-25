@@ -5,6 +5,9 @@ import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { finishBook, pickBackUp, removeBook, setAsideBook, updateBook } from '@/features/books/bookStore';
 import type { Book } from '@/features/books/types';
+import { spineColor } from '@/features/shelf/spineColor';
+import { roomFor } from '@/theme/rooms';
+import { SPINE_SWATCHES } from '@/theme/spineSwatches';
 
 jest.mock('expo-font', () => ({ ...jest.requireActual('expo-font'), useFonts: jest.fn(() => [true, null]) }));
 jest.mock('@/lib/firebase', () => ({ db: { fake: 'db' } }));
@@ -271,6 +274,90 @@ describe('editing', () => {
     expect(screen.queryByLabelText('Finished on')).toBeNull();
     await act(() => router.push('/book/s1'));
     expect(screen.queryByLabelText('Finished on')).toBeNull();
+  });
+});
+
+describe('spine color', () => {
+  const MUSTARD = '#e8c33a';
+  const nameOf = (color: string) => SPINE_SWATCHES.find((s) => s.color === color)!.name;
+  const original = nameOf(spineColor('d1', roomFor().tokens.spineColors));
+  const ringed = () =>
+    SPINE_SWATCHES.map((s) => s.name).filter(
+      (name) => screen.getByRole('button', { name }).props.accessibilityState.selected,
+    );
+  const undo = () => screen.queryByRole('button', { name: 'Use the original color' });
+
+  test('a swatch tap saves the color', async () => {
+    await open('d1');
+    await press('Mustard');
+    expect(updateBook).toHaveBeenCalledTimes(1);
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { customColor: MUSTARD });
+  });
+
+  test('the original color is ringed until another is picked', async () => {
+    await open('d1');
+    expect(ringed()).toEqual([original]);
+    await act(() => mockEmit?.([{ ...dune, customColor: MUSTARD }]));
+    expect(ringed()).toEqual(['Mustard']);
+  });
+
+  test('the generated cover on the page takes the color', async () => {
+    mockBooks = [{ ...dune, customColor: MUSTARD }];
+    await open('d1');
+    const cover = screen.getByTestId('generated-cover', { includeHiddenElements: true });
+    expect(StyleSheet.flatten(cover.props.style).backgroundColor).toBe(MUSTARD);
+  });
+
+  test('"Use the original color" clears it', async () => {
+    mockBooks = [{ ...dune, customColor: MUSTARD }];
+    await open('d1');
+    await press('Use the original color');
+    expect(updateBook).toHaveBeenCalledTimes(1);
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { customColor: null });
+  });
+
+  test('no "Use the original color" on an untouched book', async () => {
+    await open('d1');
+    expect(undo()).toBeNull();
+  });
+
+  test('tapping the original swatch clears a picked color', async () => {
+    mockBooks = [{ ...dune, customColor: MUSTARD }];
+    await open('d1');
+    await press(original);
+    expect(updateBook).toHaveBeenCalledWith(db, 'alice', 'd1', { customColor: null });
+  });
+
+  test('tapping the current color saves nothing', async () => {
+    await open('d1');
+    await press(original);
+    expect(updateBook).not.toHaveBeenCalled();
+  });
+
+  test('a color outside the swatches rings none of them', async () => {
+    mockBooks = [{ ...dune, customColor: '#123456' }];
+    await open('d1');
+    expect(ringed()).toEqual([]);
+    expect(undo()).toBeTruthy();
+  });
+
+  test('a half-typed name survives a color change', async () => {
+    await open('d1');
+    await fireEvent.changeText(nameField(), 'Spice');
+    await press('Mustard');
+    await act(() => mockEmit?.([{ ...dune, customColor: MUSTARD }]));
+    expect(nameField().props.value).toBe('Spice');
+    await fireEvent(nameField(), 'blur');
+    expect((updateBook as jest.Mock).mock.calls.map((call) => call[3])).toEqual([
+      { customColor: MUSTARD },
+      { customTitle: 'Spice' },
+    ]);
+  });
+
+  test.each(['reading', 'setAside'] as const)('a %s book has spine colors too', async (status) => {
+    mockBooks = [book('r1', { status })];
+    await open('r1');
+    expect(screen.getByRole('button', { name: 'Mustard' })).toBeTruthy();
   });
 });
 
