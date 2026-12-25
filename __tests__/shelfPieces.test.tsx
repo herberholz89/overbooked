@@ -137,6 +137,27 @@ test('with no cover it shows the generated cover', async () => {
   expect(screen.getByText('Susanna Clarke')).toBeTruthy();
 });
 
+describe('a picked color', () => {
+  const cream = book({ format: 'ebook', customColor: '#f2ede1' });
+
+  test.each([
+    ['standing', Spine, 'Piranesi, by Susanna Clarke'],
+    ['lying', LyingBook, 'Lying flat: Piranesi, by Susanna Clarke'],
+  ] as const)('shows on a %s book, with a dark title, mark and lines', async (_, Piece, label) => {
+    await render(<Piece book={cream} unit={12} tokens={tokens} />);
+    expect(StyleSheet.flatten(screen.getByLabelText(label).props.style).backgroundColor).toBe('#f2ede1');
+    expect(StyleSheet.flatten(screen.getByText('Piranesi').props.style).color).toBe(tokens.spineTextDark);
+    expect(styleOf('format-mark-ebook')[0].borderColor).toBe(tokens.spineTextDark);
+    expect(styleOf('spine-band').map((s) => s.backgroundColor)).toEqual([tokens.spineBandDark, tokens.spineBandDark]);
+  });
+
+  test('shows on the generated cover, with a dark title', async () => {
+    await render(<FaceOutBook book={cream} unit={12} tokens={tokens} />);
+    expect(styleOf('generated-cover')[0].backgroundColor).toBe('#f2ede1');
+    expect(StyleSheet.flatten(screen.getByText('Piranesi').props.style).color).toBe(tokens.spineTextDark);
+  });
+});
+
 describe('lying books, stacks and decorations', () => {
   const lying = (label: string) => StyleSheet.flatten(screen.getByLabelText(`Lying flat: ${label}`).props.style);
 

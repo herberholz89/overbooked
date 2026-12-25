@@ -21,6 +21,8 @@ export type Book = BookCandidate & {
   status: BookStatus;
   spine: Spine;
   customTitle?: string;
+  /** The spine color the reader picked, #rrggbb. Without one, the color comes from the id. */
+  customColor?: string;
   /** Local calendar date YYYY-MM-DD; set only when finished. */
   finishedAt?: string;
   year?: number;
