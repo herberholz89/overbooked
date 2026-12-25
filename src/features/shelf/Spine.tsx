@@ -39,7 +39,7 @@ export function Spine({ book, unit, tokens }: { book: Book; unit: number; tokens
         { width, height, backgroundColor: look.color, borderColor: tokens.shadow },
       ]}
     >
-      <SpineTrim offset={BAND_OFFSET * unit} band={BAND * unit} thickness={width} bandColor={look.band} tokens={tokens} />
+      <SpineTrim offset={BAND_OFFSET * unit} band={BAND * unit} thickness={width} tokens={tokens} />
       {maxSize !== null && (
         <View testID="spine-title" style={[styles.titleArea, { top: inset, width: across, height: length }]}>
           {/* Laid out sideways, as long as its room, then turned to read top to bottom. */}

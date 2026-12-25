@@ -39,7 +39,7 @@ export function LyingBook({ book, unit, tokens }: { book: Book; unit: number; to
         { width, height, backgroundColor: look.color, borderColor: tokens.shadow },
       ]}
     >
-      <SpineTrim lying offset={BAND_OFFSET * unit} band={BAND * unit} thickness={height} bandColor={look.band} tokens={tokens} />
+      <SpineTrim lying offset={BAND_OFFSET * unit} band={BAND * unit} thickness={height} tokens={tokens} />
       {maxSize !== null && (
         <View testID="spine-title" style={[styles.titleArea, { left: inset, width: length, height: across }]}>
           <SpineTitle
