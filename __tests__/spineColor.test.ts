@@ -25,9 +25,9 @@ test.each([undefined, '', 'red', '#fff', '#12345g', 7])('%p is not a color, so t
   expect(bookColor({ id: 'book-1', customColor: bad as string }, palette)).toBe(spineColor('book-1', palette));
 });
 
-test('untouched books keep cream titles and the usual gold', () => {
+test('untouched books keep cream titles', () => {
   for (const color of palette) {
-    expect(spineLook({ id: 'x', customColor: color }, tokens)).toEqual({ color, text: tokens.spineText, band: tokens.spineBand });
+    expect(spineLook({ id: 'x', customColor: color }, tokens)).toEqual({ color, text: tokens.spineText });
   }
 });
 
@@ -39,11 +39,10 @@ test('there are 24 different swatches, including every original color', () => {
   expect(colors.every(isColor)).toBe(true);
 });
 
-test('titles and lines show on every swatch and on any gray', () => {
+test('titles show on every swatch and on any gray', () => {
   const grays = Array.from({ length: 256 }, (_, i) => `#${i.toString(16).padStart(2, '0').repeat(3)}`);
   for (const color of [...SPINE_SWATCHES.map((s) => s.color), ...grays]) {
     const look = spineLook({ id: 'x', customColor: color }, tokens);
     expect(contrast(color, look.text)).toBeGreaterThan(3.8);
-    expect(contrast(color, look.band)).toBeGreaterThan(1.7);
   }
 });

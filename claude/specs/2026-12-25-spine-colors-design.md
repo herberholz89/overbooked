@@ -46,7 +46,7 @@ Standing books, lying books, and the generated cover (book page and face out). R
 
 ## Keeping it readable
 - **Title and format mark:** cream (`spineText`) or a new dark token, whichever contrasts more with the spine. The generated cover's text follows the same rule. With `#0c1a19` as the dark, the better of the two is always at least about 3.9:1.
-- **Lines:** `spineBand` or a new darker gold (start with `#6b4f16`), by the same rule.
+- **Lines:** always `spineBand`, whatever the spine color. (First built with a darker gold on light spines; dropped after seeing it on the phone, 2026-12-25.)
 - All 8 original colors still get cream and the current gold, so untouched books don't change.
 
 ## Data

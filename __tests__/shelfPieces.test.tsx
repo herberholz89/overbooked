@@ -143,12 +143,12 @@ describe('a picked color', () => {
   test.each([
     ['standing', Spine, 'Piranesi, by Susanna Clarke'],
     ['lying', LyingBook, 'Lying flat: Piranesi, by Susanna Clarke'],
-  ] as const)('shows on a %s book, with a dark title, mark and lines', async (_, Piece, label) => {
+  ] as const)('shows on a %s book, with a dark title and mark, and the usual gold lines', async (_, Piece, label) => {
     await render(<Piece book={cream} unit={12} tokens={tokens} />);
     expect(StyleSheet.flatten(screen.getByLabelText(label).props.style).backgroundColor).toBe('#f2ede1');
     expect(StyleSheet.flatten(screen.getByText('Piranesi').props.style).color).toBe(tokens.spineTextDark);
     expect(styleOf('format-mark-ebook')[0].borderColor).toBe(tokens.spineTextDark);
-    expect(styleOf('spine-band').map((s) => s.backgroundColor)).toEqual([tokens.spineBandDark, tokens.spineBandDark]);
+    expect(styleOf('spine-band').map((s) => s.backgroundColor)).toEqual([tokens.spineBand, tokens.spineBand]);
   });
 
   test('shows on the generated cover, with a dark title', async () => {

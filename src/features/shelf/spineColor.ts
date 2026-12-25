@@ -23,12 +23,11 @@ export function bookColor(book: Colored, palette: string[]): string {
   return isColor(book.customColor) ? book.customColor : spineColor(book.id, palette);
 }
 
-/** A book's color, with the title and line colors that show on it. */
-export function spineLook(book: Colored, tokens: RoomTokens): { color: string; text: string; band: string } {
+/** A book's color, with the title color that shows on it. */
+export function spineLook(book: Colored, tokens: RoomTokens): { color: string; text: string } {
   const color = bookColor(book, tokens.spineColors);
   return {
     color,
     text: mostReadable(color, [tokens.spineText, tokens.spineTextDark]),
-    band: mostReadable(color, [tokens.spineBand, tokens.spineBandDark]),
   };
 }
