@@ -29,6 +29,8 @@ export function SpineColorField({ book, onChange }: { book: Book; onChange: (col
             accessibilityRole="button"
             accessibilityLabel={name}
             accessibilityState={{ selected: color === current }}
+            // The web drops accessibilityState.
+            aria-pressed={color === current}
             onPress={() => pick(color)}
             style={styles.cell}
           >

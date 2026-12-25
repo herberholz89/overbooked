@@ -178,6 +178,9 @@ export function BookPage({ book }: { book: Book }) {
       {book.pageCount !== undefined && <Text style={styles.small}>{pagesLabel(book.pageCount)}</Text>}
       <Text style={styles.text}>{statusLine(book)}</Text>
 
+      {/* Close to the cover, so a color can be matched to it. */}
+      <SpineColorField book={book} onChange={(customColor) => edit({ customColor })} />
+
       <Field
         label="Custom name"
         value={name}
@@ -194,8 +197,6 @@ export function BookPage({ book }: { book: Book }) {
 
       <Text style={[styles.label, styles.text]}>Format</Text>
       <FormatOptions value={book.format} onChange={(format) => format !== book.format && edit({ format })} />
-
-      <SpineColorField book={book} onChange={(customColor) => edit({ customColor })} />
 
       {book.status === 'finished' && (
         <>

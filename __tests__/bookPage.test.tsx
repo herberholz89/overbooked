@@ -301,6 +301,22 @@ describe('spine color', () => {
     expect(ringed()).toEqual(['Mustard']);
   });
 
+  // Lower down, the cover has scrolled away on a small phone, and there's nothing to match.
+  test('the colors come right after the book, before its other settings', async () => {
+    await open('d1');
+    const page = JSON.stringify(screen.toJSON());
+    expect(page.indexOf('Finished 3 December 2026')).toBeLessThan(page.indexOf('Spine color'));
+    expect(page.indexOf('Spine color')).toBeLessThan(page.indexOf('Custom name'));
+  });
+
+  // react-native-web drops accessibilityState, so browsers need this one.
+  test('a browser is told which swatch is the current one', async () => {
+    mockBooks = [{ ...dune, customColor: MUSTARD }];
+    await open('d1');
+    expect(screen.getByRole('button', { name: 'Mustard' }).props['aria-pressed']).toBe(true);
+    expect(screen.getByRole('button', { name: 'Navy' }).props['aria-pressed']).toBe(false);
+  });
+
   test('the generated cover on the page takes the color', async () => {
     mockBooks = [{ ...dune, customColor: MUSTARD }];
     await open('d1');
