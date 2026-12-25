@@ -181,7 +181,7 @@ All the "should this save?" rules live here, in one `pick(color)` function: the 
 
 - [ ] **Step 2: Run** `npx jest bookPage` → the new tests fail: no button named "Mustard".
 
-- [ ] **Step 3: Implement.** On `BookPage`, directly under Format, with `onChange={(customColor) => edit({ customColor })}`. The label is "Spine color", styled like "Format". Each swatch is a round `Pressable` with `accessibilityRole="button"`, its name as the label and `accessibilityState={{ selected }}`. Six to a row at every width, at least 44pt per tap area on a 375pt screen, circles 36pt. Every circle has a thin `textMuted` edge so dark ones show on the wall. The selected one has a `light` ring with a gap. The undo is a `TextButton`.
+- [ ] **Step 3: Implement.** On `BookPage`, right under the status line (moved up from under Format in Task 4, to keep the cover in view), with `onChange={(customColor) => edit({ customColor })}`. The label is "Spine color", styled like "Format". Each swatch is a round `Pressable` with `accessibilityRole="button"`, its name as the label and `accessibilityState={{ selected }}`. Six to a row at every width, at least 44pt per tap area on a 375pt screen, circles 36pt. Every circle has a thin `textMuted` edge so dark ones show on the wall. The selected one has a `light` ring with a gap. The undo is a `TextButton`.
 
 - [ ] **Step 4: Run** `npm test`, `npm run typecheck`, `npx expo lint` → pass.
 

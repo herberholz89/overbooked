@@ -22,7 +22,7 @@ Spines get one of 8 muted colors from the book's id, whatever the cover looks li
 - **C. Both (picked 2026-12-25):** swatches for most books, the picker for an exact match. Little extra work over B, and no new package.
 
 ## What the reader sees
-On the book page, under Format, for every status:
+On the book page, right under the book's details and above Custom name, for every status (moved up from under Format during the build: on a small phone the cover had scrolled away, so there was nothing to match):
 
     Spine color
     ● ● ● ● ● ●
