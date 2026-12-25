@@ -4,6 +4,8 @@ import {
   displayTitle,
   finishedBooks,
   localToday,
+  pagesLabel,
+  parsePages,
   spineFor,
   yearOf,
 } from '@/features/books/bookRules';
@@ -97,4 +99,25 @@ describe('cleanCustomTitle', () => {
   test('an empty name clears it', () => expect(cleanCustomTitle('', 'Dune')).toBeNull());
   test('the original title clears it', () => expect(cleanCustomTitle('Dune', 'Dune')).toBeNull());
   test('the original title with spaces clears it', () => expect(cleanCustomTitle(' Dune ', 'Dune')).toBeNull());
+});
+
+test.each([
+  [1, '1 page'],
+  [2, '2 pages'],
+  [412, '412 pages'],
+])('pagesLabel(%s) is "%s"', (count, label) => expect(pagesLabel(count)).toBe(label));
+
+describe('parsePages', () => {
+  test('blank means no page count', () => expect(parsePages('  ')).toEqual({ ok: true }));
+  test.each([
+    ['1', 1],
+    [' 320 ', 320],
+    ['9999', 9999],
+  ])('takes "%s"', (text, pageCount) => expect(parsePages(text)).toEqual({ ok: true, pageCount }));
+  test.each(['0', '-2', '3.5', 'abc'])('refuses "%s"', (text) =>
+    expect(parsePages(text)).toEqual({ ok: false, error: 'Pages should be a whole number, like 320.' }),
+  );
+  test.each(['10000', '9780141439587'])('refuses "%s", more than any book has', (text) =>
+    expect(parsePages(text)).toEqual({ ok: false, error: 'Check the page count. The most it can be is 9,999.' }),
+  );
 });

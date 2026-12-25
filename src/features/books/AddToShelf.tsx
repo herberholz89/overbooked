@@ -6,10 +6,11 @@ import { DateField } from '@/components/DateField';
 import { Field, formStyles, PrimaryButton } from '@/features/auth/formParts';
 import { useAuth } from '@/features/auth/useAuth';
 import { GeneratedCover } from '@/features/shelf/GeneratedCover';
+import { spineColor } from '@/features/shelf/spineColor';
 import { db } from '@/lib/firebase';
 import { roomFor } from '@/theme/rooms';
 
-import { checkFinishDate, localToday } from './bookRules';
+import { checkFinishDate, localToday, parsePages } from './bookRules';
 import { FormatOptions, Option, optionRowStyle } from './FormatOptions';
 import { addFinishedBook, addReadingBook } from './bookStore';
 import type { ReadingChoice } from './AddBookDraft';
@@ -60,24 +61,16 @@ export function AddToShelf({
     onDone();
   }
 
-  /** Only passed when the reader typed a value that differs from the search result. */
-  function readPages(): { ok: true; pageCount?: number } | { ok: false } {
-    const text = pages.trim();
-    if (!text) return { ok: true };
-    if (!/^[1-9]\d*$/.test(text)) return { ok: false };
-    const typed = Number(text);
-    return typed === candidate.pageCount ? { ok: true } : { ok: true, pageCount: typed };
-  }
-
   function submit() {
     setError(null);
     if (!uid) return;
-    const parsed = readPages();
+    const parsed = parsePages(pages);
     if (!parsed.ok) {
-      setError('Pages should be a whole number, like 320.');
+      setError(parsed.error);
       return;
     }
-    const pageOpt = parsed.pageCount ? { pageCount: parsed.pageCount } : {};
+    // Only passed when the reader typed a value that differs from the search result.
+    const pageOpt = parsed.pageCount && parsed.pageCount !== candidate.pageCount ? { pageCount: parsed.pageCount } : {};
     if (choice === 'finished') {
       const dateError = checkFinishDate(finishedAt, today);
       if (dateError) {
@@ -106,11 +99,26 @@ export function AddToShelf({
           {...COVER}
           url={candidate.coverUrl}
           background={tokens.wallShade}
-          fallback={<GeneratedCover book={candidate} {...COVER} color={tokens.wall} textColor={tokens.spineText} />}
+          fallback={
+            // The book has no id yet, so its color on the shelf (picked from the id) can differ.
+            <GeneratedCover
+              book={candidate}
+              {...COVER}
+              color={spineColor(candidate.title, tokens.spineColors)}
+              textColor={tokens.spineText}
+            />
+          }
         />
       </View>
-      <Text style={formStyles.title}>Adding {candidate.title}</Text>
-      {candidate.authors.length > 0 && <Text style={styles.small}>{candidate.authors.join(', ')}</Text>}
+      {/* Cut short so the choices below stay on the screen; the book's page shows both in full. */}
+      <Text numberOfLines={3} style={styles.title}>
+        Adding {candidate.title}
+      </Text>
+      {candidate.authors.length > 0 && (
+        <Text numberOfLines={2} style={styles.small}>
+          {candidate.authors.join(', ')}
+        </Text>
+      )}
 
       <View style={styles.optionRow}>
         <Option label="Finished" selected={choice === 'finished'} onPress={() => setChoice('finished')} />
@@ -134,6 +142,7 @@ export function AddToShelf({
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 8, maxWidth: 560, width: '100%', alignSelf: 'center' },
   cover: { alignItems: 'center', marginBottom: 8 },
+  title: { fontSize: 22, fontWeight: '600', color: tokens.text },
   label: { fontSize: 14, marginTop: 8, color: tokens.text },
   small: { fontSize: 13, color: tokens.textMuted },
   optionRow: optionRowStyle,

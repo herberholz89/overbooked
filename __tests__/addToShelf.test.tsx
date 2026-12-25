@@ -1,8 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { AddToShelf } from '@/features/books/AddToShelf';
 import { addFinishedBook, addReadingBook } from '@/features/books/bookStore';
 import type { Book, BookCandidate } from '@/features/books/types';
+import { roomFor } from '@/theme/rooms';
 
 jest.mock('@/lib/firebase', () => ({ db: { fake: 'db' } }));
 jest.mock('@/features/auth/useAuth', () => ({ useAuth: () => ({ user: { uid: 'alice' }, loading: false }) }));
@@ -163,4 +165,26 @@ test('a book with no cover previews the one the shelf makes for it', async () =>
   await show();
   expect(screen.getByText('Adding Piranesi')).toBeTruthy();
   expect(screen.getByText('Piranesi', { includeHiddenElements: true })).toBeTruthy();
+});
+
+test('an ISBN typed as the page count is refused', async () => {
+  await show();
+  await press('Finished');
+  await fireEvent.changeText(screen.getByLabelText('Pages'), '9780141439587');
+  await press('Add to shelf');
+  expect(screen.getByText('Check the page count. The most it can be is 9,999.')).toBeTruthy();
+  expect(addFinishedBook).not.toHaveBeenCalled();
+});
+
+test('a long title and author list leave room for the choices under them', async () => {
+  const title = 'The Strange Case of the Alchemist’s Daughter and Other Extraordinary Adventures of the Athena Club';
+  await show({ candidate: { ...candidate, title } });
+  expect(screen.getByText(`Adding ${title}`).props.numberOfLines).toBe(3);
+  expect(screen.getByText('Susanna Clarke').props.numberOfLines).toBe(2);
+});
+
+test('the cover made for a book without a picture stands out from the wall', async () => {
+  await show();
+  const cover = screen.getByTestId('generated-cover', { includeHiddenElements: true });
+  expect(roomFor().tokens.spineColors).toContain(StyleSheet.flatten(cover.props.style).backgroundColor);
 });

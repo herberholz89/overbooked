@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Field, formStyles, PrimaryButton } from '@/features/auth/formParts';
 
+import { parsePages } from './bookRules';
 import type { BookCandidate } from './types';
 
 /** Title, author and pages typed by hand, for books search can't find. */
@@ -18,9 +19,9 @@ export function ManualEntryForm({ onSubmit }: { onSubmit: (candidate: BookCandid
       setError('Add a title.');
       return;
     }
-    const pagesText = pages.trim();
-    if (pagesText && !/^[1-9]\d*$/.test(pagesText)) {
-      setError('Pages should be a whole number, like 320.');
+    const parsed = parsePages(pages);
+    if (!parsed.ok) {
+      setError(parsed.error);
       return;
     }
     const candidate: BookCandidate = {
@@ -31,12 +32,12 @@ export function ManualEntryForm({ onSubmit }: { onSubmit: (candidate: BookCandid
         .filter(Boolean),
       source: 'manual',
     };
-    if (pagesText) candidate.pageCount = Number(pagesText);
+    if (parsed.pageCount) candidate.pageCount = parsed.pageCount;
     onSubmit(candidate);
   }
 
   return (
-    <View>
+    <View style={styles.form}>
       <Field label="Title" value={title} onChangeText={setTitle} autoCapitalize="words" />
       <Field label="Author" value={author} onChangeText={setAuthor} autoCapitalize="words" />
       <Field label="Pages" value={pages} onChangeText={setPages} keyboardType="number-pad" />
@@ -45,3 +46,5 @@ export function ManualEntryForm({ onSubmit }: { onSubmit: (candidate: BookCandid
     </View>
   );
 }
+
+const styles = StyleSheet.create({ form: { gap: 8 } });

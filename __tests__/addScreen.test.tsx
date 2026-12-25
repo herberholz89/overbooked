@@ -132,3 +132,25 @@ test('the picked book shows its cover before it is added', async () => {
   // The results stay underneath, so the confirmation adds a second copy of the cover.
   expect(coverSources()).toEqual([expect.stringContaining(coverUrl), expect.stringContaining(coverUrl)]);
 });
+
+test('a result with a long title and many authors stays short, its cover level with the title', async () => {
+  const title = 'The Strange Case of the Alchemist’s Daughter and Other Extraordinary Adventures of the Athena Club';
+  mockSearch.mockResolvedValue([{ ...dune, title, authors: ['Neil Gaiman', 'Ursula K. Le Guin', 'N. K. Jemisin'] }]);
+  await searchFor('athena');
+  expect((await screen.findByText(title)).props.numberOfLines).toBe(3);
+  expect(screen.getByText('Neil Gaiman, Ursula K. Le Guin, N. K. Jemisin').props.numberOfLines).toBe(1);
+  const row = screen.getByRole('button', { name: new RegExp('^The Strange Case') });
+  expect(StyleSheet.flatten(row.props.style).alignItems).toBe('flex-start');
+});
+
+test('a one-page result says "1 page"', async () => {
+  mockSearch.mockResolvedValue([{ ...dune, pageCount: 1 }]);
+  await searchFor('dune');
+  expect(await screen.findByText('1 page')).toBeTruthy();
+});
+
+test('the search label keeps clear of its field', async () => {
+  await renderRouter(addRoutes, { initialUrl: '/add' });
+  const field = screen.getByLabelText('Search by title or author');
+  expect(StyleSheet.flatten(field.parent?.props.style)?.gap).toBeGreaterThan(0);
+});

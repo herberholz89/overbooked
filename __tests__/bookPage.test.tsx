@@ -1,7 +1,7 @@
 import { useFonts } from 'expo-font';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { finishBook, pickBackUp, removeBook, setAsideBook, updateBook } from '@/features/books/bookStore';
 import type { Book } from '@/features/books/types';
@@ -85,6 +85,19 @@ test('shows a finished book', async () => {
   expect(screen.getByText('Frank Herbert')).toBeTruthy();
   expect(screen.getByText('412 pages')).toBeTruthy();
   expect(screen.getByText('Finished 3 December 2026')).toBeTruthy();
+});
+
+test('a one-page book says "1 page"', async () => {
+  mockBooks = [{ ...dune, pageCount: 1 }];
+  await open('d1');
+  expect(screen.getByText('1 page')).toBeTruthy();
+});
+
+test('the finish form keeps its label clear of the date', async () => {
+  mockBooks = [book('r1', { title: 'Piranesi', status: 'reading' })];
+  await open('r1');
+  await press('Finished it');
+  expect(StyleSheet.flatten(screen.getByLabelText('Finished on').parent?.props.style)?.gap).toBeGreaterThan(0);
 });
 
 test('shows the original title under a custom name', async () => {

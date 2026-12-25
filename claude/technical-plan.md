@@ -41,7 +41,7 @@ Free-plan limits that shape the design:
 ## Adding books
 Two ways to add a book, both leading to the same "Add to shelf" confirmation. It offers **Finished** (finish date, format) or **Reading now** (format only); see "Currently reading" below:
 1. **Search:** title/author search against Google Books, with Open Library as fallback.
-2. **Manual entry:** title, author, page count (optional), format. With no cover image, the app generates a colored spine and cover with the title.
+2. **Manual entry:** title, author, page count (optional, at most 9,999), format. With no cover image, the app generates a colored spine and cover with the title.
 
 ## Currently reading and custom names (decided 2026-12-14)
 Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.md`.
