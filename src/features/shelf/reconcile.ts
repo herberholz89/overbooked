@@ -25,6 +25,16 @@ function topperOnFloor(stack: StackItem, items: ShelfItem[]): DecorationItem | n
   return { id: freshId(`decoration-from-${stack.id}`, items), kind: 'decoration', decorationId, row: stack.row, offset: stack.offset, ...look };
 }
 
+type ShelfInput = {
+  items: ShelfItem[];
+  rows: RowSpec[];
+  /** This year's finished books. */
+  finished: Book[];
+  /** The book being read, only on the current year's shelf. */
+  reading: Book | null;
+};
+type Reconciled = { items: ShelfItem[]; overflow: Book[] };
+
 /**
  * Brings a year's saved layout in line with its books. Saved positions that still fit stay put,
  * books that left this shelf go (a stack closes up around them; an emptied stack leaves its topper
@@ -32,21 +42,18 @@ function topperOnFloor(stack: StackItem, items: ShelfItem[]): DecorationItem | n
  * free gap, standing. A stack or decoration that lost its spot moves to the first free gap: stacks
  * before the standing books, decorations after them, so books get room first. A stack with no gap
  * left stands its books; a decoration with none is left out. Books with no room come back as
- * overflow. Kinds this version doesn't know are left out.
+ * overflow. The book being read comes after the finished ones, unless that leaves it no room: then it
+ * goes before those new to the shelf. Kinds this version doesn't know are left out.
  */
-export function reconcileShelf({
-  items,
-  rows,
-  finished,
-  reading,
-}: {
-  items: ShelfItem[];
-  rows: RowSpec[];
-  /** This year's finished books. */
-  finished: Book[];
-  /** The book being read, only on the current year's shelf. */
-  reading: Book | null;
-}): { items: ShelfItem[]; overflow: Book[] } {
+export function reconcileShelf(shelf: ShelfInput): Reconciled {
+  const { reading } = shelf;
+  const usual = layOut(shelf, false);
+  if (!reading || !usual.overflow.includes(reading)) return usual;
+  const readingFirst = layOut(shelf, true);
+  return readingFirst.overflow.includes(reading) ? usual : readingFirst;
+}
+
+function layOut({ items, rows, finished, reading }: ShelfInput, readingFirst: boolean): Reconciled {
   const finishedById = new Map(finished.map((b) => [b.id, b]));
   const onShelf = new Map(finishedById);
   if (reading) onShelf.set(reading.id, reading);
@@ -119,8 +126,9 @@ export function reconcileShelf({
     if (stack.bookIds.some((id) => done.has(id))) continue;
     if (move(stack)) stack.bookIds.forEach((id) => done.add(id));
   }
+  if (reading && readingFirst) place(reading, 'faceout', FACEOUT_WIDTH);
   for (const book of [...finished].sort(byFinishDate)) place(book, 'book', thicknessOf(book.spine));
-  if (reading) place(reading, 'faceout', FACEOUT_WIDTH);
+  if (reading && !readingFirst) place(reading, 'faceout', FACEOUT_WIDTH);
   for (const decoration of movedDecorations) move(decoration);
 
   return { items: kept, overflow };

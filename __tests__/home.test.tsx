@@ -196,6 +196,20 @@ test('says "book" when only one does not fit', async () => {
   expect(screen.getByText('No room for 1 more book on this shelf.')).toBeTruthy();
 });
 
+test("says when the book being read is what doesn't fit", async () => {
+  const r = book('r', { status: 'reading', finishedAt: undefined, year: undefined });
+  withShelf([r], { overflow: [r] });
+  await renderHome();
+  expect(screen.getByText("No room for the book you're reading on this shelf.")).toBeTruthy();
+});
+
+test('counts the finished books apart from the one being read', async () => {
+  const r = book('r', { status: 'reading', finishedAt: undefined, year: undefined });
+  withShelf([book('a'), r], { overflow: [book('a'), r] });
+  await renderHome();
+  expect(screen.getByText("No room for the book you're reading and 1 more book on this shelf.")).toBeTruthy();
+});
+
 test('does not offer a row when everything fits', async () => {
   await renderHome();
   expect(screen.queryByRole('button', { name: 'Add a shelf row' })).toBeNull();

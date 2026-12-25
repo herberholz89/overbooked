@@ -52,7 +52,7 @@ export function fitTitle(title: string, { length, across, maxSize }: Room): { fo
     return { fontSize: twoLines, lines: split };
   }
   if (oneLine >= MIN_TITLE_SIZE) return { fontSize: oneLine, lines: [text] };
-  if (twoLineMax >= MIN_TITLE_SIZE) return { fontSize: MIN_TITLE_SIZE, lines: fillTwoLines(words, length) };
+  if (twoLineMax >= MIN_TITLE_SIZE) return { fontSize: MIN_TITLE_SIZE, lines: fillTwoLines(text, length) };
   return { fontSize: MIN_TITLE_SIZE, lines: [cut(text, length)] };
 }
 
@@ -68,12 +68,17 @@ function evenSplit(words: string[]): string[] {
   return best;
 }
 
-/** As many whole words as fit on the first line, and the rest, cut off, on the second. */
-function fillTwoLines(words: string[], length: number): string[] {
-  let count = 0;
-  while (count < words.length && titleWidth(words.slice(0, count + 1).join(' '), MIN_TITLE_SIZE) <= length) count += 1;
-  if (count === 0) return [cut(words.join(' '), length)];
-  return [words.slice(0, count).join(' '), cut(words.slice(count).join(' '), length)];
+/** As much as fits on the first line, up to a space or just after a hyphen, and the rest, cut off, on the second. */
+function fillTwoLines(text: string, length: number): string[] {
+  let first = '';
+  // No lookbehind: Safari before 16.4 can't read it, and the whole app would fail to load.
+  for (const { 0: found, index } of text.matchAll(/ |[^\s-]-(?=[^\s-])/g)) {
+    const line = text.slice(0, index + found.length).trimEnd();
+    if (titleWidth(line, MIN_TITLE_SIZE) > length) break;
+    first = line;
+  }
+  if (!first) return [cut(text, length)];
+  return [first, cut(text.slice(first.length).trimStart(), length)];
 }
 
 function cut(text: string, length: number): string {
