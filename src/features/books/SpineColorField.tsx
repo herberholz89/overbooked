@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ColorPickerButton } from '@/components/ColorPickerButton';
 import { TextButton } from '@/features/auth/formParts';
 import { bookColor, spineColor } from '@/features/shelf/spineColor';
 import { roomFor } from '@/theme/rooms';
@@ -9,7 +10,7 @@ import type { Book } from './types';
 
 const { tokens } = roomFor();
 
-/** The book's spine color, picked from swatches. `onChange` gets null to go back to the original. */
+/** The book's spine color, picked from swatches or the phone's color picker. `onChange` gets null to go back to the original. */
 export function SpineColorField({ book, onChange }: { book: Book; onChange: (color: string | null) => void }) {
   const current = bookColor(book, tokens.spineColors);
   const original = spineColor(book.id, tokens.spineColors);
@@ -37,6 +38,12 @@ export function SpineColorField({ book, onChange }: { book: Book; onChange: (col
           </Pressable>
         ))}
       </View>
+      <ColorPickerButton
+        label="Any color"
+        value={current}
+        selected={SPINE_SWATCHES.every(({ color }) => color !== current)}
+        onPick={pick}
+      />
       {current !== original && (
         <TextButton title="Use the original color" onPress={() => pick(original)} color={tokens.text} />
       )}

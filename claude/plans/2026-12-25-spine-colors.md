@@ -47,7 +47,6 @@ src/features/books/SpineColorField.tsx    # new: swatches, Any color, undo
 src/features/books/BookPage.tsx           # shows it under Format
 src/components/ColorPickerButton.tsx      # new: native, renders nothing
 src/components/ColorPickerButton.web.tsx  # new: the browser's color input
-src/components/onColorPicked.ts           # new: calls back once per pick
 ```
 
 ---
@@ -207,6 +206,8 @@ export function onColorPicked(input: EventTarget & { value: string }, onPick: (c
 ```
 
 - [ ] **Step 1: Check the picker in the simulator before building on it.** In a throwaway page in the scratchpad, served on localhost and added to the Home Screen, log `input` and `change` from an `<input type="color">`. Expected: many `input` events while choosing, and one `change` on closing. If iOS also fires `change` while choosing, `onColorPicked` should instead remember the latest color and call back on `blur`; update the test in Step 2 to match and note it in this plan. Also note whether the eyedropper appears.
+
+**Result (2026-12-25, iPhone 17 simulator, Safari):** iOS fires `input` and `change` together for every color passed over, and `blur` once, on closing. The eyedropper is there, picks a color from the page exactly, and doesn't cause a `blur`. So the button uses React's `onChange` to remember the color and `onBlur` to report it, also reporting one still pending when it unmounts. `onColorPicked.ts` isn't needed; the tests below were changed to match (see `__tests__/colorPicker.test.tsx`).
 
 - [ ] **Step 2: Write the failing tests**
 ```ts
