@@ -191,6 +191,16 @@ test('updateBook saves a custom name and clears it', async () => {
   expect('customTitle' in (await allBooks(db))[0]).toBe(false);
 });
 
+test('updateBook saves a spine color and clears it', async () => {
+  const db = aliceDb();
+  await addFinishedBook(db, 'alice', candidate('Dune'), { format: 'print', finishedAt: '2026-12-03' });
+  const [before] = await allBooks(db);
+  await updateBook(db, 'alice', before.id, { customColor: '#e8c33a' });
+  expect((await allBooks(db))[0]).toEqual({ ...before, customColor: '#e8c33a' });
+  await updateBook(db, 'alice', before.id, { customColor: null });
+  expect('customColor' in (await allBooks(db))[0]).toBe(false);
+});
+
 test('changing the finish date changes the year', async () => {
   const db = aliceDb();
   await addFinishedBook(db, 'alice', candidate('Dune'), { format: 'print', finishedAt: '2026-12-03' });

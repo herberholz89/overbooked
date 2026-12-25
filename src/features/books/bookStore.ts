@@ -109,12 +109,13 @@ export async function pickBackUp(db: Firestore, uid: string, bookId: string, swa
   await batch.commit();
 }
 
-export type BookEdit = { customTitle?: string | null; format?: BookFormat; finishedAt?: string };
+export type BookEdit = { customTitle?: string | null; customColor?: string | null; format?: BookFormat; finishedAt?: string };
 
-/** One update. customTitle null deletes the field; finishedAt also sets year. */
+/** One update. customTitle or customColor null deletes the field; finishedAt also sets year. */
 export async function updateBook(db: Firestore, uid: string, bookId: string, edit: BookEdit): Promise<void> {
   const changes: Record<string, unknown> = {};
   if (edit.customTitle !== undefined) changes.customTitle = edit.customTitle ?? deleteField();
+  if (edit.customColor !== undefined) changes.customColor = edit.customColor ?? deleteField();
   if (edit.format !== undefined) changes.format = edit.format;
   if (edit.finishedAt !== undefined) Object.assign(changes, { finishedAt: edit.finishedAt, year: yearOf(edit.finishedAt) });
   const batch = writeBatch(db);

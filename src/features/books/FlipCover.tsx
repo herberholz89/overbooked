@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Easing } from 'react-native';
 
 import { BookCover } from '@/components/BookCover';
 import { GeneratedCover } from '@/features/shelf/GeneratedCover';
-import { spineColor } from '@/features/shelf/spineColor';
+import { spineLook } from '@/features/shelf/spineColor';
 import type { RoomTokens } from '@/theme/rooms';
 
 import type { Book } from './types';
@@ -15,6 +15,7 @@ export const FLIP_MS = 350;
  * spine they tapped. With Reduce Motion it simply shows.
  */
 export function FlipCover({ book, width, height, tokens }: { book: Book; width: number; height: number; tokens: RoomTokens }) {
+  const look = spineLook(book, tokens);
   const [angle] = useState(() => new Animated.Value(90));
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export function FlipCover({ book, width, height, tokens }: { book: Book; width: 
         height={height}
         background={tokens.shadow}
         fallback={
-          <GeneratedCover book={book} width={width} height={height} color={spineColor(book.id, tokens.spineColors)} textColor={tokens.spineText} />
+          <GeneratedCover book={book} width={width} height={height} color={look.color} textColor={look.text} />
         }
       />
     </Animated.View>

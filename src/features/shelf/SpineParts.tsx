@@ -10,21 +10,23 @@ const EDGE = 0.18;
 /** Titles sit in the lighter part of the spine, slightly off center. */
 export const TITLE_ACROSS = 0.92;
 
-/** One gold line near each end of a spine, `offset` in from it, and the darker edge along its side. */
+/** One line near each end of a spine, `offset` in from it, and the darker edge along its side. */
 export function SpineTrim({
   lying = false,
   offset,
   band,
+  bandColor,
   thickness,
   tokens,
 }: {
   lying?: boolean;
   offset: number;
   band: number;
+  bandColor: string;
   thickness: number;
   tokens: RoomTokens;
 }) {
-  const color = { backgroundColor: tokens.spineBand };
+  const color = { backgroundColor: bandColor };
   const edge = { backgroundColor: tokens.shadow, opacity: 0.25 };
   const across = lying ? { top: 0, bottom: 0, width: band } : { left: 0, right: 0, height: band };
   return (

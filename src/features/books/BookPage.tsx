@@ -16,6 +16,7 @@ import { FinishForm } from './FinishForm';
 import { FlipCover } from './FlipCover';
 import { FormatOptions } from './FormatOptions';
 import { save } from './save';
+import { SpineColorField } from './SpineColorField';
 import { SwapPrompt } from './SwapPrompt';
 import type { Book, Swap } from './types';
 import { useBooks } from './useBooks';
@@ -176,6 +177,9 @@ export function BookPage({ book }: { book: Book }) {
       {book.authors.length > 0 && <Text style={styles.text}>{book.authors.join(', ')}</Text>}
       {book.pageCount !== undefined && <Text style={styles.small}>{pagesLabel(book.pageCount)}</Text>}
       <Text style={styles.text}>{statusLine(book)}</Text>
+
+      {/* Close to the cover, so a color can be matched to it. */}
+      <SpineColorField book={book} onChange={(customColor) => edit({ customColor })} />
 
       <Field
         label="Custom name"

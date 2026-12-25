@@ -7,7 +7,7 @@ import type { RoomTokens } from '@/theme/rooms';
 import { bookLabel } from './bookLabel';
 import { FormatMark } from './FormatMark';
 import { STANDING_HEIGHT, thicknessOf } from './grid';
-import { spineColor } from './spineColor';
+import { spineLook } from './spineColor';
 import { SpineTitle, SpineTrim, TITLE_ACROSS } from './SpineParts';
 import { fitTitle, titleSizeFor } from './titleFit';
 
@@ -28,6 +28,7 @@ export function Spine({ book, unit, tokens }: { book: Book; unit: number; tokens
   const length = height - 2 * inset - markSpace;
   const across = width * TITLE_ACROSS;
   const maxSize = titleSizeFor(thickness, unit);
+  const look = spineLook(book, tokens);
 
   return (
     <View
@@ -35,24 +36,24 @@ export function Spine({ book, unit, tokens }: { book: Book; unit: number; tokens
       accessibilityLabel={bookLabel(book)}
       style={[
         styles.spine,
-        { width, height, backgroundColor: spineColor(book.id, tokens.spineColors), borderColor: tokens.shadow },
+        { width, height, backgroundColor: look.color, borderColor: tokens.shadow },
       ]}
     >
-      <SpineTrim offset={BAND_OFFSET * unit} band={BAND * unit} thickness={width} tokens={tokens} />
+      <SpineTrim offset={BAND_OFFSET * unit} band={BAND * unit} thickness={width} bandColor={look.band} tokens={tokens} />
       {maxSize !== null && (
         <View testID="spine-title" style={[styles.titleArea, { top: inset, width: across, height: length }]}>
           {/* Laid out sideways, as long as its room, then turned to read top to bottom. */}
           <SpineTitle
             title={fitTitle(displayTitle(book), { length, across, maxSize })}
             length={length}
-            color={tokens.spineText}
+            color={look.text}
             sideways
           />
         </View>
       )}
       {book.format !== 'print' && (
         <View testID="spine-mark" style={[styles.mark, { bottom: inset, width: across, height: markSize }]}>
-          <FormatMark format={book.format} color={tokens.spineText} size={markSize} />
+          <FormatMark format={book.format} color={look.text} size={markSize} />
         </View>
       )}
     </View>

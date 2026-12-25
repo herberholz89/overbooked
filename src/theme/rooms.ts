@@ -14,8 +14,13 @@ export type RoomTokens = {
   caseWoodDark: string;
   caseBack: string;
   spineText: string;
+  /** Titles on spines too light for `spineText`. */
+  spineTextDark: string;
   /** The lines across every spine: a muted gold, softer than `reward`, that doesn't mean "earned". */
   spineBand: string;
+  /** The same lines on spines where `spineBand` would disappear. */
+  spineBandDark: string;
+  /** A book's original color is picked from these by position, so changing the list recolors books. */
   spineColors: string[];
   reward: string;
 };
@@ -41,7 +46,9 @@ export const ROOMS: Record<string, Room> = {
       caseWoodDark: '#5e3b20',
       caseBack: '#2a1c12',
       spineText: '#f4ede0',
+      spineTextDark: '#0c1a19',
       spineBand: '#c79f45',
+      spineBandDark: '#6b4f16',
       spineColors: ['#7a2e2a', '#2f4f6f', '#4f6b3a', '#8c6a2f', '#5b3a5e', '#2e5e5a', '#6e4a2f', '#3f3f5c'],
       reward: REWARD_GOLD,
     },
