@@ -1,18 +1,19 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { PrimaryButton } from '@/features/auth/formParts';
 import { useAuth } from '@/features/auth/useAuth';
 import { finishedBooks, localToday, yearOf } from '@/features/books/bookRules';
 import { save } from '@/features/books/save';
+import type { Book } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
 import { totalXp } from '@/features/books/xp';
 import { decorationById, type Variant } from '@/features/rewards/decorations';
 import { ShelfStatus } from '@/features/rewards/ShelfStatus';
 import { placeDecoration, removeDecoration, setLook } from '@/features/shelf/arrange';
 import { BookcaseView } from '@/features/shelf/BookcaseView';
-import { bookcaseUnit } from '@/features/shelf/bookcaseSize';
+import { bookcaseUnit, scrollToRow } from '@/features/shelf/bookcaseSize';
 import { DecorationSheet } from '@/features/shelf/DecorationSheet';
 import { footprintOf } from '@/features/shelf/grid';
 import { useShelfYear } from '@/features/shelf/ShelfYear';
@@ -44,7 +45,7 @@ export default function HomeScreen() {
   const currentYear = yearOf(localToday(new Date()));
   const years = shelfYears(books, currentYear);
 
-  const { year, pickYear, placing, donePlacing } = useShelfYear();
+  const { year, pickYear, placing, requestPlace, donePlacing } = useShelfYear();
   // Only on the year it was meant for: it waits if another is on screen when the connection returns.
   const placingHere = placing?.year === year ? placing.decorationId : null;
   const { loading, items, overflow, rows, caseRowCount, room, booksById, canArrange, arrangeBlocked, arrange } = useShelf(
@@ -64,13 +65,20 @@ export default function HomeScreen() {
   // Also while a decoration from Decor waits to be placed, so the tap there isn't met with nothing.
   const blocked = (blockedIn === year || placingHere) && arrangeBlocked ? BLOCKED[arrangeBlocked] : null;
   // "No room for …" after a decoration from Decor didn't fit, until the next change.
-  const [noRoom, setNoRoom] = useState<{ year: number; name: string } | null>(null);
+  const [noRoom, setNoRoom] = useState<{ year: number; decorationId: string } | null>(null);
+  const noRoomHere = noRoom?.year === year ? noRoom : null;
   const onArrange = (next: ShelfItem[]) => {
     setBlockedIn(null);
     setNoRoom(null);
     arrange(next);
   };
   const layout = { items, rows, booksById };
+
+  // "Add a shelf row", from the tap until the new row has been on screen a moment.
+  const [adding, setAdding] = useState<{ year: number; rows: number } | null>(null);
+  const addingHere = adding?.year === year ? adding : null;
+  const rowAdded = addingHere !== null && !loading && rows.length > addingHere.rows;
+  const waitingForRow = addingHere !== null && !rowAdded;
 
   // A decoration asked for on Decor goes in the first free spot once the shelf can be arranged.
   const [fresh, setFresh] = useState<string | null>(null);
@@ -79,7 +87,7 @@ export default function HomeScreen() {
     const next = placeDecoration(layout, decorationId);
     donePlacing();
     if (!next) {
-      setNoRoom({ year, name: decorationById(decorationId)?.name ?? 'decoration' });
+      setNoRoom({ year, decorationId });
       return;
     }
     onArrange(next);
@@ -88,11 +96,11 @@ export default function HomeScreen() {
   useEffect(() => {
     // Once per request, even if the effect runs twice before it's cleared.
     if (!placingHere) placed.current = false;
-    else if (canArrange && !placed.current) {
+    else if (canArrange && !waitingForRow && !placed.current) {
       placed.current = true;
       placeFromDecor(placingHere);
     }
-  }, [placingHere, canArrange]);
+  }, [placingHere, canArrange, waitingForRow]);
   useEffect(() => {
     if (!fresh) return;
     const timer = setTimeout(() => setFresh(null), FRESH_MS);
@@ -100,6 +108,21 @@ export default function HomeScreen() {
   }, [fresh]);
   const freshItem = fresh ? items.find((i) => i.id === fresh) : undefined;
   const freshSpot = freshItem ? footprintOf(freshItem, booksById) : null;
+
+  const addRow = () => {
+    if (!user) return;
+    setAdding({ year, rows: rows.length });
+    save(addShelfRow(db, user.uid, year));
+    if (!noRoomHere) return;
+    // The decoration that had no room goes on the new row.
+    setNoRoom(null);
+    requestPlace(noRoomHere.decorationId, year);
+  };
+  useEffect(() => {
+    if (!rowAdded) return;
+    const timer = setTimeout(() => setAdding(null), FRESH_MS);
+    return () => clearTimeout(timer);
+  }, [rowAdded]);
 
   // The sheet for a tapped decoration: one on the floor, or a stack's topper (by the stack's id).
   const [sheetFor, setSheetFor] = useState<string | null>(null);
@@ -115,6 +138,14 @@ export default function HomeScreen() {
   const onWall = { background: tokens.text, color: tokens.wall };
   const unit = space && bookcaseUnit(space, rows.slice(0, caseRowCount));
 
+  // Brings what was just added into view, again if the area changes size as a message goes.
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const showRow = freshSpot?.row ?? (rowAdded ? rows.length - 1 : null);
+  const showAt = showRow !== null && rows[showRow] && unit && space ? scrollToRow(rows, showRow, unit, space.height) : null;
+  useEffect(() => {
+    if (showAt !== null) scroller.current?.scrollTo({ y: showAt, animated: true });
+  }, [showAt]);
+
   const measure = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
     // Hidden under a book's page, the screen measures 0 × 0 on the web. Keep the last real size, or
@@ -128,7 +159,7 @@ export default function HomeScreen() {
       <YearSwitcher years={years} year={year} onChange={(y) => pickYear(y === currentYear ? null : y)} tokens={tokens} />
 
       <View testID="bookcase-area" style={styles.area} onLayout={measure}>
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView ref={scroller} contentContainerStyle={styles.scroll}>
           {/* Not while loading: an empty bookcase looked like an empty shelf for a moment. */}
           {unit !== null && !loading && (
             <BookcaseView
@@ -174,20 +205,17 @@ export default function HomeScreen() {
       </View>
 
       {blocked && <Text style={[styles.message, { color: tokens.text }]}>{blocked}</Text>}
-      {noRoom?.year === year && (
-        <Text style={[styles.message, { color: tokens.text }]}>{`No room for the ${noRoom.name} on this shelf.`}</Text>
-      )}
-
-      {overflow.length > 0 && (
+      {(noRoomHere || overflow.length > 0) && (
         <View style={styles.overflow}>
-          <Text style={[styles.message, { color: tokens.text }]}>
-            {`No room for ${overflow.length} more ${overflow.length === 1 ? 'book' : 'books'} on this shelf.`}
-          </Text>
-          <PrimaryButton
-            title="Add a shelf row"
-            onPress={() => user && save(addShelfRow(db, user.uid, year))}
-            {...onWall}
-          />
+          {noRoomHere && (
+            <Text style={[styles.message, { color: tokens.text }]}>
+              {`No room for the ${decorationById(noRoomHere.decorationId)?.name ?? 'decoration'} on this shelf.`}
+            </Text>
+          )}
+          {overflow.length > 0 && (
+            <Text style={[styles.message, { color: tokens.text }]}>{`No room for ${leftOut(overflow)} on this shelf.`}</Text>
+          )}
+          <PrimaryButton title="Add a shelf row" onPress={addRow} {...onWall} />
         </View>
       )}
 
@@ -220,6 +248,16 @@ export default function HomeScreen() {
 }
 
 const SLOW_LOAD_MS = 1000;
+
+/** "3 more books", "the book you're reading", or both: the one being read is worth telling apart. */
+function leftOut(books: Book[]): string {
+  const more = books.filter((b) => b.status !== 'reading').length;
+  const parts = [
+    more < books.length && "the book you're reading",
+    more > 0 && `${more} more ${more === 1 ? 'book' : 'books'}`,
+  ];
+  return parts.filter(Boolean).join(' and ');
+}
 
 const styles = StyleSheet.create({
   screen: {

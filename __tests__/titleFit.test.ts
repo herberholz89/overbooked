@@ -59,6 +59,20 @@ test('a spine with room for one line cuts a long title there', () => {
   expect(lines[0]).toMatch(/^The Absolutely.*…$/);
 });
 
+// Lines only broke at spaces, so this read "The" over "Hundred-Yea…".
+test('a title too long for two lines can break after a hyphen', () => {
+  const { lines } = fitTitle('The Hundred-Year-Old Man Who Climbed Out of the Window and Disappeared', normal);
+  expect(lines).toEqual(['The Hundred-Year-', expect.stringMatching(/^Old Man Who.*…$/)]);
+});
+
+test('a hyphenated word that fits is not broken', () => {
+  expect(fitTitle('Catch-22', normal).lines).toEqual(['Catch-22']);
+  expect(fitTitle('Harry Potter and the Half-Blood Prince', normal).lines).toEqual([
+    'Harry Potter and the',
+    'Half-Blood Prince',
+  ]);
+});
+
 test('one very long word is cut, not split', () => {
   expect(fitTitle('x'.repeat(120), normal).lines).toEqual([expect.stringMatching(/^x+…$/)]);
 });

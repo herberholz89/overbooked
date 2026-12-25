@@ -125,6 +125,24 @@ test("lists books that don't fit, and places them once there's room", () => {
   expect(roomier).toEqual({ items: [...full.items, spineAt('c', 1, 0)], overflow: [] });
 });
 
+// A full shelf left out the book being read, so there was no cover to tap for Finished it.
+test('the reading book gets a spot before finished books that are new to the shelf', () => {
+  const row = [{ width: 9, clearance: 12 }];
+  const finished = ['a', 'b', 'c', 'd'].map((id) => book(id));
+  const { items, overflow } = reconcileShelf({ ...empty, rows: row, items: [spineAt('a', 0, 0)], finished, reading: reading('r') });
+  expect(items).toEqual([spineAt('a', 0, 0), faceoutAt('r', 0, 2), spineAt('b', 0, 7)]);
+  expect(overflow.map((b) => b.id)).toEqual(['c', 'd']);
+});
+
+test('books already on a full shelf keep their spots when a book is started', () => {
+  const row = [{ width: 6, clearance: 12 }];
+  const items = [spineAt('a', 0, 0), spineAt('b', 0, 2), spineAt('c', 0, 4)];
+  const finished = ['a', 'b', 'c'].map((id) => book(id));
+  const full = reconcileShelf({ ...empty, rows: row, items, finished, reading: reading('r') });
+  expect(full.items).toEqual(items);
+  expect(full.overflow.map((b) => b.id)).toEqual(['r']);
+});
+
 test("skips a row that's too low for a standing book", () => {
   const low = [
     { width: 30, clearance: 8 },

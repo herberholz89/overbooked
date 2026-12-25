@@ -17,6 +17,7 @@ import {
   type Layout,
   type Target,
 } from './arrange';
+import { rowTops } from './bookcaseSize';
 import { DecorationPiece } from './DecorationPiece';
 import { Draggable, type DragMove } from './Draggable';
 import { FaceOutBook } from './FaceOutBook';
@@ -75,17 +76,6 @@ function stackPieceBox(stack: StackItem, piece: StackPiece, floorTop: number, bo
   }
   const below = stack.bookIds.slice(0, stack.bookIds.indexOf(piece.bookId) + 1);
   return { left: stack.offset, top: floorTop - below.reduce((sum, id) => sum + thickness(id), 0), width: LYING_WIDTH };
-}
-
-/** Where each row's top edge is, in units from the top of the frame (the frame is one unit thick). */
-function rowTops(rows: RowSpec[]): number[] {
-  const tops: number[] = [];
-  let top = 1;
-  for (const row of rows) {
-    tops.push(top);
-    top += row.clearance + 1;
-  }
-  return tops;
 }
 
 /** A floor decoration's hanging leaves, over the row below. The last row has only its board below it. */

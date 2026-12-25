@@ -1,5 +1,5 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
@@ -10,7 +10,7 @@ import type { Book } from '@/features/books/types';
 import { useBooks } from '@/features/books/useBooks';
 import { HOLD_MS } from '@/features/shelf/Draggable';
 import { ShelfYearProvider, useShelfYear } from '@/features/shelf/ShelfYear';
-import { saveShelfItems, subscribeShelf } from '@/features/shelf/shelfStore';
+import { addShelfRow, saveShelfItems, subscribeShelf } from '@/features/shelf/shelfStore';
 import type { Shelf, ShelfItem } from '@/features/shelf/types';
 
 jest.mock('@/lib/firebase', () => ({ db: { fake: 'db' } }));
@@ -60,7 +60,7 @@ function PlaceOnMount({ id }: { id: string }) {
   return null;
 }
 /** Sends the shelf again, as Firestore would; set by renderShelf. */
-let emitShelf: (fromCache: boolean) => void = () => {};
+let emitShelf: (fromCache: boolean, changes?: Partial<Shelf>) => void = () => {};
 
 /** Unit 11 at 378 × 600 (see home.test). */
 const U = 11;
@@ -80,7 +80,7 @@ async function renderShelf(
   });
   (subscribeShelf as jest.Mock).mockImplementation((_db, _uid, year, onShelf) => {
     const shelf: Shelf = { year, caseId: 'oak-classic', roomId: 'evening-study', items };
-    emitShelf = (cached) => onShelf(shelf, cached);
+    emitShelf = (cached, changes) => onShelf({ ...shelf, ...changes }, cached);
     onShelf(shelf, fromCache);
     return () => {};
   });
@@ -99,6 +99,11 @@ async function renderShelf(
   // A decoration asked for from Decor is saved while the shelf renders: keep that save.
   if (!placing) (saveShelfItems as jest.Mock).mockClear();
 }
+
+// Jest's ScrollView has one scrollTo, shared by every copy.
+const { scrollTo } = ScrollView.prototype as unknown as { scrollTo: jest.Mock };
+/** Where the bookcase was last scrolled to. */
+const scrolledTo = () => scrollTo.mock.lastCall?.[0].y;
 
 /** A hold, then a drag by (dx, dy) points, from a touch at (x, y) inside the piece. */
 async function drag(testID: string, dx: number, dy = 0, at = { x: 5, y: 5 }) {
@@ -139,6 +144,7 @@ beforeEach(() => {
   jest.useFakeTimers().setSystemTime(new Date(2026, 11, 17, 21, 0));
   jest.clearAllMocks();
   (saveShelfItems as jest.Mock).mockResolvedValue(undefined);
+  (addShelfRow as jest.Mock).mockResolvedValue(undefined);
 });
 afterEach(() => jest.useRealTimers());
 
@@ -266,6 +272,16 @@ test('a drag starts after a fifth of a second', () => {
   expect(HOLD_MS).toBe(200);
 });
 
+// The new row was below the screen, so the button seemed to do nothing.
+test('Add a shelf row scrolls to the new row', async () => {
+  const books = Array.from({ length: 61 }, (_, i) => book(`b${i}`));
+  await renderShelf(books, []);
+  await fireEvent.press(screen.getByRole('button', { name: 'Add a shelf row' }));
+  await act(() => emitShelf(false, { extraRows: 1 }));
+  expect(screen.queryByRole('button', { name: 'Add a shelf row' })).toBeNull();
+  expect(scrolledTo()).toBe(66 * U - 600);
+});
+
 describe('decorations', () => {
   test('a decoration from Decor lands in the first free spot', async () => {
     await renderShelf([book('a')], [standing('a', 0)], { placing: 'bookend' });
@@ -278,12 +294,33 @@ describe('decorations', () => {
     expect(screen.queryByTestId('drop-target')).toBeNull();
   });
 
+  // Seven bookends (4 wide) fill each 30-unit row but for 2 units.
+  const full = [0, 1, 2, 3].flatMap((row) => [0, 4, 8, 12, 16, 20, 24].map((o) => deco(`d${row}-${o}`, o, row)));
+
   test('no room shows a message, saves nothing', async () => {
-    // Seven bookends (4 wide) fill each 30-unit row but for 2 units.
-    const full = [0, 1, 2, 3].flatMap((row) => [0, 4, 8, 12, 16, 20, 24].map((o) => deco(`d${row}-${o}`, o, row)));
     await renderShelf([], full, { placing: 'potted-fern' });
     expect(saveShelfItems).not.toHaveBeenCalled();
     expect(screen.getByText('No room for the Potted fern on this shelf.')).toBeTruthy();
+  });
+
+  // There was no way to make room: the button only came with a book that didn't fit.
+  test('no room offers a shelf row, and the decoration goes on it', async () => {
+    await renderShelf([], full, { placing: 'potted-fern' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Add a shelf row' }));
+    expect(addShelfRow).toHaveBeenCalledWith({ fake: 'db' }, 'alice', 2026);
+    expect(saveShelfItems).not.toHaveBeenCalled();
+    await act(() => emitShelf(false, { extraRows: 1 }));
+    expect(saveShelfItems).toHaveBeenCalledTimes(1);
+    expect(lastSaved().at(-1)).toMatchObject({ kind: 'decoration', decorationId: 'potted-fern', row: 4, offset: 0 });
+    expect(screen.queryByText('No room for the Potted fern on this shelf.')).toBeNull();
+    // Row 4 ends at 66 units; the bookcase area is 600pt tall.
+    expect(scrolledTo()).toBe(66 * U - 600);
+  });
+
+  test('a row added on another device does not place a decoration', async () => {
+    await renderShelf([], full, { placing: 'potted-fern' });
+    await act(() => emitShelf(false, { extraRows: 1 }));
+    expect(saveShelfItems).not.toHaveBeenCalled();
   });
 
   test('placing waits until the shelf can be arranged', async () => {

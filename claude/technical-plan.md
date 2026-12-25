@@ -84,7 +84,7 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
   | Thin | under 200 | 1 unit |
   | Normal | 200–499, or unknown | 2 units |
   | Thick | 500+ (same as "long book") | 3 units |
-- **Every spine looks the same way (decided 2026-12-23):** one thin gold line near each end and a darker edge down one side, on standing and lying books alike. The title reads top to bottom and never touches the lines: it shrinks to fit (10pt down to 6.7pt on an iPhone 17), or wraps to two lines when that's clearly bigger or the only way it fits, and only then ends in "…". Thin books show a title only where it's big enough to read (an iPhone 17, not an iPhone SE).
+- **Every spine looks the same way (decided 2026-12-23):** one thin gold line near each end and a darker edge down one side, on standing and lying books alike. The title reads top to bottom and never touches the lines: it shrinks to fit (10pt down to 6.7pt on an iPhone 17), or wraps to two lines when that's clearly bigger or the only way it fits, and only then ends in "…". A title that has to be cut can also break after a hyphen. Thin books show a title only where it's big enough to read (an iPhone 17, not an iPhone SE).
 - Every book has the same standing height and lying-flat footprint, so stacks line up cleanly (starting values: standing height 9 height units, lying footprint 7 width units, row clearance 12 height units; tune with the art).
 - Decorations have a width and a height (in units), set per item and size variant.
 - Positions are stored as grid coordinates, not pixels, so layouts work on any screen size.
@@ -110,14 +110,14 @@ Full design: `claude/specs/2026-12-14-currently-reading-and-custom-names-design.
 
 ### Decoration copies (decided 2026-12-17)
 - An unlocked decoration can be placed **any number of times**: on several shelves (any year) and more than once on the same shelf.
-- Decor never runs out: **Put on the {year} shelf** under each unlocked decoration always places a new copy, in the first free floor spot. Tapping a copy on the shelf opens a sheet to resize it, mirror it or take it off; taking it off just deletes that copy.
+- Decor never runs out: **Put on the {year} shelf** under each unlocked decoration always places a new copy, in the first free floor spot, and scrolls the shelf to it. Tapping a copy on the shelf opens a sheet to resize it, mirror it or take it off; taking it off just deletes that copy.
 
 ### Arranging
 - Dragging an item shows a highlighted target. Dropping snaps it to the nearest unit boundary with enough free room; if there isn't room, it springs back. Dropping a standing book onto a standing book of the same thickness swaps the two.
 - Every drag starts with a short hold (200 ms). In a stack, pressing the top piece (top book or topper) lifts it alone; pressing any piece below it moves the whole stack, topper included.
 - A stack or decoration that loses its spot (say a book grew thicker) moves to the first free gap instead of being dropped.
 - "Resize" means picking a decoration size variant (S/M/L). "Rotate" means mirroring or alternate poses. That keeps everything lined up with the art.
-- When the bookcase is full, show "add a shelf row" (later, an unlockable larger bookcase).
+- When a book or a decoration has no room, the shelf says so and offers **Add a shelf row** (later, an unlockable larger bookcase). The shelf scrolls to the new row, and a decoration that had no room goes on it. The book being read gets a spot before finished books that are new to the shelf; if it still has none, the message says so.
 - Finished books stand spine out; the one book being read stands face out (see "Currently reading" above). A face-out book can be dragged but not laid flat, stacked or swapped.
 
 ## Navigation and screen layout (decided 2026-12-18)

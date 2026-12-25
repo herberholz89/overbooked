@@ -86,3 +86,8 @@ What was decided and why, oldest first. Add new decisions at the end. The curren
 - 2026-12-24: A page count is at most 9,999. An ISBN typed in that field used to be accepted and earned 150 XP, and page count can't be edited later.
 - 2026-12-24: Open Library answers a missing cover with a blank 1 × 1 picture, not an error, which showed as a black square. A 1 × 1 picture now counts as no cover.
 - 2026-12-24: On Add to shelf, a book without a picture gets a cover in one of the spine colors (it was wall-colored, so invisible). The color comes from the title, since the book has no id yet, so its color on the shelf can differ.
+- 2026-12-24: On a full shelf, the book being read gets a spot before finished books that are new to the shelf. It was placed last, so it could be left out, with no cover to tap for **Finished it**. Books already arranged never move for it; then the message names it ("No room for the book you're reading") and a new row fits it.
+- 2026-12-24: **Add a shelf row** is also offered when a decoration has no room, and that decoration then goes on the new row. Before, only a book with no room brought up the button.
+- 2026-12-24: The shelf scrolls to a new row and to a decoration placed from Decor. With added rows, both could be below the screen, so the 2-second highlight was missed.
+- 2026-12-24: A spine title too long for two lines can break after a hyphen ("The Hundred-" over "Year-Old Ma…", not "The" over "Hundred-Yea…"). Titles that fit are never broken there.
+- 2026-12-24: The year switcher still steps through every year, empty ones included, even if one old book means many taps. Skipping them would leave no way to open an empty past year and decorate it.
