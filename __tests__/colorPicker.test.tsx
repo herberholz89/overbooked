@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { ColorPickerButton } from '@/components/ColorPickerButton.web';
 import { SpineColorField } from '@/features/books/SpineColorField';
@@ -19,11 +20,32 @@ describe('the web button', () => {
     <ColorPickerButton label="Any color" value={value} selected={false} onPick={onPick} />
   );
 
-  test('opens on the current color', async () => {
+  test('opens on the current color, also after an earlier pick', async () => {
     const { rerender } = await render(button(jest.fn()));
-    expect(input().props).toEqual(expect.objectContaining({ type: 'color', defaultValue: MUSTARD }));
+    expect(input().props).toEqual(expect.objectContaining({ type: 'color', value: MUSTARD }));
+    await slideTo('#123456');
+    await fireEvent(input(), 'blur');
     await rerender(button(jest.fn(), '#2563a8'));
-    expect(input().props.defaultValue).toBe('#2563a8');
+    expect(input().props.value).toBe('#2563a8');
+  });
+
+  test('a color saved on another device leaves an open picker alone', async () => {
+    const onPick = jest.fn();
+    const { rerender } = await render(button(onPick));
+    await slideTo('#111111');
+    await rerender(button(onPick, '#2563a8'));
+    expect(onPick).not.toHaveBeenCalled();
+    expect(input().props.value).toBe('#111111');
+    await slideTo('#222222');
+    await fireEvent(input(), 'blur');
+    expect(onPick.mock.calls).toEqual([['#222222']]);
+  });
+
+  test('the button shows the color while choosing', async () => {
+    await render(button(jest.fn()));
+    expect(screen.queryByTestId('picked-color')).toBeNull();
+    await slideTo('#123456');
+    expect(StyleSheet.flatten(screen.getByTestId('picked-color').props.style).backgroundColor).toBe('#123456');
   });
 
   // iOS reports every color passed over, and leaves the field only when the picker closes.
@@ -76,7 +98,7 @@ describe('on the book page', () => {
   test('any color can be picked, starting from the current one', async () => {
     const onChange = jest.fn();
     await render(<SpineColorField book={book} onChange={onChange} />);
-    expect(input().props.defaultValue).toBe(original);
+    expect(input().props.value).toBe(original);
     await slideTo('#123456');
     await fireEvent(input(), 'blur');
     expect(onChange.mock.calls).toEqual([['#123456']]);

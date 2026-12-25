@@ -58,7 +58,7 @@ Standing books, lying books, and the generated cover (book page and face out). R
 ## Constraints for the builder
 - The swatches are their own list in `src/theme/`. Don't add to the room's `spineColors`: a book's original color depends on that list's length, so every untouched book would change color.
 - One function works out a book's color, used everywhere a color shows today.
-- The picker is `<input type="color">` in a `.web.tsx` file, like `DateField`. React's `onChange` fires on every movement, so listen for the browser's own `change` event to save. Native and tests get a stand-in.
+- The picker is `<input type="color">` in a `.web.tsx` file, like `DateField`. iOS reports every color passed over, so remember the color on change and save when the field is left (`blur`), which happens once, when the picker closes. Native and tests get a stand-in.
 - Each swatch needs a spoken name ("Mustard") and a selected state.
 
 ## Checks

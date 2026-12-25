@@ -256,3 +256,9 @@ Also `'the web button opens on the current color'`: render the `.web` version as
 - [ ] **Step 4: Whole-branch review**, then fix what it finds.
 
 - [ ] **Step 5: Owner's iPhone, after deploying** (deploy and PR only when asked): the picker opens in the installed app, saves on closing, and whether its eyedropper picks from the cover. Record the results here.
+
+## Results (2026-12-25)
+- **Simulator (iPhone 17, Safari) and browser at iPhone SE size:** all 24 colors are readable standing and lying, and Charcoal and Navy stand out from the case back. The eyedropper took a color from a Google cover, saved once on closing. A color picked offline shows at once and survives a reload.
+- **Review:** nothing critical or important. Fixed: a color saved on another device while the picker was open closed it and saved the half-chosen color. The input is now controlled instead of keyed, which also shows the color on the button while choosing. Checked again in the simulator.
+- **Left for later:** the Any color button has no visible keyboard focus; the dark title on the book page's generated cover has no test of its own (it's tested on the shelf's).
+- **Still to check on the phone:** Step 5 above.

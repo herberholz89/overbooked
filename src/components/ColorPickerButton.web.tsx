@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { roomFor } from '@/theme/rooms';
@@ -12,39 +12,34 @@ const { tokens } = roomFor();
  * iOS reports every color passed over, as `input` and `change` alike, and leaves the field once,
  * when the picker closes. So the last color is reported on leaving, or when the page closes first.
  */
-function ColorInput({ label, value, onPick }: Pick<ColorPickerButtonProps, 'label' | 'value' | 'onPick'>) {
-  const pending = useRef<string | null>(null);
+export function ColorPickerButton({ label, value, selected, onPick }: ColorPickerButtonProps) {
+  /** The color being chosen. Until it's reported, it wins over one saved on another device. */
+  const [choosing, setChoosing] = useState<string | null>(null);
   const report = () => {
-    const color = pending.current;
-    pending.current = null;
-    if (color) onPick(color);
+    if (choosing) onPick(choosing);
   };
   const reportOnClose = useEffectEvent(report);
   useEffect(() => () => reportOnClose(), []);
 
   return (
-    <input
-      type="color"
-      aria-label={label}
-      defaultValue={value}
-      onChange={(e) => {
-        pending.current = e.target.value.toLowerCase();
-      }}
-      onBlur={report}
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
-    />
-  );
-}
-
-export function ColorPickerButton({ label, value, selected, onPick }: ColorPickerButtonProps) {
-  return (
     <View style={[styles.button, selected && styles.selected]}>
-      {selected && <View testID="picked-color" style={[styles.dot, { backgroundColor: value }]} />}
+      {(selected || choosing) && (
+        <View testID="picked-color" style={[styles.dot, { backgroundColor: choosing ?? value }]} />
+      )}
       <Text aria-hidden style={styles.text}>
         {label}…
       </Text>
-      {/* A new input for each saved color, so it always opens on that one. */}
-      <ColorInput key={value} label={label} value={value} onPick={onPick} />
+      <input
+        type="color"
+        aria-label={label}
+        value={choosing ?? value}
+        onChange={(e) => setChoosing(e.target.value.toLowerCase())}
+        onBlur={() => {
+          report();
+          setChoosing(null);
+        }}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+      />
     </View>
   );
 }
